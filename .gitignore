@@ -1,0 +1,39 @@
+# 本机历史交付物和其他试验，不属于青岚源码
+/archive/
+/sim-output/
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.rar
+
+# ROS、仿真和 Python 的本机输出
+build/
+install/
+log/
+output/
+generated/
+logs/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+*.bag
+*.db3
+*.mcap
+*.log
+*.ulg
+*.tmp
+
+# 本机配置
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

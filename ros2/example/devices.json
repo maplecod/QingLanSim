@@ -1,0 +1,216 @@
+{
+  "vehicle": {
+    "name": "qinglan_rover",
+    "command_timeout": 0.5,
+    "max_linear": 1.5,
+    "max_angular": 2.2
+  },
+  "sensors": [
+    {
+      "rate": 10.0,
+      "min_range": 0.12,
+      "max_range": 30.0,
+      "noise_std": 0.008,
+      "horizontal_samples": 720,
+      "vertical_samples": 1,
+      "horizontal_fov_deg": 360.0,
+      "vertical_fov_deg": 0.0,
+      "kind": "lidar",
+      "name": "lidar_top",
+      "topic": "/rover/lidar/top",
+      "enabled": true,
+      "xyz": [
+        0.0,
+        0.0,
+        0.415
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frame": "lidar_top",
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gz": "/gz_rover/lidar/lidar_top"
+    },
+    {
+      "min_range": 0.25,
+      "max_range": 60.0,
+      "rate": 12.0,
+      "range_resolution": 0.15,
+      "azimuth_resolution_deg": 3.0,
+      "elevation_resolution_deg": 5.0,
+      "noise_std": 0.025,
+      "min_snr_db": 8.0,
+      "velocity_limit": 12.0,
+      "seed": 41,
+      "max_returns": 256,
+      "horizontal_samples": 121,
+      "vertical_samples": 7,
+      "horizontal_fov_deg": 120.0,
+      "vertical_fov_deg": 20.0,
+      "kind": "mmwave",
+      "name": "radar_front",
+      "topic": "/rover/radar/front",
+      "enabled": true,
+      "xyz": [
+        0.352,
+        0.0,
+        0.195
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frame": "radar_front",
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gz": "/gz_rover/mmwave/radar_front"
+    },
+    {
+      "min_range": 0.25,
+      "max_range": 60.0,
+      "rate": 12.0,
+      "range_resolution": 0.15,
+      "azimuth_resolution_deg": 3.0,
+      "elevation_resolution_deg": 5.0,
+      "noise_std": 0.025,
+      "min_snr_db": 8.0,
+      "velocity_limit": 12.0,
+      "seed": 42,
+      "max_returns": 256,
+      "horizontal_samples": 121,
+      "vertical_samples": 7,
+      "horizontal_fov_deg": 120.0,
+      "vertical_fov_deg": 20.0,
+      "kind": "mmwave",
+      "name": "radar_rear",
+      "topic": "/rover/radar/rear",
+      "enabled": true,
+      "xyz": [
+        -0.352,
+        0.0,
+        0.195
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        180.0
+      ],
+      "frame": "radar_rear",
+      "rpy": [
+        0.0,
+        0.0,
+        3.141592653589793
+      ],
+      "gz": "/gz_rover/mmwave/radar_rear"
+    },
+    {
+      "rate": 15.0,
+      "width": 640,
+      "height": 480,
+      "horizontal_fov_deg": 86.0,
+      "min_range": 0.15,
+      "max_range": 10.0,
+      "kind": "depth",
+      "name": "camera_front",
+      "topic": "/rover/camera/front",
+      "enabled": true,
+      "xyz": [
+        0.31,
+        0.0,
+        0.332
+      ],
+      "rpy_deg": [
+        0.0,
+        3.0,
+        0.0
+      ],
+      "frame": "camera_front",
+      "rpy": [
+        0.0,
+        0.05235987755982989,
+        0.0
+      ],
+      "optical": "camera_front_optical",
+      "gz": "/gz_rover/depth/camera_front"
+    }
+  ],
+  "world": "bench",
+  "spawn": [
+    0.0,
+    0.0,
+    0.015,
+    0.0
+  ],
+  "outputs": [
+    {
+      "topic": "/clock",
+      "msg": "rosgraph_msgs/msg/Clock",
+      "frame": ""
+    },
+    {
+      "topic": "/rover/odom",
+      "msg": "nav_msgs/msg/Odometry",
+      "frame": "odom"
+    },
+    {
+      "topic": "/rover/lidar/top/scan",
+      "msg": "sensor_msgs/msg/LaserScan",
+      "frame": "lidar_top"
+    },
+    {
+      "topic": "/rover/lidar/top/points",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "lidar_top"
+    },
+    {
+      "topic": "/rover/radar/front/raw",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_front"
+    },
+    {
+      "topic": "/rover/radar/front/detections",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_front"
+    },
+    {
+      "topic": "/rover/radar/rear/raw",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_rear"
+    },
+    {
+      "topic": "/rover/radar/rear/detections",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_rear"
+    },
+    {
+      "topic": "/rover/camera/front/depth_image",
+      "msg": "sensor_msgs/msg/Image",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/rover/camera/front/image",
+      "msg": "sensor_msgs/msg/Image",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/rover/camera/front/camera_info",
+      "msg": "sensor_msgs/msg/CameraInfo",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/rover/camera/front/points",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "camera_front_optical"
+    }
+  ]
+}

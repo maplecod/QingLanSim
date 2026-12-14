@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""统一启动地图、双轮车、四轮车、四旋翼、固定翼或车机联合仿真。--ros1 选择 Noetic + Classic 11，默认 Harmonic。"""
+from __future__ import annotations
+import argparse
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from xml.etree import ElementTree as ET
+
+from fleet.assemble import ROOT, NAME, VEHICLES, AUTOSTART, REF, SHOWCASE, build_world, scene_file, DEFAULT_SCENE, quad_pose_on_car
+from qinglan_frames.catalog import add_arguments, resolve_arguments, scene_key, to_local, write_manifest, regions
+from qinglan_frames.gazebo import prepare as prepare_frames
+
+
+def px4_env(source, kind, world):
+    """连接已在场景内的模型，清除会请求 PX4 重复生成载具的环境变量。"""
+    env = source.copy()
+    for key in ('PX4_SIM_MODEL', 'PX4_GZ_MODEL', 'PX4_GZ_MODEL_POSE'):
+        env.pop(key, None)
+    env.update(PX4_SIMULATOR='gz', PX4_GZ_STANDALONE='1',
+               PX4_SYS_AUTOSTART=str(AUTOSTART[kind]),
+               PX4_GZ_WORLD=world, PX4_GZ_MODEL_NAME=NAME[kind])
+    return env
+
+
+def check_px4(root, kind):
+    executable = root / 'build/px4_sitl_default/bin/px4'
+    if not executable.is_file() or not os.access(executable, os.X_OK):
+        raise RuntimeError(f'未找到可执行文件 {executable}。请指定 --px4 源码根目录，并先运行 make px4_sitl。')
+    frame = f'{AUTOSTART[kind]}_gz_{REF[kind]}'
+    init = root / 'ROMFS/px4fmu_common/init.d-posix/airframes'
+    if init.is_dir() and not (init / frame).is_file():
+        print(f'提示：本地源码没有 {frame}，请确认该 PX4 版本的机型编号与执行器配置。', file=sys.stderr)
+    return executable
+
+
+def bridge_command(folder):
+    try:
+        import rclpy, tf2_ros, numpy
+        from ament_index_python.packages import get_package_prefix
+        from sensor_msgs.msg import Image
+        from nav_msgs.msg import Odometry
+        from geometry_msgs.msg import Twist
+        prefix = get_package_prefix('ros_gz_bridge')
+    except (ImportError, LookupError) as err:
+        raise RuntimeError(f'请加载 /opt/ros/jazzy/setup.bash，确认 ros_gz_bridge、tf2_ros 和 numpy 已安装。{err}') from err
+    exe = Path(prefix) / 'lib/ros_gz_bridge/parameter_bridge'
+    if not exe.is_file():
+        raise RuntimeError(f'找不到 ROS 2 桥接程序 {exe}')
+    return [str(exe), '--ros-args', '-p', f'config_file:={folder / "bridge.yaml"}']
+
+
+def wait_sensors(process, env, name, world, timeout):
+    # 读取实际广告的传感器路径，避免 Gazebo 尚未载入地图就启动飞控。
+    prefix = f'/world/{world}/model/{name}/link/base_link/sensor/'
+    required = {prefix + suffix for suffix in ('imu_sensor/imu', 'navsat_sensor/navsat',
+                                                 'air_pressure_sensor/air_pressure')}
+    missing = required
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError(f'地图尚未载入，Gazebo 已退出，退出码 {process.returncode}')
+        try:
+            out = subprocess.run(['gz', 'topic', '-l'], env=env, text=True, timeout=5,
+                                 capture_output=True, check=False)
+            missing = required.difference(out.stdout.split())
+            if not missing:
+                return
+        except subprocess.TimeoutExpired:
+            pass
+        time.sleep(.6)
+    raise RuntimeError('等待传感器超时。请检查 Gazebo 日志、GZ_PARTITION 和以下话题，或增大 --timeout。\n'
+                       + '\n'.join(sorted(missing)))
+
+
+def stop(children):
+    # 停掉本次启动的进程。Gazebo 自己的 GUI 与 server 一起退出。
+    for _, proc, separate in reversed(children):
+        if proc.poll() is None:
+            try:
+                if separate:
+                    os.killpg(proc.pid, signal.SIGINT)
+                else:
+                    proc.send_signal(signal.SIGINT)
+            except ProcessLookupError:
+                pass
+    deadline = time.monotonic() + 5
+    for _, proc, separate in reversed(children):
+        try:
+            proc.wait(timeout=max(.1, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            try:
+                if separate:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                else:
+                    proc.kill()
+            except ProcessLookupError:
+                pass
+            proc.wait()
+
+
+def launch(args, folder):
+    kind, px4 = args.kind, args.px4.expanduser().resolve()
+    mode = getattr(args, 'start', None) or 'pad'
+    dock = kind == 'dock'
+    distance = getattr(args,'pad_distance',None)
+    distance = 1. if distance is None else distance
+    fixed = dock and mode == 'check'
+    aircraft = 'quad' if dock else kind
+    need_px4 = not args.gazebo_only and not fixed and aircraft in AUTOSTART
+    drive = not args.gazebo_only and not fixed and kind in ('car','dock')
+    rover = not args.gazebo_only and kind == 'rover'
+    qr = getattr(args, 'qr', False)
+    use_ros = drive or rover or qr or getattr(args, 'ros', False)
+    if kind == 'rover':
+        from qinglan_rover.build import world_file
+        source = world_file(args.world or DEFAULT_SCENE[kind])
+    else:
+        source = scene_file(args.world or DEFAULT_SCENE[kind])
+    scene = scene_key(source)
+    # 按解析后的真实路径复核，禁止环境变量指向的同名外部图误用全图偏移。
+    if getattr(args,'spawn_map',None) is not None:
+        args.spawn=to_local(scene,args.spawn_map)
+    sim, world, pose = build_world(kind, folder, source, args.config, args.spawn,
+                                   px4 if need_px4 else None, args.overview, dock_start=mode, pad_distance=distance)
+    if kind in ('map','fleet'):
+        if kind=='fleet':print('四款载具同场静态展示，不运行飞控或车辆控制器。')
+        print(f'地图  ·  {world}\n{sim}', flush=True)
+    else:
+        label = NAME['car'] if dock else NAME[kind]
+        if kind == 'rover':
+            import json
+            label = json.loads((folder/'devices.json').read_text(encoding='utf8'))['vehicle']['name']
+        print(f'{label}  ·  {world}  ·  [x, y, z, yaw°] = {pose}\n{sim}', flush=True)
+    if dock:
+        print(f'ql_quad  ·  {mode}  ·  [x, y, z, yaw°] = {quad_pose_on_car(pose,mode,distance)}', flush=True)
+    if args.generate_only or use_ros:
+        if kind in ('map','fleet'):
+            write_manifest(folder,scene,SHOWCASE if kind=='fleet' else (),fixed=True,broadcast_tf=False)
+        else:
+            members=[('car' if dock else kind,pose)]
+            if dock:
+                members.append(('quad',quad_pose_on_car(pose,mode,distance)))
+            data=prepare_frames(folder,scene,members,fixed=fixed,rover_name=label,
+                                broadcast_tf=not getattr(args,'no_map_tf',False))
+            for member,record in data['agents'].items():
+                print(f"{member} · map [x, y, z, yaw°] = {record['map']}",flush=True)
+            if not data['aligned_to_qinglan']:
+                print('独立场景的 map 与本地世界重合，未与青岚全图配准。',flush=True)
+    if need_px4:
+        print(f'PX4 SITL  ·  SYS_AUTOSTART={AUTOSTART[aircraft]}  ·  PX4_GZ_MODEL_NAME={NAME[aircraft]}', flush=True)
+    if fixed:
+        print(f'双尺度标记静态检查，镜头在平台正上方 {distance:g} m。未启动飞控与车辆控制器。', flush=True)
+    if args.generate_only:
+        return 0
+    if shutil.which('gz') is None or os.name != 'posix':
+        raise RuntimeError('启动需要 Linux 和 Gazebo Harmonic。可在当前系统用 --generate-only 目录 离线导出。')
+    if use_ros:
+        bridge = bridge_command(folder)
+    if need_px4:
+        executable = check_px4(px4, aircraft)
+    if qr:
+        try:
+            import cv2
+            from tools.read_pad import make_detector
+            make_detector(cv2)
+        except (ImportError, AttributeError, ValueError) as err:
+            raise RuntimeError('--qr 需要支持 ArUco 的 OpenCV。'+str(err)) from err
+
+    env = os.environ.copy()
+    resources = [str(source.parent), str(ROOT / 'models'), env.get('GZ_SIM_RESOURCE_PATH', '')]
+    env['GZ_SIM_RESOURCE_PATH'] = os.pathsep.join(filter(None, resources))
+    env['PYTHONDONTWRITEBYTECODE'] = '1'
+    children = []
+
+    def start(label, argv, cwd=ROOT, settings=env, console=False):
+        p = subprocess.Popen(argv, cwd=cwd, env=settings, start_new_session=not console,
+                             stdin=None if console else subprocess.DEVNULL)
+        children.append((label, p, not console))
+        return p
+
+    try:
+        flags = ['-s', '--headless-rendering'] if args.headless else []
+        gz = start('Gazebo', ['gz', 'sim', '-r', '-v', '3', *flags, str(sim)])
+        if use_ros:
+            start('ROS 2 / Gazebo', bridge)
+        if rover:
+            start('差速车控制与感知', [sys.executable, '-m', 'qinglan_rover.node', str(folder / 'devices.json')])
+        if drive:
+            for module in ('drive_node', 'perception'):
+                start(module, [sys.executable, '-m', 'fleet.' + module, str(folder / 'devices.json')])
+        if use_ros:
+            start('地图坐标', [sys.executable, '-m', 'qinglan_frames.gazebo', str(folder/'coordinates.json')])
+        if qr:
+            start('QR', [sys.executable, str(ROOT / 'tools/read_pad.py')])
+        if need_px4:
+            wait_sensors(gz, env, NAME[aircraft], world, args.timeout)
+            print('已发现 IMU、气压计和卫星定位话题，正在启动 PX4。默认保持未解锁。', flush=True)
+            start('PX4', [str(executable)], cwd=px4,
+                  settings=px4_env(env, aircraft, world), console=True)
+        while True:
+            for label, proc, _ in children:
+                code = proc.poll()
+                if code is not None:
+                    if code or label not in ('Gazebo', 'PX4'):
+                        raise RuntimeError(f'{label} 提前停止，退出码 {code}。请查看上方日志。')
+                    return 0
+            time.sleep(.25)
+    finally:
+        stop(children)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('kind', nargs='?', choices=(*VEHICLES,'dock','map','fleet'), help='map 仅地图，fleet 四款同场静态展示，dock 车与四旋翼联合仿真')
+    ap.add_argument('--list',action='store_true',help='列出载具和共享静态地图')
+    ap.add_argument('--start', choices=('pad','beside','check'),help='dock 初始条件，车顶停放、车旁起飞或静态验码')
+    ap.add_argument('--ros1', action='store_true', help='使用 ROS 1 Noetic + Gazebo Classic 11，自动启用原生话题')
+    ap.add_argument('--rviz', action='store_true', help='Classic 同时打开 RViz 1，按当前传感器配置生成显示项')
+    ap.add_argument('--no-px4', action='store_true', help='Classic 飞行器地面传感器试验，不启动 PX4、动力和飞行控制')
+    ap.add_argument('--ros', action='store_true',help='开启机载传感器 ROS 2 桥接，dock 运行车辆时自动开启')
+    ap.add_argument('--qr','--pad-reader', action='store_true',help='启动四旋翼双尺度标记识别及 ROS 2 桥接')
+    ap.add_argument('--pad-distance', type=float, help='仅用于 dock --start check，下视镜头至板面距离 0.1 到 15 米')
+    ap.add_argument('--world', help='分区名、qinglan 全图或自定义世界 SDF 路径')
+    ap.add_argument('--site',help='越野/山洞参考线的地面起点，如 steps_05、arch_bridge 或 cave_spine')
+    ap.add_argument('--spawn', nargs=4, type=float, metavar=('X', 'Y', 'Z', 'YAW_DEG'), help='相对当前场景原点的出生位姿，米和度')
+    ap.add_argument('--config', type=Path, help='双轮或四轮车 TOML 配置')
+    ap.add_argument('--px4', type=Path, default=Path(os.getenv('PX4_HOME') or '~/PX4-Autopilot'),
+                    help='PX4-Autopilot 源码根目录')
+    ap.add_argument('--timeout', default=90, type=int, help='等待 Gazebo 飞行传感器的最长秒数')
+    ap.add_argument('--overview', action='store_true', help='使用原地图相机')
+    ap.add_argument('--headless', action='store_true', help='无 GUI，使用 EGL 渲染')
+    ap.add_argument('--gazebo-only', action='store_true', help='仅检查模型，跳过 PX4 或车辆 ROS 2 节点')
+    ap.add_argument('--generate-only', type=Path, metavar='DIR', help='只导出当前配置，仿真世界使用本机资源路径')
+    add_arguments(ap)
+    args = ap.parse_args(argv)
+    if args.list:
+        print('载具与默认地图')
+        for kind in (*VEHICLES,'dock','map','fleet'):
+            print(f'  {kind:6} {DEFAULT_SCENE[kind]}')
+        print('共享地图', ' '.join(sorted(f.stem for f in (ROOT/'worlds').glob('*.sdf')
+                                       if not f.name.startswith('demo_'))))
+        print('全图分区  ·  左下角 (X,Y)  ·  中心 (X,Y)  ·  单位 m')
+        for key,z in regions().items():
+            x,y=z['lower_left']
+            print(f"  {key:11} ({x:5g}, {y:4g})   ({z['x']:5g}, {z['y']:4g})  {z['label']}")
+        return 0
+    if not args.kind:ap.error('请选择载具、map 或使用 --list')
+    if args.kind=='fleet' and (args.world not in (None,'qinglan') or args.site or args.spawn or args.ros):
+        ap.error('fleet 为全图静态展示，请直接执行 run.py fleet')
+    if args.kind=='map' and (args.spawn or args.site or args.ros):
+        ap.error('地图模式仅加载场景，请用 --world 指定地图')
+    if args.ros1 and (args.ros or args.gazebo_only):
+        ap.error('--ros1 已自带 Noetic 话题，不能与 --ros 或 --gazebo-only 同用')
+    if args.rviz and (not args.ros1 or args.kind in ('map','fleet') or args.headless):
+        ap.error('--rviz 需要 --ros1 动态载具及图形环境')
+    if args.no_px4 and (not args.ros1 or args.kind not in ('quad','plane','dock')):
+        ap.error('--no-px4 仅适用于 --ros1 quad/plane/dock')
+    resolve_arguments(ap,args)
+    if args.site:
+        from terrain.sites import select
+        if args.spawn:ap.error('--site 与 --spawn 二选一')
+        try:args.world,args.spawn=select(args.kind,args.world,args.site)
+        except ValueError as exc:ap.error(str(exc))
+    if args.config and args.kind not in ('car','rover','dock'):
+        ap.error('--config 仅用于双轮车、四轮车和联合场景')
+    if args.pad_distance is not None and (args.kind!='dock' or args.start!='check' or not .1<=args.pad_distance<=15.):
+        ap.error('--pad-distance 仅支持 dock --start check，范围 0.1 到 15 米')
+    if args.start and args.kind!='dock':
+        ap.error('--start 仅用于 dock 联合场景')
+    if args.qr and args.kind not in ('quad','dock'):
+        ap.error('--qr 仅用于四旋翼下视相机')
+    if args.gazebo_only and (args.ros or args.qr):
+        ap.error('--gazebo-only 仅启动仿真，若需要 ROS 2 或板面识别请去掉此选项')
+    if args.timeout < 1:
+        ap.error('--timeout 必须为正数')
+    selected = launch
+    if args.ros1:
+        from ros1.classic import launch as selected
+    try:
+        if args.generate_only:
+            return selected(args, args.generate_only.expanduser().resolve())
+        with tempfile.TemporaryDirectory(prefix='ql_fleet_') as d:
+            return selected(args, Path(d))
+    except KeyboardInterrupt:
+        return 130
+    except (ValueError, OSError, RuntimeError, ET.ParseError) as exc:
+        print(f'无法启动：{exc}', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

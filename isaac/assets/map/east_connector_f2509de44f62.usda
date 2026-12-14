@@ -1,0 +1,72 @@
+#usda 1.0
+(
+    defaultPrim = "Tile"
+    metersPerUnit = 1
+    kilogramsPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Tile"
+{
+    def Xform "body_0"
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        def Scope "Visuals"
+        {
+            def Cube "g0000_join_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 0, 0.035)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (10, 13.6, 0.004)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.064803293812, 0.088655716522, 0.104616639484)]
+                rel material:binding = </Tile/Looks/Paint_0>
+            }
+            def Cube "g0001_join_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 0, 0.039)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (10, 0.15, 0.004)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846873717317, 0.491021203339, 0.0953071949306)]
+                rel material:binding = </Tile/Looks/Paint_1>
+            }
+        }
+        def Scope "Collisions"
+        {
+        }
+    }
+    def Scope "Looks"
+    {
+        def Material "Paint_0"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_0/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.064803293812, 0.088655716522, 0.104616639484)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_1"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_1/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.846873717317, 0.491021203339, 0.0953071949306)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+    }
+}

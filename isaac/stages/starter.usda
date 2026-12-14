@@ -1,0 +1,55 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    kilogramsPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def DomeLight "Sky"
+    {
+        float inputs:intensity = 450
+        color3f inputs:color = (0.81, 0.89, 1)
+    }
+    def DistantLight "Sun"
+    {
+        float inputs:intensity = 3000
+        float inputs:angle = 0.75
+        color3f inputs:color = (1, 0.945, 0.86)
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (0.947976778842, 0.247392442548, -0.125071503442, 0.156505990853)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+    def Camera "Overview"
+    {
+        double3 xformOp:translate = (-12, -65, 52)
+        quatf xformOp:orient = (0.88999408684, 0.446946230317, -0.0405135350719, -0.0806737012312)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        float focalLength = 15
+        float2 clippingRange = (0.025, 14000)
+    }
+    def PhysicsScene "physicsScene" (
+        prepend apiSchemas = ["PhysxSceneAPI"]
+    )
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.80665
+        uint physxScene:timeStepsPerSecond = 200
+        bool physxScene:enableSceneQuerySupport = true
+        bool physxScene:enableGPUDynamics = false
+        uniform token physxScene:broadphaseType = "MBP"
+    }
+    def Xform "Map"
+    {
+        def Xform "calibration" (
+            prepend references = @../assets/map/calibration_99d53fc0ef1e.usda@
+        )
+        {
+            double3 xformOp:translate = (0, 0, 0)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+    }
+}

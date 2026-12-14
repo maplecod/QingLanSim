@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>青岚 · 全域三维预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192d35;background:#e5eef3;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;overflow:hidden}button,select{font:inherit;cursor:pointer;color:inherit;border:0}button{background:white;border-radius:8px;padding:8px 13px;font-weight:550;white-space:nowrap}button:hover{background:#dcf3ec}button.on{background:#125954;color:white}button:focus-visible,select:focus-visible{outline:3px solid #f2aa28}#view,#overlay{width:100%;height:100%;display:block;position:absolute;inset:0;touch-action:none}#view{cursor:grab}#view:active{cursor:grabbing}#overlay{pointer-events:none}#stage{height:100dvh;position:relative;overflow:hidden}
+header,footer,nav,.dock,#details,#notice{position:absolute;z-index:2}
+header{left:22px;top:18px;display:flex;gap:14px;align-items:center;background:#123f42;color:white;border-radius:12px;padding:13px 18px;box-shadow:0 5px 22px #1e41481a}
+header b{font-size:20px;letter-spacing:3px;line-height:1.3}
+header span{font-size:12px;color:#b9deda;border-left:1px solid #648686;padding-left:14px}
+nav{left:22px;top:98px;background:#ffffffef;box-shadow:0 7px 32px #1e414822;border:1px solid #d1dedc;border-radius:12px;display:grid;gap:2px;padding:7px;max-height:calc(100dvh - 158px);overflow:auto}
+nav button{display:flex;align-items:center;gap:13px;text-align:left;padding:7px 13px;background:transparent;font-size:13px}
+nav i{font:12px/1.5 Consolas,monospace;opacity:.64}
+.dock{display:flex;right:20px;top:19px;gap:7px;box-shadow:0 5px 22px #1e414816;border-radius:10px}
+#details{right:20px;bottom:65px;width:245px;padding:15px 17px;border-radius:12px;background:#ffffffef;box-shadow:0 5px 22px #203c4326}
+#details b{font-size:18px}#details small{color:#577174;display:block;margin:4px 0 11px}#mini{width:100%;display:block;cursor:crosshair;border-radius:6px}#details code{display:block;margin-top:10px;font:12px/1.5 Consolas,monospace}
+footer{bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:11px 21px;background:#102e35ed;color:#eef8fa;font-size:12px;gap:12px}#status{font-variant-numeric:tabular-nums;color:#b7dbd3}#notice{top:48%;left:50%;transform:translate(-50%,-50%);background:white;padding:18px 22px;border-radius:12px;font-weight:bold}
+#progress{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:65px;padding:10px 20px;background:#143843ef;color:white;max-width:90%;width:400px;border-radius:10px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}#travel{width:100%;accent-color:#fbd358}#route{max-width:172px;padding:7px 10px;border-radius:8px;background:#ffffff}#pick{display:none;border-radius:8px;background:white;padding:7px 9px}
+footer .links{display:flex;gap:14px;white-space:nowrap}footer a{color:#d4f8ec;text-underline-offset:3px}footer a:hover,footer a:focus-visible{color:#fbd358}
+@media(max-width:870px),(max-height:590px){nav,#details,header,footer span:first-child{display:none}#pick{display:block}.dock{left:10px;top:10px;right:10px;flex-wrap:wrap;box-shadow:none;gap:5px}.dock button{padding:7px 9px;font-size:12px}footer{padding:9px 12px}#status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+</style></head><body><main id="stage">
+<canvas id="view" aria-label="青岚全域三维视图"></canvas><canvas id="overlay"></canvas>
+<header><b>青岚</b><span>全图 · 4.68 km²<br>城市、山地与回音峡</span></header>
+<nav id="zones" aria-label="场景分区"></nav>
+<div class="dock"><select id="pick" aria-label="选择分区"></select><select id="route" aria-label="预览参考路线"><option value="">参考路线 · 35 条</option></select><button id="near">近景</button><button id="top">俯视</button><button id="tags" class="on">地名</button><button id="home">恢复视角</button></div>
+<div id="details"><b id="label"></b><small id="desc"></small><canvas id="mini" width="420" height="252" aria-label="点击定位，地图上方为北"></canvas><code id="pos"></code></div>
+<div id="progress" hidden><div id="travelpos"></div><input type="range" id="travel" max="1000" value="0" aria-label="沿路线查看坐标"></div>
+<footer><span>左键旋转　右键平移　滚轮缩放　双击地面定位　WASD 漫游　Q / E 升降</span><span id="status">载入全域网格…</span>
+<div class="links"><a href="Terrain_3D.html" target="_blank" rel="noopener">东区与洞穴剖面</a><a href="../../青岚仿真指南.html" target="_blank" rel="noopener">仿真指南</a></div></footer>
+<div id="notice">正在载入青岚全域…</div>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id),objects=__ZONES__,zones=[{id:'qinglan',x:300,y:0,label:'全图总览',w:3000,h:1800},...objects.filter(z=>!['network','east_connector'].includes(z.id))];
+const intro=['4.68 km² · 12 个区域与跨区公路','山谷弯道、林坡与高程起伏','穿林小路、营地与瞭望塔','梯田色块、农舍与风机','双桥、运河及灯塔码头','多高门、圆环与悬空横梁','窄门、双通道、迷宫与坡桥','坡顶住宅、钟楼与学校','220 m 高塔、连廊与屋顶起降坪','1,100 m 跑道与开放机库','仓库、储罐与跨路管道','龙门吊、集装箱与装卸库','南区越野、双桥与北区山洞'];
+const closeups=[[730,-45,46,736,-.53,.41],[-929,628,70,430,.43,.5],[-439,734,13,224,.63,.41],[423,467,33,332,-.5,.36],[900,601,11,248,-.65,.35],[-776,87,16,206,-.79,.36],[-231,71,2,115,.4,.62],[95,181,8,280,-.42,.51],[907,31,80,585,-.55,.39],[-755,-417,16,410,.48,.39],[438,-732,37,429,.6,.4],[1043,-473,17,340,-.57,.36],[1500,-155,3,265,-.38,.36]];
+let index=0,camera=[0,0,0,2600,-.16,.87],tags=true,touch=new Map(),change=0,ok=false,selectedNear=false;
+const view=$('view'),ov=$('overlay'),ctx=ov.getContext('2d'),mini=$('mini'),m=mini.getContext('2d');
+const gl=view.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+const pi=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),cos=Math.cos,sin=Math.sin;
+const gx=()=>[cos(camera[4]),sin(camera[4]),0],gy=()=>[-sin(camera[4]),cos(camera[4]),0];
+let data,prog,shade,Fb,texture,shadowSize;
+function shader(t,str){const sh=gl.createShader(t);gl.shaderSource(sh,'#version 300 es\n'+str);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
+function program(v,f){let p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,v));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p}
+const sun='vec3 sunlight(vec3 a){ return vec3((a.x-300.+0.58*a.z)/1710.,(a.y+0.49*a.z)/1130.,(100.-a.z)/240.); }';
+function setup(){
+ const vtx='layout(location=0) in vec3 p;layout(location=1) in vec4 col;uniform vec3 pivot,right,up,front;uniform vec4 eye;out vec3 uv,world,pigment;out float depth;'+sun+
+ 'void main(){vec3 d=p-pivot;float z=eye.x+dot(d,front);gl_Position=vec4(dot(d,right)*eye.y,dot(d,up)*eye.z,z*1.0001-eye.w,z);uv=sunlight(p)*.5+.5;world=p;pigment=col.rgb;depth=z;}';
+ const frag='precision highp float;in vec3 uv,world,pigment;in float depth;uniform sampler2D sm;uniform float unit;uniform float range;out vec4 finalColor;'+
+ 'void main(){ vec3 n=normalize(cross(dFdx(world),dFdy(world))); vec3 L=normalize(vec3(-.58,-.49,1.)); float direct=max(0.,dot(n,L));float lit=0.;float bias=0.00055+(.00135*(1.-direct));for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){lit+=step(uv.z-bias,texture(sm,uv.xy+vec2(float(i),float(j))*unit*.81).r);}lit/=9.; vec3 sky=vec3(.54,.63,.72)+vec3(.16,.12,.08)*max(n.z,0.); vec3 color=pigment*(sky+vec3(.55,.49,.396)*direct*lit);color=mix(color,vec3(.79,.873,.91),min(.54,max(0.,(depth-range*.64))*.000115));finalColor=vec4(color,1.); }';
+ prog=program(vtx,frag);shade=program('layout(location=0) in vec3 p;'+sun+'void main(){gl_Position=vec4(sunlight(p),1.);}','precision highp float;void main(){}');
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+ gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,true,16,12);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
+ shadowSize=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE));
+ texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,shadowSize,shadowSize,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+ for(let a of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,a,gl.NEAREST);
+ for(let a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
+ Fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,Fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,texture,0);
+ gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE)throw Error('无法初始化深度缓冲');
+ gl.viewport(0,0,shadowSize,shadowSize);gl.useProgram(shade);gl.clear(gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,data.byteLength/16);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+const routes=__ROUTES__;
+const eastLabels=__EAST_LABELS__;
+const routeNames=['窄门 0.70 m','窄门 0.80 m','窄门 0.90 m','窄门 1.20 m','窄门 1.60 m','窄门 2.40 m','绕行南通道','绕行北通道','集装箱通道','仓库货架','机场跑道','跨区闭环','多高度穿门','四道穿环','运河桥下',...eastLabels];
+const areaIds=[6,6,6,6,6,6,6,6,11,10,9,0,5,5,4,...eastLabels.map(()=>zones.findIndex(z=>z.id==='highlands'))];
+let path=null,pathLength=0;
+const length3=(a,b)=>Math.hypot(...a.map((x,k)=>x-b[k]));
+const group=(label)=>{const g=document.createElement('optgroup');g.label=label;$('route').append(g);return g};
+const routeGroups=[group('基础区 · 已核验球形净距'),group('东区 · 越野与山洞参考线')];
+Object.keys(routes).forEach((name,i)=>routeGroups[i>=15?1:0].append(new Option(routeNames[i],name)));
+$('route').onchange=()=>{
+ const name=$('route').value,i=$('route').selectedIndex-1;
+ if(!name){path=null;$('progress').hidden=true;update();return}
+ goto(areaIds[i]);path=routes[name];$('route').value=name;
+ const a=path[0],b=path[path.length-1];pathLength=0;
+ for(let j=1;j<path.length;j++)pathLength+=length3(path[j-1],path[j]);
+ const r=Math.max(1.12,1.82*view.clientHeight/view.clientWidth);
+ if(i>=15){
+   // 环路首尾点可重合，按整条折线的包围盒选取视点。
+   const ranges=[0,1,2].map(axis=>{const vals=path.map(p=>p[axis]);return [Math.min(...vals),Math.max(...vals)]});
+   const center=ranges.map(([lo,hi])=>(hi+lo)/2),[dx,dy]=ranges.map(([lo,hi])=>hi-lo);
+   const range=Math.max(65,dx*r+dy*.38,dy*1.68+dx*.30);
+   camera=[...center,range,-.13,name.startsWith('cave_')?1.32:.78];
+ }
+ else if(name==='main_loop')camera=[0,155,0,1820*r,0,1.19];
+ else camera=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.max(45,length3(a,b)*r),a[0]===b[0]?1.22:-.24,i>11?.41:.72];
+ $('progress').hidden=false;$('travel').value=0;update();
+};
+$('travel').oninput=()=>update();
+function drawTrace(p,ratio){
+ if(!path)return;
+ const t=+$('travel').value/1000,meters=pathLength*t;
+ let at=path[0],left=meters;
+ for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i],len=length3(a,b);
+   if(left<=len||i===path.length-1){at=a.map((v,j)=>v+(b[j]-v)*left/len);break}left-=len;
+ }
+ const pts=path.map(v=>project(p,...v));
+ ctx.save();ctx.lineJoin=ctx.lineCap='round';
+ for(const [line,col] of [[6,'#132e3cee'],[3,'#ffdc61']]){
+  ctx.lineWidth=line*ratio;ctx.strokeStyle=col;ctx.beginPath();
+  pts.forEach(([x,y,d],k)=>{if(d>0){if(k===0||pts[k-1][2]<=0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}});ctx.stroke();
+ }
+ for(const [x,y,d] of pts){if(d<0)continue;ctx.beginPath();ctx.arc(x,y,4.3*ratio,0,2*pi);ctx.fillStyle='#f9d653';ctx.fill();ctx.lineWidth=1.8*ratio;ctx.strokeStyle='#263a46';ctx.stroke()}
+ const [x,y,d]=project(p,...at);
+ if(d>0){ctx.beginPath();ctx.arc(x,y,7*ratio,0,pi*2);ctx.fillStyle='#eb5c35';ctx.fill();ctx.lineWidth=3*ratio;ctx.strokeStyle='white';ctx.stroke()}
+ ctx.restore();$('travelpos').textContent=meters.toFixed(1)+' / '+pathLength.toFixed(1)+' m  ·  XYZ  '+at.map(x=>x.toFixed(2)).join('  ');
+}
+function dims(){
+ let [x,y,z,range,a,b]=camera,scale=1/Math.tan(.40),ratio=view.width/view.height;
+ return {x,y,z,range,a,b,fx:scale/ratio,fy:scale,r:gx(),u:[-sin(a)*sin(b),cos(a)*sin(b),cos(b)],f:[-sin(a)*cos(b),cos(a)*cos(b),-sin(b)]};
+}
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function project(cam,x,y,z){
+ let d=[x-cam.x,y-cam.y,z-cam.z],depth=cam.range+dot(d,cam.f);
+ return [(1+cam.fx*dot(d,cam.r)/depth)*ov.width/2,(1-cam.fy*dot(d,cam.u)/depth)*ov.height/2,depth];
+}
+function draw(){
+ change=0;if(!ok)return;
+ const p=dims(),w=view.width,h=view.height;
+ gl.useProgram(prog);gl.viewport(0,0,w,h);
+ gl.clearColor(.795,.873,.91,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const u=k=>gl.getUniformLocation(prog,k);
+ gl.uniform3f(u('pivot'),p.x,p.y,p.z);gl.uniform3fv(u('right'),p.r);gl.uniform3fv(u('up'),p.u);gl.uniform3fv(u('front'),p.f);
+ gl.uniform4f(u('eye'),p.range,p.fx,p.fy,Math.max(.96,p.range*.071));gl.uniform1f(u('range'),p.range);gl.uniform1f(u('unit'),1/shadowSize);gl.uniform1i(u('sm'),0);
+ for(const z of objects){
+   const rel=[z.x-p.x,z.y-p.y,0-p.z],radius=Math.hypot(z.w*.5,z.h*.5,z.peak),depth=dot(rel,p.f)+p.range;
+   if(depth < -radius||Math.abs(dot(rel,p.r))>depth/p.fx+radius*Math.hypot(1,1/p.fx)||Math.abs(dot(rel,p.u))>depth/p.fy+radius*Math.hypot(1,1/p.fy))continue;
+   gl.drawArrays(gl.TRIANGLES,z.first,z.triangles*3);
+ }
+ ctx.clearRect(0,0,w,h);
+ const ratio=w/view.clientWidth;
+ if(tags&&!path){ctx.font='600 '+(13*ratio)+'px "Microsoft YaHei",sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+  for(let i=1;i<zones.length;i++){
+   const Z=zones[i],q=project(p,Z.x,Z.y,Z.id==='alpine'?74:28);
+   if(q[2]<450||w/ratio<750&&index===0&&i%2!==0)continue;
+   const W=ctx.measureText(Z.label).width+19*ratio,H=25*ratio;
+   ctx.fillStyle='#12323bce';ctx.beginPath();ctx.roundRect(q[0]-W/2,q[1]-H/2,W,H,6*ratio);ctx.fill();ctx.fillStyle='#fafcfc';ctx.fillText(Z.label,q[0],q[1]);
+  }
+ }
+ drawTrace(p,ratio);$('pos').textContent='X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1);
+ $('status').textContent=zones[index].label+'　·　焦距 '+Math.round(p.range)+' m　·　俯角 '+Math.round(p.b*180/pi)+'°';
+ m.fillStyle='#eef3ef';m.fillRect(0,0,420,252);
+ for(let i=1;i<zones.length;i++){
+   const z=zones[i],x=168+.14*z.x,y=126-.14*z.y;
+   m.fillStyle=index===i?'#15665d':['','#91ab86','#74a47b','#afbe77','#75aabb','#9abdaf','#95b3aa','#ccbc98','#97acb5','#91acaa','#adae9f','#c3997e','#bcb291'][i];
+   m.fillRect(x-z.w*.07+2,y-z.h*.07+2,z.w*.14-4,z.h*.14-4);m.fillStyle=index===i?'#fff':'#193238';m.textAlign='center';m.font='600 19px Segoe UI';m.fillText(String(i).padStart(2,'0'),x,y+7)
+ }
+ m.strokeStyle='#fff';m.fillStyle='#db5e2e';m.lineWidth=3;m.beginPath();m.arc(168+.14*p.x,126-.14*p.y,8,0,2*pi);m.fill();m.stroke();
+}
+function update(){if(!change)change=requestAnimationFrame(draw)}
+function resize(){
+ const pixel=Math.min(1.7,devicePixelRatio||1);
+ view.width=ov.width=Math.round(view.clientWidth*pixel);view.height=ov.height=Math.round(view.clientHeight*pixel);update();
+}
+function goto(i,close=false){
+ path=null;$('route').value='';$('progress').hidden=true;index=i;selectedNear=close;let z=zones[i],aspect=view.clientWidth/view.clientHeight;
+ let range=i===0?Math.max(3100,4800/aspect):Math.max(754,z.w*1.54/aspect);
+ camera=close?[...closeups[i]]:[z.x,z.y,i===1?45:i===8?42:0,range,i===0?-.08:-.24,i===0?1.05:.85];
+ $('pick').value=i;$('label').textContent=z.label;$('desc').textContent=intro[i];
+ [...$('zones').children].forEach((b,j)=>b.classList.toggle('on',i===j));
+ $('near').classList.toggle('on',close);update();
+}
+zones.forEach((z,i)=>{
+ let btn=document.createElement('button');btn.innerHTML='<i>'+String(i).padStart(2,'0')+'</i>'+z.label;btn.onclick=()=>goto(i);$('zones').append(btn);
+ $('pick').append(new Option(z.label,i));
+});
+$('pick').onchange=e=>goto(+e.target.value);
+$('home').onclick=()=>goto(index);
+$('near').onclick=()=>goto(index,!selectedNear);
+$('tags').onclick=()=>{tags=!tags;$('tags').classList.toggle('on',tags);update()};
+$('top').onclick=()=>{camera[4]=0;camera[5]=1.570796;update()};
+mini.onclick=e=>{const r=mini.getBoundingClientRect();const x=((e.clientX-r.left)/r.width-.4)*3000,y=(.5-(e.clientY-r.top)/r.height)*1800;
+ const i=zones.findIndex((z,i)=>i>0&&Math.abs(x-z.x)<=z.w/2&&Math.abs(y-z.y)<=300);
+ if(i>0)goto(i)};
+function pan(dx,dy){const a=camera[4];camera[0]=clamp(camera[0]+cos(a)*dx-sin(a)*dy,-1240,1840);camera[1]=clamp(camera[1]+sin(a)*dx+cos(a)*dy,-950,950)}
+view.oncontextmenu=e=>e.preventDefault();
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);touch.set(e.pointerId,[e.clientX,e.clientY])};
+view.onpointermove=e=>{
+ const t=touch.get(e.pointerId);if(!t)return;
+ const dx=e.clientX-t[0],dy=e.clientY-t[1];
+ let k=camera[3]*.86/view.clientHeight;
+ if(touch.size>1){
+  let u=[...touch.entries()].find(([id])=>id!==e.pointerId)[1];
+  let r=Math.max(1,Math.hypot(u[0]-t[0],u[1]-t[1]));
+  camera[3]=clamp(camera[3]*r/Math.max(1,Math.hypot(u[0]-e.clientX,u[1]-e.clientY)),3,15500);pan(-dx*k*.5,dy*k*.5);
+ }else if(e.button===2||(e.buttons&6)||e.shiftKey)pan(-dx*k,dy*k);
+ else {camera[4]-=dx*.005;camera[5]=clamp(camera[5]+dy*.005,.04,pi/2)}
+ touch.set(e.pointerId,[e.clientX,e.clientY]);update();
+};
+view.onlostpointercapture=e=>touch.delete(e.pointerId);
+view.onwheel=e=>{e.preventDefault();camera[3]=clamp(camera[3]*Math.exp(clamp(e.deltaY,-160,160)*.0016),3,15500);update()};
+view.ondblclick=e=>{
+ let p=dims(),x=(2*e.clientX/view.clientWidth-1)/p.fx,y=(1-2*e.clientY/view.clientHeight)/p.fy;
+ let dz=p.f[2]+y*p.u[2];if(dz>=-.001)return;
+ let t=(p.range*p.f[2]-p.z)/dz;
+ camera[0]=clamp(p.x-p.range*p.f[0]+t*(p.f[0]+p.r[0]*x+p.u[0]*y),-1200,1800);
+ camera[1]=clamp(p.y-p.range*p.f[1]+t*(p.f[1]+p.r[1]*x+p.u[1]*y),-900,900);
+ camera[2]=0;camera[3]=Math.max(5,p.range*.6);update();
+};
+window.onkeydown=e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase(),q=(e.shiftKey?.14:.045)*camera[3];
+ if(k==='q'||k==='e')camera[2]=clamp(camera[2]+(k==='q'?-1:1)*q,0,370);else if(['w','a','s','d'].includes(k))pan(q*((k==='d')-(k==='a')),q*((k==='w')-(k==='s')));else return;update()};
+async function main(){
+ if(!gl)throw Error('需要支持 WebGL 2 的桌面浏览器，请开启硬件加速。');
+ const encoded=$('dataset').textContent.trim(),src=atob(encoded);
+ const u=new Uint8Array(src.length);for(let i=0;i<src.length;i++)u[i]=src.charCodeAt(i);
+ const bytes=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));
+ data=new Uint8Array(await new Response(bytes).arrayBuffer());
+ if(data.length!==objects.reduce((a,b)=>a+b.triangles*48,0))throw Error('数据长度不符');
+ setup();ok=true;resize();goto(Math.max(0,zones.findIndex(z=>z.id===location.hash.slice(1))));draw();$('notice').hidden=true;
+ window.addEventListener('resize',resize);
+}
+window.addEventListener('DOMContentLoaded',()=>main().catch(e=>{$('notice').textContent=e.message;console.error(e)}));
+</script><script id="dataset" type="application/octet-stream">__DATA__</script></body></html>

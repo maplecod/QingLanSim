@@ -1,0 +1,275 @@
+[
+  {
+    "id": "alpine",
+    "label": "青岚山口",
+    "x": -900,
+    "y": 600,
+    "w": 600,
+    "h": 600,
+    "triangles": 33976,
+    "first": 0,
+    "files": 2,
+    "peak": 189.686,
+    "colliders": 491,
+    "lower_left": [
+      -1200.0,
+      300.0
+    ],
+    "upper_right": [
+      -600.0,
+      900.0
+    ]
+  },
+  {
+    "id": "woodland",
+    "label": "林道营地",
+    "x": -300,
+    "y": 600,
+    "w": 600,
+    "h": 600,
+    "triangles": 60704,
+    "first": 101928,
+    "files": 4,
+    "peak": 39.77,
+    "colliders": 606,
+    "lower_left": [
+      -600.0,
+      300.0
+    ],
+    "upper_right": [
+      0.0,
+      900.0
+    ]
+  },
+  {
+    "id": "fields",
+    "label": "风电农场",
+    "x": 300,
+    "y": 600,
+    "w": 600,
+    "h": 600,
+    "triangles": 71930,
+    "first": 284040,
+    "files": 4,
+    "peak": 91.0,
+    "colliders": 626,
+    "lower_left": [
+      0.0,
+      300.0
+    ],
+    "upper_right": [
+      600.0,
+      900.0
+    ]
+  },
+  {
+    "id": "canal",
+    "label": "运河双桥",
+    "x": 900,
+    "y": 600,
+    "w": 600,
+    "h": 600,
+    "triangles": 17272,
+    "first": 499830,
+    "files": 1,
+    "peak": 49.0,
+    "colliders": 371,
+    "lower_left": [
+      600.0,
+      300.0
+    ],
+    "upper_right": [
+      1200.0,
+      900.0
+    ]
+  },
+  {
+    "id": "aerial",
+    "label": "立体穿越场",
+    "x": -900,
+    "y": 0,
+    "w": 600,
+    "h": 600,
+    "triangles": 62944,
+    "first": 551646,
+    "files": 4,
+    "peak": 62.569,
+    "colliders": 379,
+    "lower_left": [
+      -1200.0,
+      -300.0
+    ],
+    "upper_right": [
+      -600.0,
+      300.0
+    ]
+  },
+  {
+    "id": "lab",
+    "label": "地面试验场",
+    "x": -300,
+    "y": 0,
+    "w": 600,
+    "h": 600,
+    "triangles": 45844,
+    "first": 740478,
+    "files": 3,
+    "peak": 10.782,
+    "colliders": 447,
+    "lower_left": [
+      -600.0,
+      -300.0
+    ],
+    "upper_right": [
+      0.0,
+      300.0
+    ]
+  },
+  {
+    "id": "town",
+    "label": "花园街区",
+    "x": 300,
+    "y": 0,
+    "w": 600,
+    "h": 600,
+    "triangles": 107364,
+    "first": 878010,
+    "files": 6,
+    "peak": 38.5,
+    "colliders": 487,
+    "lower_left": [
+      0.0,
+      -300.0
+    ],
+    "upper_right": [
+      600.0,
+      300.0
+    ]
+  },
+  {
+    "id": "skyline",
+    "label": "滨河新城",
+    "x": 900,
+    "y": 0,
+    "w": 600,
+    "h": 600,
+    "triangles": 73988,
+    "first": 1200102,
+    "files": 5,
+    "peak": 220.0,
+    "colliders": 407,
+    "lower_left": [
+      600.0,
+      -300.0
+    ],
+    "upper_right": [
+      1200.0,
+      300.0
+    ]
+  },
+  {
+    "id": "airport",
+    "label": "青岚通用机场",
+    "x": -600,
+    "y": -600,
+    "w": 1200,
+    "h": 600,
+    "triangles": 114648,
+    "first": 1422066,
+    "files": 7,
+    "peak": 59.23,
+    "colliders": 505,
+    "lower_left": [
+      -1200.0,
+      -900.0
+    ],
+    "upper_right": [
+      0.0,
+      -300.0
+    ]
+  },
+  {
+    "id": "plant",
+    "label": "工业与仓储",
+    "x": 300,
+    "y": -600,
+    "w": 600,
+    "h": 600,
+    "triangles": 128900,
+    "first": 1766010,
+    "files": 8,
+    "peak": 113.26,
+    "colliders": 404,
+    "lower_left": [
+      0.0,
+      -900.0
+    ],
+    "upper_right": [
+      600.0,
+      -300.0
+    ]
+  },
+  {
+    "id": "freight",
+    "label": "多式联运站",
+    "x": 900,
+    "y": -600,
+    "w": 600,
+    "h": 600,
+    "triangles": 136640,
+    "first": 2152710,
+    "files": 8,
+    "peak": 30.36,
+    "colliders": 566,
+    "lower_left": [
+      600.0,
+      -900.0
+    ],
+    "upper_right": [
+      1200.0,
+      -300.0
+    ]
+  },
+  {
+    "id": "network",
+    "label": "环城路网",
+    "x": 0,
+    "y": 0,
+    "w": 2400,
+    "h": 1800,
+    "triangles": 52660,
+    "first": 2562630,
+    "files": 3,
+    "peak": 11.19,
+    "colliders": 224,
+    "lower_left": [
+      -1200.0,
+      -900.0
+    ],
+    "upper_right": [
+      1200.0,
+      900.0
+    ]
+  },
+  {
+    "id": "highlands",
+    "label": "越野区与回音峡",
+    "x": 1500,
+    "y": 0,
+    "w": 600,
+    "h": 600,
+    "first": 2720610,
+    "triangles": 107744,
+    "files": 8,
+    "peak": 47.906,
+    "colliders": 3116,
+    "lower_left": [
+      1200.0,
+      -300.0
+    ],
+    "upper_right": [
+      1800.0,
+      300.0
+    ]
+  }
+]

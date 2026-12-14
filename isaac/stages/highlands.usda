@@ -1,0 +1,79 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    kilogramsPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def DomeLight "Sky"
+    {
+        float inputs:intensity = 450
+        color3f inputs:color = (0.81, 0.89, 1)
+    }
+    def DistantLight "Sun"
+    {
+        float inputs:intensity = 3000
+        float inputs:angle = 0.75
+        color3f inputs:color = (1, 0.945, 0.86)
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (0.947976778842, 0.247392442548, -0.125071503442, 0.156505990853)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+    def Camera "Overview"
+    {
+        double3 xformOp:translate = (-340, -460, 402)
+        quatf xformOp:orient = (0.842993314779, 0.436087424354, -0.14470747998, -0.279731612078)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        float focalLength = 15
+        float2 clippingRange = (0.025, 14000)
+    }
+    def PhysicsScene "physicsScene" (
+        prepend apiSchemas = ["PhysxSceneAPI"]
+    )
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.80665
+        uint physxScene:timeStepsPerSecond = 200
+        bool physxScene:enableSceneQuerySupport = true
+        bool physxScene:enableGPUDynamics = false
+        uniform token physxScene:broadphaseType = "MBP"
+    }
+    def Xform "Map"
+    {
+        def Xform "foundation_east" (
+            prepend references = @../assets/map/foundation_east_8b72d9e2bab5.usda@
+        )
+        {
+            double3 xformOp:translate = (0, 0, 0)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+        def Xform "ridge_road" (
+            prepend references = @../assets/map/ridge_road_6d8a041ad3bb.usda@
+        )
+        {
+            double3 xformOp:translate = (0, 0, 0)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+        def Xform "course" (
+            prepend references = @../assets/map/course_78ad6ef06332.usda@
+        )
+        {
+            double3 xformOp:translate = (0, 0, 0)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+        def Xform "cave" (
+            prepend references = @../assets/map/cave_e22898d876c1.usda@
+        )
+        {
+            double3 xformOp:translate = (0, 0, 0)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+    }
+}

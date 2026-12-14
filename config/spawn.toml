@@ -1,0 +1,25 @@
+# 各入口独立选择一行配置。示例：python3 run.py car --spawn-file config/spawn.toml
+# pose_map = [全图东向 X (m), 北向 Y (m), 模型原点 Z (m), 航向角 (deg)]
+# Z 为模型原点的绝对高度，非离地高度。只改坐标不会自动抬升到地形上方。
+# 单独启动通过 world 选择完整地图或独立分区，二者使用同一组全图数值。
+
+[rover]
+world = "lab"
+pose_map = [-280, 78, 0.015, 0]
+
+[car]
+world = "cave"
+pose_map = [1500, 18, 0.015, 90]
+
+[quad]
+world = "aerial"
+pose_map = [-876, 72, 0.312, 0]
+
+[plane]
+world = "airport"
+pose_map = [-1080, -600, 0.197, 0]
+
+[dock]
+# 四轮车后轴地面投影。四旋翼随车辆朝向及 --start 参数自动摆放。
+world = "qinglan"
+pose_map = [-280, 78, 0.015, 0]

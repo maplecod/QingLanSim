@@ -1,0 +1,1560 @@
+#usda 1.0
+(
+    defaultPrim = "Tile"
+    metersPerUnit = 1
+    kilogramsPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Tile"
+{
+    def Xform "body_0"
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        def Scope "Visuals"
+        {
+            def Cube "g0000_visual_slab" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 0, -0.12)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (24, 18, 0.24)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.520965080142, 0.577557771956, 0.577557771956)]
+                rel material:binding = </Tile/Looks/Paint_0>
+            }
+            def Cube "g0001_visual_pavement" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 0, 0.001)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (21, 3.8, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.116989804977, 0.155947585805, 0.191193186572)]
+                rel material:binding = </Tile/Looks/Paint_1>
+            }
+            def Cube "g0002_visual_line__1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, -1.82, 0.003)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (21, 0.06, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904741115507, 0.783460415267, 0.502955163486)]
+                rel material:binding = </Tile/Looks/Paint_2>
+            }
+            def Cube "g0003_visual_side__1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, -8.85, 0.42)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (24, 0.25, 0.84)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.102216966834, 0.191193186572, 0.198110952445)]
+                rel material:binding = </Tile/Looks/Paint_3>
+            }
+            def Cube "g0004_visual_end__1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-11.85, 0, 0.42)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.25, 17.4, 0.84)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.102216966834, 0.191193186572, 0.198110952445)]
+                rel material:binding = </Tile/Looks/Paint_3>
+            }
+            def Cube "g0005_visual_line_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 1.82, 0.003)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (21, 0.06, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904741115507, 0.783460415267, 0.502955163486)]
+                rel material:binding = </Tile/Looks/Paint_2>
+            }
+            def Cube "g0006_visual_side_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 8.85, 0.42)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (24, 0.25, 0.84)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.102216966834, 0.191193186572, 0.198110952445)]
+                rel material:binding = </Tile/Looks/Paint_3>
+            }
+            def Cube "g0007_visual_end_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (11.85, 0, 0.42)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.25, 17.4, 0.84)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.102216966834, 0.191193186572, 0.198110952445)]
+                rel material:binding = </Tile/Looks/Paint_3>
+            }
+            def Cube "g0008_visual_mark__10" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-10, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.36, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0009_visual_mark__9" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-9, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0010_visual_mark__8" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-8, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0011_visual_mark__7" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-7, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0012_visual_mark__6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-6, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0013_visual_mark__5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-5, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.36, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0014_visual_mark__4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-4, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0015_visual_mark__3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-3, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0016_visual_mark__2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-2, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0017_visual_mark__1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-1, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0018_visual_mark_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.36, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0019_visual_mark_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (1, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0020_visual_mark_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (2, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0021_visual_mark_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0022_visual_mark_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (4, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0023_visual_mark_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (5, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.36, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0024_visual_mark_6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (6, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0025_visual_mark_7" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (7, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0026_visual_mark_8" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (8, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0027_visual_mark_9" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (9, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.19, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0028_visual_mark_10" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (10, -1.55, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.045, 0.36, 0.002)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.846848941354, 0.896181481215, 0.904741115507)]
+                rel material:binding = </Tile/Looks/Paint_4>
+            }
+            def Cube "g0029_visual_front_board" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (4.1, 0, 1.05)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.2, 2.4, 2.1)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.838819141045, 0.846848941354, 0.737891729605)]
+                rel material:binding = </Tile/Looks/Paint_5>
+            }
+            def Cube "g0030_visual_back_board" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-3.1, 0, 0.75)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.2, 2, 1.5)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.783460415267, 0.351593202909, 0.057819807714)]
+                rel material:binding = </Tile/Looks/Paint_6>
+            }
+            def Cube "g0031_visual_check_0_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -1.05, 0.45)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0032_visual_check_0_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -1.05, 1.05)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0033_visual_check_0_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -1.05, 1.65)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0034_visual_check_1_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.75, 0.15)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0035_visual_check_1_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.75, 0.75)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0036_visual_check_1_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.75, 1.35)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0037_visual_check_1_6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.75, 1.95)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0038_visual_check_2_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.45, 0.45)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0039_visual_check_2_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.45, 1.05)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0040_visual_check_2_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.45, 1.65)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0041_visual_check_3_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.15, 0.15)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0042_visual_check_3_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.15, 0.75)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0043_visual_check_3_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.15, 1.35)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0044_visual_check_3_6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, -0.15, 1.95)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0045_visual_check_4_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.15, 0.45)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0046_visual_check_4_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.15, 1.05)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0047_visual_check_4_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.15, 1.65)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0048_visual_check_5_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.45, 0.15)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0049_visual_check_5_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.45, 0.75)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0050_visual_check_5_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.45, 1.35)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0051_visual_check_5_6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.45, 1.95)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0052_visual_check_6_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.75, 0.45)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0053_visual_check_6_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.75, 1.05)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0054_visual_check_6_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 0.75, 1.65)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0055_visual_check_7_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 1.05, 0.15)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0056_visual_check_7_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 1.05, 0.75)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0057_visual_check_7_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 1.05, 1.35)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cube "g0058_visual_check_7_6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (3.9995, 1.05, 1.95)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.001, 0.3, 0.3)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152061859505, 0.0409048284576, 0.0561093725869)]
+                rel material:binding = </Tile/Looks/Paint_7>
+            }
+            def Cylinder "g0059_visual_pole_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (2, -2.1, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.70833200593, 0.135618031206, 0.0497228298594)]
+                rel material:binding = </Tile/Looks/Paint_8>
+            }
+            def Cylinder "g0060_visual_band_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.192
+                uniform token axis = "Z"
+                double height = 0.17
+                double3 xformOp:translate = (2, -2.1, 0.94)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.896181481215, 0.814795114378, 0.603827338855)]
+                rel material:binding = </Tile/Looks/Paint_9>
+            }
+            def Cylinder "g0061_visual_pole_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (-1.9, 2.3, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.70833200593, 0.135618031206, 0.0497228298594)]
+                rel material:binding = </Tile/Looks/Paint_8>
+            }
+            def Cylinder "g0062_visual_band_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.192
+                uniform token axis = "Z"
+                double height = 0.17
+                double3 xformOp:translate = (-1.9, 2.3, 0.94)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.896181481215, 0.814795114378, 0.603827338855)]
+                rel material:binding = </Tile/Looks/Paint_9>
+            }
+            def Cylinder "g0063_visual_pole_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (1.6, 3, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.70833200593, 0.135618031206, 0.0497228298594)]
+                rel material:binding = </Tile/Looks/Paint_8>
+            }
+            def Cylinder "g0064_visual_band_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.192
+                uniform token axis = "Z"
+                double height = 0.17
+                double3 xformOp:translate = (1.6, 3, 0.94)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.896181481215, 0.814795114378, 0.603827338855)]
+                rel material:binding = </Tile/Looks/Paint_9>
+            }
+            def Cylinder "g0065_visual_pole_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (-4, -2.1, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.70833200593, 0.135618031206, 0.0497228298594)]
+                rel material:binding = </Tile/Looks/Paint_8>
+            }
+            def Cylinder "g0066_visual_band_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.192
+                uniform token axis = "Z"
+                double height = 0.17
+                double3 xformOp:translate = (-4, -2.1, 0.94)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.896181481215, 0.814795114378, 0.603827338855)]
+                rel material:binding = </Tile/Looks/Paint_9>
+            }
+            def Cylinder "g0067_visual_pole_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (6, 3.5, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.70833200593, 0.135618031206, 0.0497228298594)]
+                rel material:binding = </Tile/Looks/Paint_8>
+            }
+            def Cylinder "g0068_visual_band_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.192
+                uniform token axis = "Z"
+                double height = 0.17
+                double3 xformOp:translate = (6, 3.5, 0.94)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.896181481215, 0.814795114378, 0.603827338855)]
+                rel material:binding = </Tile/Looks/Paint_9>
+            }
+            def Cylinder "g0069_visual_pole_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (8, 1.4, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.70833200593, 0.135618031206, 0.0497228298594)]
+                rel material:binding = </Tile/Looks/Paint_8>
+            }
+            def Cylinder "g0070_visual_band_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.192
+                uniform token axis = "Z"
+                double height = 0.17
+                double3 xformOp:translate = (8, 1.4, 0.94)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.896181481215, 0.814795114378, 0.603827338855)]
+                rel material:binding = </Tile/Looks/Paint_9>
+            }
+            def Cylinder "g0071_visual_pole_6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (8, -1.45, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.70833200593, 0.135618031206, 0.0497228298594)]
+                rel material:binding = </Tile/Looks/Paint_8>
+            }
+            def Cylinder "g0072_visual_band_6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.192
+                uniform token axis = "Z"
+                double height = 0.17
+                double3 xformOp:translate = (8, -1.45, 0.94)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.896181481215, 0.814795114378, 0.603827338855)]
+                rel material:binding = </Tile/Looks/Paint_9>
+            }
+            def Cylinder "g0073_visual_pole_7" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (-6, 3.6, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.70833200593, 0.135618031206, 0.0497228298594)]
+                rel material:binding = </Tile/Looks/Paint_8>
+            }
+            def Cylinder "g0074_visual_band_7" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.192
+                uniform token axis = "Z"
+                double height = 0.17
+                double3 xformOp:translate = (-6, 3.6, 0.94)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.896181481215, 0.814795114378, 0.603827338855)]
+                rel material:binding = </Tile/Looks/Paint_9>
+            }
+            def Cube "g0075_visual_wall_0__1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-7, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.791375767176, 0.323117823649, 0.0409048284576)]
+                rel material:binding = </Tile/Looks/Paint_10>
+            }
+            def Cube "g0076_visual_wall_0_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-7, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.791375767176, 0.323117823649, 0.0409048284576)]
+                rel material:binding = </Tile/Looks/Paint_10>
+            }
+            def Cube "g0077_visual_wall_1__1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-4, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0331047665709, 0.184503285861, 0.215896978955)]
+                rel material:binding = </Tile/Looks/Paint_11>
+            }
+            def Cube "g0078_visual_wall_1_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-4, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0331047665709, 0.184503285861, 0.215896978955)]
+                rel material:binding = </Tile/Looks/Paint_11>
+            }
+            def Cube "g0079_visual_wall_2__1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-1, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.791375767176, 0.323117823649, 0.0409048284576)]
+                rel material:binding = </Tile/Looks/Paint_10>
+            }
+            def Cube "g0080_visual_wall_2_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-1, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.791375767176, 0.323117823649, 0.0409048284576)]
+                rel material:binding = </Tile/Looks/Paint_10>
+            }
+            def Cube "g0081_visual_wall_3__1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (2, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0331047665709, 0.184503285861, 0.215896978955)]
+                rel material:binding = </Tile/Looks/Paint_11>
+            }
+            def Cube "g0082_visual_wall_3_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (2, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0331047665709, 0.184503285861, 0.215896978955)]
+                rel material:binding = </Tile/Looks/Paint_11>
+            }
+            def Cube "g0083_visual_wall_4__1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (5, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.791375767176, 0.323117823649, 0.0409048284576)]
+                rel material:binding = </Tile/Looks/Paint_10>
+            }
+            def Cube "g0084_visual_wall_4_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (5, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.791375767176, 0.323117823649, 0.0409048284576)]
+                rel material:binding = </Tile/Looks/Paint_10>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_collision_slab" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 0, -0.12)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (24, 18, 0.24)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0001_collision_side__1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, -8.85, 0.42)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (24, 0.25, 0.84)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0002_collision_end__1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-11.85, 0, 0.42)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.25, 17.4, 0.84)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0003_collision_side_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 8.85, 0.42)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (24, 0.25, 0.84)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0004_collision_end_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (11.85, 0, 0.42)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.25, 17.4, 0.84)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0005_collision_front_board" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (4.1, 0, 1.05)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.2, 2.4, 2.1)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0006_collision_back_board" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-3.1, 0, 0.75)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.2, 2, 1.5)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cylinder "g0007_collision_pole_0" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (2, -2.1, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cylinder "g0008_collision_pole_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (-1.9, 2.3, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cylinder "g0009_collision_pole_2" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (1.6, 3, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cylinder "g0010_collision_pole_3" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (-4, -2.1, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cylinder "g0011_collision_pole_4" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (6, 3.5, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cylinder "g0012_collision_pole_5" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (8, 1.4, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cylinder "g0013_collision_pole_6" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (8, -1.45, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cylinder "g0014_collision_pole_7" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.19
+                uniform token axis = "Z"
+                double height = 1.24
+                double3 xformOp:translate = (-6, 3.6, 0.62)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0015_collision_wall_0__1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-7, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0016_collision_wall_0_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-7, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0017_collision_wall_1__1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-4, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0018_collision_wall_1_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-4, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0019_collision_wall_2__1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-1, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0020_collision_wall_2_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-1, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0021_collision_wall_3__1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (2, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0022_collision_wall_3_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (2, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0023_collision_wall_4__1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (5, -6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+            def Cube "g0024_collision_wall_4_1" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (5, 6, 1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1.6, 1.6, 2)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </Tile/Looks/Friction_0>
+            }
+        }
+    }
+    def Scope "Looks"
+    {
+        def Material "Paint_0"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_0/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.520965080142, 0.577557771956, 0.577557771956)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_1"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_1/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.116989804977, 0.155947585805, 0.191193186572)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_2"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_2/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.904741115507, 0.783460415267, 0.502955163486)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_3"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_3/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.102216966834, 0.191193186572, 0.198110952445)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_4"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_4/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.846848941354, 0.896181481215, 0.904741115507)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_5"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_5/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.838819141045, 0.846848941354, 0.737891729605)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_6"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_6/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.783460415267, 0.351593202909, 0.057819807714)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_7"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_7/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0152061859505, 0.0409048284576, 0.0561093725869)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_8"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_8/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.70833200593, 0.135618031206, 0.0497228298594)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_9"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_9/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.896181481215, 0.814795114378, 0.603827338855)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_10"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_10/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.791375767176, 0.323117823649, 0.0409048284576)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_11"
+        {
+            token outputs:surface.connect = </Tile/Looks/Paint_11/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0331047665709, 0.184503285861, 0.215896978955)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Friction_0" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:staticFriction = 0.7
+            float physics:dynamicFriction = 0.7
+            float physics:restitution = 0
+        }
+    }
+}

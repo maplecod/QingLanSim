@@ -1,0 +1,1 @@
+from qinglan_rover.app import launch_description as generate_launch_description

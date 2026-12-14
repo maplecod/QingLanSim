@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>青岚 · 地空模型图册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#18323b;background:#f2f5f4;font:14px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+h1,h2,h3,p{margin:0}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#26454e;background:#fff;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;border:1px solid #dae3e4;border-radius:8px;padding:8px 13px}button:focus-visible{outline:3px solid #e2b464;outline-offset:2px}button:hover{border-color:#699996}button[aria-pressed="true"],#export{color:white;background:#086c68;border-color:#086c68}
+header{background:white;border-bottom:1px solid #d9e3e2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;min-height:78px}header .brand{display:flex;align-items:center;gap:15px}header b{background:#0c393e;color:#f6faf9;font-size:16px;letter-spacing:1px;border-radius:11px;padding:11px 9px}h1{font-size:21px;letter-spacing:.5px;line-height:1.4}small{color:#536b71;font-size:12px}
+.actions,nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 351px;height:calc(100dvh - 78px);min-height:600px}
+#stage{position:relative;overflow:hidden;min-width:0}
+#canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#canvas:active{cursor:grabbing}
+#title{position:absolute;top:24px;left:28px;pointer-events:none}#title h2{font-size:26px;line-height:1.4}#title small{display:block;color:#146968;font-size:13px;letter-spacing:.6px;margin-top:4px}
+#bar{position:absolute;right:24px;top:24px;display:flex;flex-wrap:wrap;gap:6px}
+#caption{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#536d73;pointer-events:none;font-size:13px;padding:0 12px}
+aside{border-left:1px solid #d9e3e2;background:white;overflow-y:auto;padding:19px 21px;min-height:0}
+aside h2{font-size:16px;margin-bottom:10px}#choices{display:grid;gap:8px;margin-bottom:20px}
+#choices button{justify-content:start;text-align:left;white-space:normal;gap:10px;padding:6px 12px 6px 6px;min-height:75px;border-radius:10px;width:100%}
+#choices button[aria-pressed="true"],#list button[aria-pressed="true"],#devices button[aria-pressed="true"]{color:#07524f;background:#eef7f6;border-color:#128780}
+#choices button canvas{width:89px;height:61px;display:block;flex-shrink:0}
+#choices strong{display:block;font-size:15px;color:#1a3a3e;line-height:1.7}
+#choices button small{display:block;font-size:12px}
+#specs{border-block:1px solid #e0e9e8;padding:15px 0;margin-bottom:14px}
+#specs div{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#4e666c;font-size:13px;margin-bottom:6px}
+#specs b{font-weight:600;color:#173c43;font-variant-numeric:tabular-nums}#specs p{font-size:13px;color:#546d74;margin-top:10px}
+#links{display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+#devices{margin:0 0 16px}#list,#devices{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 11px}
+#list button,#devices button{font-size:12px;padding:5px 9px;white-space:normal;overflow-wrap:anywhere}
+#info{display:block;font-size:12px;overflow-wrap:anywhere;color:#4d666e;min-height:38px}
+#fail{position:absolute;inset:38% 20px auto;padding:15px;border-radius:8px;text-align:center;color:#853f21;background:#fff7ec}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,1fr) 300px}aside{padding:15px}header{padding:10px 13px}h1{font-size:19px}#title{top:16px;left:18px}#title h2{font-size:23px}#bar{right:16px;top:17px}button{padding:7px 10px}#choices button canvas{width:73px;height:50px}}
+@media(max-width:850px){main{display:flex;flex-direction:column;height:auto;min-height:0}aside{padding:14px 16px;order:2;overflow:visible;border:none}#stage{height:56dvh;min-height:355px;max-height:640px}header{flex-wrap:wrap;gap:8px;min-height:0;padding:10px 14px}header b{padding:8px;font-size:15px}.actions{width:100%}#choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}#choices button{padding:5px 0;display:flex;flex-direction:column;gap:0;text-align:center}#choices strong{font-size:13px}#choices button canvas{width:76px;height:49px}#choices button small{font-size:11px}aside>h2{display:none}#specs{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;padding:12px 0}#specs p{grid-column:1/-1;margin:3px 0}#caption{bottom:9px;font-size:12px}#export{margin-left:auto}}
+@media(max-width:560px){header small{font-size:11px}header .brand{gap:10px}h1{font-size:18px}button{font-size:12px;padding:7px 10px}#title h2{font-size:18px}#title small{font-size:11px;letter-spacing:0}#bar{right:12px;gap:4px;top:15px}#title{left:13px;top:13px}#bar button{padding:6px 8px}#specs{display:block}aside{padding:10px}#choices strong{font-size:12px}#choices button{padding-bottom:9px}#choices button small{font-size:11px}}
+@media(max-width:410px){#bar{top:66px;left:12px;right:auto}#stage{min-height:374px}#choices{gap:4px}#choices button canvas{width:67px;height:42px}button{padding:6px 8px}.actions{gap:4px}}
+#export{gap:0}@media(max-width:374px){#export span{display:none}}
+#detail:not([aria-pressed="true"]){color:#08766d;border-color:#65a9a1;background:#f4fcfa}
+#controls{padding:11px 13px 13px;margin-bottom:15px;border:1px solid #cbdedb;background:#f2f8f7;border-radius:10px}
+#controls .adjust,#controls label{display:flex;align-items:center;justify-content:space-between;gap:13px}
+.adjust h2{margin:0;font-size:15px}.adjust button{font-size:12px;padding:3px 10px}
+#controls label{font-size:13px;margin:7px 0}
+#controls input{cursor:pointer;accent-color:#08746e;min-width:0;flex:1;margin:0;height:23px}
+#controls output{font-weight:600;color:#06655f;text-align:right;width:41px;font-variant-numeric:tabular-nums}
+#controls small{font-size:12px;display:block}
+@media(max-width:425px){#views{gap:4px}#views button{padding:6px 7px}.actions #export{font-size:11px;padding:6px 7px}}
+#inspect[hidden]{display:none}
+#inspect[aria-pressed="false"]{background:#f2faf9;border-color:#9ecac5;color:#08746f}
+@media(max-width:565px){.actions{align-items:flex-start}#views{flex:1 1 260px}#views button{padding:6px 7px}#export{font-size:12px}}
+@media(max-width:425px){.actions{position:relative}#views{width:100%;flex:1 0 100%;padding-right:0}#views button:nth-child(4){margin-right:calc(100% - 179px)}.actions #export{position:absolute;right:0;top:0}}
+#choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#choices button{display:flex;flex-direction:column;gap:0;text-align:center;padding:4px 3px 8px}
+#choices strong{font-size:14px}
+#choices button canvas{width:95px;height:65px}
+#choices button small{font-size:11px}
+@media(max-width:850px){
+ main{background:white}aside{display:contents}aside>section,aside>div:not(#choices),aside>output,aside>h2{margin-inline:14px!important}
+ aside>h2{display:block}aside>h2:first-child{display:none}#choices{order:-1;grid-template-columns:repeat(4,minmax(0,1fr));margin:9px 12px}
+ #choices button canvas{width:70px;height:48px}#choices strong{font-size:13px}
+ #stage{height:53dvh}#stage+*{margin-top:0}#controls{margin-top:12px}
+ #info{padding-bottom:17px}#bar{top:60px;left:13px;right:auto}
+}
+@media(min-width:561px) and (max-width:850px){#bar{left:auto;right:15px;top:15px}}
+@media(max-width:560px){
+ #choices{gap:4px;margin:6px}#choices button{padding:0 0 4px;min-width:0;min-height:0}
+ #choices button canvas{width:62px;height:42px}#choices button small{display:none}
+ #choices strong{font-size:12px}#caption{font-size:11px}
+}
+@media(max-width:365px){#choices strong{font-size:11px}#choices button canvas{width:55px;height:37px}}
+#padViews:not([hidden]){display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:43px;gap:4px;background:#ffffffec;border:1px solid #cededc;border-radius:11px;padding:4px;box-shadow:0 3px 9px #143c4010}
+#padViews button{font-size:13px;padding:6px 13px}
+@media(max-width:850px){#padViews:not([hidden]){bottom:31px}#padViews button{padding:5px 9px}}
+@media(max-width:430px){#padViews button{font-size:11px;padding:6px 7px}}
+</style></head>
+<body>
+<header><div class="brand"><b>青岚</b><div><h1>地空模型图册</h1><small>Gazebo Harmonic　/　SDF 几何预览</small></div></div>
+<div class="actions"><nav id="views" aria-label="观察方向">
+<button type="button">轴测</button><button type="button">俯视</button><button type="button">正视</button><button type="button">侧视</button>
+<button id="detail" type="button">降落板俯视</button><button id="inspect" type="button">雷达视野</button>
+</nav><button type="button" id="export">导出四款模型图</button></div></header>
+<main>
+<section id="stage">
+ <canvas id="canvas" aria-label="可旋转的 SDF 模型"></canvas>
+ <div id="title"><h2 id="heading"></h2><small id="subtitle"></small></div>
+ <div id="bar"><button id="collision">碰撞体</button><button id="dim">外形尺寸</button><button id="reset">复位</button></div>
+ <div id="padViews" role="group" aria-label="降落板观察范围" hidden></div>
+ <div id="caption">拖动旋转　滚轮或双指缩放　双击复位</div>
+ <p id="fail" hidden></p>
+</section>
+<aside>
+ <h2>选择模型</h2><div id="choices"></div>
+ <section id="controls" hidden>
+  <div class="adjust"><h2>两轴云台</h2><button id="zero" type="button">回中</button></div>
+  <label for="yaw">偏航<input type="range" id="yaw" min="-120" max="120" step="1" value="0"><output id="yawDeg" for="yaw">0°</output></label>
+  <label for="pitch">俯仰<input type="range" id="pitch" min="0" max="90" step="1" value="0"><output id="pitchDeg" for="pitch">0°</output></label>
+  <small id="limits"></small>
+ </section>
+ <section id="specs"><h2>模型参数</h2><div>外形长 × 宽 × 高<b id="size"></b></div><div>传感器<b id="sensors"></b></div><div>质量<b id="mass"></b></div><div>外观体 / 碰撞体<b id="count"></b></div><div>刚体 / 关节<b id="jointCount"></b></div><p id="principle"></p></section>
+ <div id="links"><h2>结构检查</h2><small>点选部件高亮</small></div><div id="list"></div>
+ <h2>传感器位置</h2><div id="devices"></div>
+ <output id="info" aria-live="polite"></output>
+</aside></main>
+<script>
+'use strict';
+const models=__FLEET__,$=id=>document.getElementById(id),canvas=$('canvas'),surface=canvas.getContext('2d'),scene=document.createElement('canvas'),gl=scene.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:true});
+const labels=['四轮阿克曼车','四旋翼无人机','固定翼无人机','双轮差速车'],controllers=['自研控制器','PX4 SITL','PX4 SITL','差速驱动'];
+const keys=['car','quad','plane','rover'],order=[3,0,1,2];
+const prose=['两前轮分别调整转角，后轮独立驱动。轮轴沿 Y 方向，车头沿 X 正向。','四个旋翼独立转动，PX4 根据飞行姿态和推力需求分配电机指令。','电机提供推进力，机翼和尾翼产生气动力。PX4 通过舵面和油门控制飞行。','左右轮同速直行，差速转弯，等速反向可原地转向。'];
+const {PI:pi,min,max,sin,cos,sqrt,hypot,abs}=Math,clamp=(x,a,b)=>max(a,min(x,b)),fmt=(x,t=3)=>(Math.round(x*10**t)/10**t).toString();
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,n)=>a.map(x=>x*n),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const norm=a=>mul(a,1/hypot(...a)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const vec=(m,p,w=1)=>m.map(([a,b,c,d])=>p[0]*a+p[1]*b+p[2]*c+w*d);
+const views=[[-.91,.65],[-1.15,.68],[-.87,.56],[-.91,.49]];
+let idx=0,focus=-1,sensorId=-1,poseId=0,view=[...views[0],1],showHull=false,showSize=false,frame=0,active=false,drag=new Map();
+const rendered=[];
+const pad=models[0].plate,dual=pad?.markers.length===2;
+let padLens=0;
+const padLabels=['整板','大码','小码'];
+function arucoLabel(m){return 'ID '+m.id+'　·　'+m.mm+' mm'}
+const detailNames=['降落板俯视','机腹雷达','云台近景','车头近景'];
+const detailAngles=[[pi,pi/2],[-pi/2,-pi/2],[-.68,-.38],[-.32,.18]];
+const rig=models[2].links;
+const yawKey=rig.findIndex(x=>x.drive==='yaw'),pitchKey=rig.findIndex(x=>x.drive==='pitch'),articulated=yawKey>=0&&pitchKey>=0;
+const arm=rig[yawKey],head=rig[pitchKey];
+const unit=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+let yaw=0,pitch=0,yawMatrix=unit,pitchMatrix=unit;
+function rotateJoint(j,degrees){
+ const t=degrees*pi/180,c=cos(t),s=sin(t),d=1-c,[x,y,z]=norm(j.axis);
+ const m=[[c+d*x*x,d*x*y-s*z,d*x*z+s*y],[d*y*x+s*z,c+d*y*y,d*y*z-s*x],[d*z*x-s*y,d*z*y+s*x,c+d*z*z]];
+ for(let i=0;i<3;i++)m[i].push(j.pivot[i]-dot(m[i],j.pivot));
+ return [...m,[0,0,0,1]];
+}
+function compose(a,b){return a.map(row=>row.map((_,i)=>row.reduce((r,v,k)=>r+v*b[k][i],0)))}
+function transpose(a){return a[0].flatMap((_,i)=>a.map(r=>r[i]))}
+function transform(t,p,w=1){return vec(t.slice(0,3),p,w)}
+function moveRig(y,p){
+ if(!articulated)return;
+ yaw=clamp(y,...arm.limits);pitch=clamp(p,...head.limits);
+ yawMatrix=rotateJoint(arm,yaw);
+ pitchMatrix=compose(yawMatrix,rotateJoint(head,pitch));
+ current=null;
+}
+function adjust(y,p){
+ if(!articulated)return;
+ moveRig(Math.round(y),Math.round(p));
+ $('yaw').value=yaw;$('pitch').value=pitch;
+ $('yawDeg').textContent=fmt(yaw)+'°';$('pitchDeg').textContent=fmt(pitch)+'°';
+ state();
+}
+function bindRig(shader,model){
+ const u=k=>gl.getUniformLocation(shader,k),active=model===models[2]&&articulated;
+ gl.uniform2f(u('gimbalKeys'),active?yawKey:-1,active?pitchKey:-1);
+ gl.uniformMatrix4fv(u('yawPose'),false,transpose(yawMatrix));
+ gl.uniformMatrix4fv(u('pitchPose'),false,transpose(pitchMatrix));
+}
+function sensorPoint(m,device,axis=false){
+ const point=axis?device.direction:device.center;
+ if(m!==models[2]||!articulated)return point;
+ const matrix=device.link===pitchKey?pitchMatrix:device.link===yawKey?yawMatrix:null;
+ return matrix?transform(matrix,point,axis?0:1):point
+}
+function closeup(id,compact){
+ const m=models[id];
+ if(id===0){
+   const crop=dual&&!compact&&padLens?pad.markers[padLens-1]:null;
+   return {anchor:pad?.center||[.36,0,.8],radius:crop?crop.mm/1000*(padLens===1?.62:.835):(pad?.mm||800)/1000*(compact?.55:.565)}
+ }
+ if(id===3)return {anchor:[m.hi[0]-.026,0,m.hi[2]*.64],radius:.184};
+ if(id===1){
+   const lower=m.sensors.find(x=>x.id==='lidar_down'),camera=m.sensors.find(x=>x.id==='landing_camera');
+   return {anchor:lower&&camera?mul(add(lower.center,camera.center),.5):[0,0,0],radius:compact?.154:.14}
+ }
+ if(articulated)return {anchor:transform(yawMatrix,head.pivot),radius:compact?.067:.080};
+ return {anchor:[0,0,0],radius:.3}
+}
+function snapshot(model,collision){
+ const parts=collision?model.hulls:model.parts,points=[],bounds=[];
+ for(const [key,kind,m,dim,col] of parts){
+   const color=collision?[.13,.57,.65]:col,block={key,drive:model.links[key].drive,anchor:m.map(row=>row[3])};
+   function vertex(p,n){points.push(...vec(m,p),...vec(m,n,0),...color,key)}
+   function face(a,b,c,d){const n=norm(cross(sub(b,a),sub(c,a)));for(const v of d?[a,b,c,c,d,a]:[a,b,c])vertex(v,n)}
+   if(kind==='box'){
+    const [x,y,z]=mul(dim,.5),v=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
+    for(const f of [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])face(...f.map(i=>v[i]));
+    block.size=v.map(p=>vec(m,p));
+   }else if(kind==='cylinder'){
+    const [r,h]=dim,N=r>.018?56:24;
+    block.size=[];
+    for(let i=0;i<N;i++){
+     const a=2*pi*i/N,b=2*pi*(i+1)/N,A=[cos(a),sin(a),0],B=[cos(b),sin(b),0];
+     const q=[[r*A[0],r*A[1],-h/2],[r*B[0],r*B[1],-h/2],[r*B[0],r*B[1],h/2],[r*A[0],r*A[1],h/2]];
+     for(const j of [0,1,2,0,2,3])vertex(q[j],j===0||j===3?A:B);
+     face([0,0,-h/2],q[1],q[0]);face([0,0,h/2],q[3],q[2]);
+     block.size.push(vec(m,q[0]),vec(m,q[3]));
+    }
+   }else{
+    const [r]=dim;block.radius=r;
+    for(let i=0;i<28;i++)for(let j=0;j<14;j++)for(const [k,l] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+      let a=(i+k)*pi/14,b=(j+l)*pi/14-pi/2,n=[cos(a)*cos(b),sin(a)*cos(b),sin(b)];vertex(mul(n,r),n)
+    }
+   }
+   bounds.push(block);
+ }
+ const verts=new Float32Array(points),vao=gl.createVertexArray(),buffer=gl.createBuffer();
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);
+ for(let a=0;a<4;a++){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,a===3?1:3,gl.FLOAT,false,40,a*12)}
+ return {vao,count:verts.length/10,bounds,model};
+}
+function range(mesh,axis,focus=-1){
+ let lo=Infinity,hi=-Infinity;
+ for(const block of mesh.bounds){
+  if(focus!==-1&&block.key!==focus)continue;
+  let direction=axis,shift=0;
+  if(block.drive){
+   const matrix=block.drive==='pitch'?pitchMatrix:yawMatrix;
+   direction=[0,1,2].map(i=>dot(matrix.map(row=>row[i]),axis));shift=dot(matrix.map(r=>r[3]),axis);
+  }
+  if(block.radius){
+   const c=dot(block.anchor,direction)+shift;lo=min(lo,c-block.radius);hi=max(hi,c+block.radius)
+  }else for(const pt of block.size){const a=dot(pt,direction)+shift;lo=min(lo,a);hi=max(hi,a)}
+ }
+ return [lo,hi]
+}
+let program,shadow,depthTexture,framebuf,depthSize=2048,current;
+function shader(kind,source){
+ let s=gl.createShader(kind);gl.shaderSource(s,'#version 300 es\n'+source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s
+}
+function compile(v,f){
+ let p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,v));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p
+}
+function init(){
+ const common=`layout(location=0) in vec3 p;
+ uniform vec3 o;
+ layout(location=3) in float link;
+ uniform vec2 gimbalKeys;
+ uniform mat4 yawPose,pitchPose;
+ mat4 pose(){
+   if(link==gimbalKeys.x)return yawPose;
+   if(link==gimbalKeys.y)return pitchPose;
+   return mat4(1.);
+ }
+ uniform float extent;
+ vec3 sun(vec3 d){return vec3((d.xy-d.z*vec2(.58,-.46))*1.42,-d.z*1.2);}
+ `;
+ shadow=compile(common+'void main(){gl_Position=vec4(sun(((pose()*vec4(p,1.)).xyz-o)/extent),1.);}','precision highp float;void main(){}');
+ program=compile(common+`
+ layout(location=1) in vec3 n;
+ layout(location=2) in vec3 c;
+ uniform vec3 right,up,eye;
+ uniform vec4 box;
+ uniform float ground;
+ uniform bool isCast;
+ out vec3 C,N,S,P;
+ flat out float part;
+ void main(){
+   mat4 T=pose();vec3 point=(T*vec4(p,1.)).xyz,q=point;
+   if(isCast)q=vec3(q.xy-(q.z-ground)*vec2(.58,-.46),ground);
+   gl_Position=vec4((dot(q,right)-box.z)*box.x,(dot(q,up)-box.w)*box.y,-dot(q-o,eye)/extent,1.);
+   P=(point-o)/extent; S=.5+.5*sun(P); N=mat3(T)*n; C=c;part=link;
+ }`,`
+ precision highp float;
+ in vec3 C,N,S,P;
+ flat in float part;
+ uniform vec3 eye;
+ uniform sampler2D depthMap;
+ uniform float selection;
+ uniform bool isCast;
+ out vec4 outputColor;
+ void main(){
+   if(isCast){ outputColor=vec4(.035,.135,.17,1.);return; }
+   vec3 n=normalize(N),L=normalize(vec3(.58,-.46,1.0));
+   float direct=max(dot(n,L),0.);
+   float lit=0.;
+   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+     float z=texture(depthMap,S.xy+vec2(float(i),float(j))*.00050).r;
+     lit+=step(S.z-.00042-.00165*(1.-direct),z);
+   }
+   lit/=9.;
+   float spec=pow(max(0.,dot(n,normalize(L+eye))),32.0);
+   float rim=pow(1.-clamp(dot(n,eye),.0,1.),3.0);
+   float kicker=max(0.,dot(n,normalize(vec3(-.7,.45,.43))));
+   vec3 fill=vec3(.675,.721,.768)+.096*n.z+.062*kicker;
+   vec3 color=C*(fill+vec3(.431,.419,.365)*direct*lit);
+   color+=C*.21*max(0.,-eye.z)*max(0.,dot(n,eye));
+   color+=vec3(.106,.118,.128)*spec*lit+vec3(.042,.067,.078)*rim;
+   if(selection>=-.5){
+    if(abs(selection-part)<.25){color=mix(color,vec3(.99,.49,.1)*(.67+n.z*.2+direct*.32),.75);}
+    else {float y=dot(color,vec3(.3,.55,.15));color=mix(vec3(y),vec3(.79,.87,.885),.59);}
+   }
+   vec3 high=max(vec3(0.),color-.88);
+   color=min(color,vec3(.88))+.12*(1.-exp(-high/.13));
+   outputColor=vec4(color,1.);
+ }`);
+ depthTexture=gl.createTexture();framebuf=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,depthTexture);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,depthSize,depthSize,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+ for(let a of[gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,a,gl.NEAREST);
+ for(let a of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,framebuf);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depthTexture,0);
+ gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('深度缓冲创建失败');
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.CULL_FACE);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ for(let m of models){rendered.push({part:snapshot(m,false),hull:m.hulls.length?snapshot(m,true):null})}
+}
+function frameOf(mesh,angle,w,h,borderX,borderY){
+ const [a,b,z]=angle;
+ const right=[-sin(a),cos(a),0],up=[-cos(a)*sin(b),-sin(a)*sin(b),cos(b)],eye=[cos(a)*cos(b),sin(a)*cos(b),sin(b)];
+ const u=range(mesh,right),v=range(mesh,up),cx=(u[0]+u[1])/2,cy=(v[0]+v[1])/2;
+ const k=min((w-borderX*2)/(u[1]-u[0]),(h-borderY*2)/(v[1]-v[0]))*z;
+ function project(pt){return [w/2+(dot(pt,right)-cx)*k,h/2-(dot(pt,up)-cy)*k]}
+ return {right,up,eye,box:[2*k/w,2*k/h,cx,cy],project,k,angle}
+}
+function drawGeometry(mesh,cam,w,h,scale,select,isCast){
+ if(scene.width!==Math.round(w*scale)||scene.height!==Math.round(h*scale)){scene.width=Math.round(w*scale);scene.height=Math.round(h*scale)}
+ gl.bindVertexArray(mesh.vao);
+ let center=mul(add(mesh.model.lo,mesh.model.hi),.5),extent=hypot(...mesh.model.dims);
+ if(current!==mesh){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,framebuf);gl.useProgram(shadow);bindRig(shadow,mesh.model);gl.viewport(0,0,depthSize,depthSize);gl.clear(gl.DEPTH_BUFFER_BIT);
+   gl.uniform3fv(gl.getUniformLocation(shadow,'o'),center);gl.uniform1f(gl.getUniformLocation(shadow,'extent'),extent);
+   gl.drawArrays(gl.TRIANGLES,0,mesh.count);gl.bindFramebuffer(gl.FRAMEBUFFER,null);current=mesh;
+ }
+ gl.useProgram(program);bindRig(program,mesh.model);gl.viewport(0,0,scene.width,scene.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const u=k=>gl.getUniformLocation(program,k);
+ gl.uniform1i(u('depthMap'),0);gl.uniform1i(u('isCast'),Number(isCast));
+ gl.uniform1f(u('selection'),select);gl.uniform1f(u('extent'),extent);gl.uniform1f(u('ground'),mesh.model.lo[2]);
+ gl.uniform3fv(u('o'),center);gl.uniform3fv(u('right'),cam.right);gl.uniform3fv(u('up'),cam.up);gl.uniform3fv(u('eye'),cam.eye);gl.uniform4fv(u('box'),cam.box);
+ gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+}
+function line(c,p,col,width=1){
+ c.strokeStyle=col;c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.beginPath();for(const [x,y] of p)c.lineTo(x,y);c.stroke();
+}
+function rect(c,x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function text(c,title,x,y,fs,col,weight=500,align='left',font='"Segoe UI","Microsoft YaHei",sans-serif'){
+ c.fillStyle=col;c.font=weight+' '+fs+'px '+font;c.textAlign=align;c.textBaseline='middle';c.fillText(title,x,y);
+}
+function dot2(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,2*pi);c.fill()}
+function backdrop(c,w,h,bg=0){
+ let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,bg?'#e5eeef':'#f2f7f7');g.addColorStop(1,bg?'#d5e1e3':'#dfe9eb');c.fillStyle=g;c.fillRect(0,0,w,h)
+}
+function frameMarks(c,mesh,w,h,cam){
+ const {right,up,k}=cam;
+ const span=Math.min(...[.01,.02,.05,.1,.2,.5,1,2,5].filter(x=>x*k>=w*.095));
+ const origin=[w-77,h-71],colors=['#cf603c','#11816f','#406eaf'];
+ for(let i=0;i<3;i++){
+   const ax=[right[i],-up[i]];if(hypot(...ax)<.2)continue;
+   line(c,[origin,add(origin,mul(ax,31))],colors[i],2.3);
+   dot2(c,...add(origin,mul(ax,31)),3.1,colors[i]);
+   text(c,'XYZ'[i],...add(origin,mul(ax,45)),13,colors[i],700,'center');
+ }
+ dot2(c,...origin,3.1,'#263f49');
+ if(Number.isFinite(span)) {
+  const x=26,y=h-57;line(c,[[x,y-5],[x,y],[x+k*span,y],[x+k*span,y-5]],'#415e68',1.5);
+  text(c,span>=1?span+' m':Math.round(span*1000)+' mm',x,y-16,12,'#415e68',600)
+ }
+}
+function dimension(c,mesh,cam,w,h){
+ const {lo,hi,dims}=mesh.model;
+ const corners=Array.from({length:8},(_,i)=>cam.project([i&1?hi[0]:lo[0],i&2?hi[1]:lo[1],i&4?hi[2]:lo[2]]));
+ c.save();c.setLineDash([4,4]);for(let i=0;i<8;i++)for(const bit of[1,2,4])if(!(i&bit))line(c,[corners[i],corners[i+bit]],'#23696b60',1.06);c.restore();
+ const centers=[];
+ for(let j=0;j<3;j++){
+   let best=null,score=-Infinity;const bit=1<<j;
+   for(let i=0;i<8;i++)if(!(i&bit)){
+     const p=corners[i],q=corners[i+bit],mid=mul(add(p,q),.5);
+     if(hypot(...sub(p,q))<36)continue;
+     const aim=[mid[0]-w*.5,mid[1]-h*.5],N=mul(aim,1/max(1,hypot(...aim)));
+     const center=add(mid,mul(N,18));center[0]=clamp(center[0],54,w-54);center[1]=clamp(center[1],27,h-24);
+     if(centers.some(a=>abs(center[0]-a[0])<105&&abs(center[1]-a[1])<30))continue;
+     const value=abs(aim[0])+abs(aim[1])+(j===2?abs(aim[0]):aim[1]*.4);
+     if(score<value){best={p,q,center};score=value}
+   }
+   if(!best)continue;
+   const {p,q,center}=best;
+   centers.push(center);line(c,[p,q],'#03655ec5',1.45);
+   for(const pt of [p,q])dot2(c,...pt,3,'#0e7872');
+   const [x,y]=center;
+   rect(c,x-47,y-12,94,24,6,'#fffffff0');text(c,'XYZ'[j]+'  '+Math.round(dims[j]*1000)+' mm',x,y,12,'#0c6667',650,'center');
+ }
+}
+function deviceName(sensor){
+ if(sensor.id==='lidar_top')return '顶部激光雷达';
+ return ({lidar_front:'左前激光雷达',lidar_rear:'右后激光雷达',lidar_up:'顶部激光雷达',lidar_down:'底部激光雷达',landing_camera:'降落相机',gimbal_camera:'云台相机'})[sensor.id]||({camera:'相机',gpu_lidar:'激光雷达',mmwave:'毫米波模拟',rgbd_camera:'深度相机',imu:'惯性单元',navsat:'卫星导航',
+          magnetometer:'磁力计',air_pressure:'气压计',air_speed:'空速计'})[sensor.kind]||sensor.kind
+}
+function locate(c,mesh,cam,w,h){
+ const m=mesh.model,device=m.sensors[sensorId];
+ let pt,title;
+ if(device){
+  pt=cam.project(sensorPoint(m,device));title=deviceName(device)+'  ·  '+fmt(device.rate)+' Hz';
+ }else if(focus!==-1){
+  const live=mesh.bounds.some(b=>b.key===focus)?mesh:rendered[idx].part;
+  const mid=axis=>range(live,axis,focus).reduce((s,x)=>s+x,0)*.5;
+  pt=cam.project([mid([1,0,0]),mid([0,1,0]),mid([0,0,1])]);
+  title=nameOf(m.links[focus],idx);
+ }else return;
+ const [x,y]=pt;
+ if(!Number.isFinite(x)||x<0||x>w||y<0||y>h)return;
+ c.font='600 13px "Segoe UI","Microsoft YaHei",sans-serif';
+ const half=Math.min(w/2-8,Math.ceil(c.measureText(title).width/2)+15);
+ const tx=clamp(x+(x>w*.5?-1:1)*max(75,w*.13),half+7,w-half-7),ty=clamp(y+(y>h*.42?-1:1)*max(60,h*.16),20,h-20);
+ const stem=[pt,[(tx+x)*.5,ty],[tx,ty]];
+ line(c,stem,'#ffffffdb',3.75);line(c,stem,'#0a4449',1.7);
+ dot2(c,x,y,7,'#fff');dot2(c,x,y,5.5,'#0a4449');dot2(c,x,y,3.6,'#ffa540');
+ rect(c,tx-half,ty-15,2*half,30,7,'#073e43f3');text(c,title,tx,ty,13,'#fff',600,'center')
+}
+// 扇区按 SDF 的测量原点、水平角和朝向投影。仅标出近端方向，省略远端范围。
+function scanPlan(model,compact){
+ const rover=model.id==='qinglan_rover',padding=compact?.023:.058;
+ const sensors=model.sensors.filter(s=>s.sector&&(rover||s.kind==='gpu_lidar'));
+ const size=[model.lo,model.hi];
+ const lobes=sensors.map((sensor,i)=>{
+   const a=0,[start,stop]=sensor.sector;
+   const maxR=rover?({gpu_lidar:.406,mmwave:.24,rgbd_camera:.33}[sensor.kind]||.25):(compact?.213:.322);
+   const radial=(d,r)=>add(sensor.center,add(mul(sensor.direction,r*cos(d)),mul(sensor.left,r*sin(d))));
+   const arc=Array.from({length:97},(_,j)=>radial(start+(stop-start)*j/96,maxR));
+   size.push(sensor.center,...arc);
+   const color=rover?({gpu_lidar:'#00675e',mmwave:'#be590f',rgbd_camera:'#0953ab'}[sensor.kind]||'#00675e'):(i?'#0953ab':'#00675e');
+   return {sensor,arc,radial,a,start,stop,color,maxR};
+ });
+ return {bounds:[{size:size.flatMap(p=>[add(p,[padding,padding,0]),sub(p,[padding,padding,0])])}],lobes};
+}
+function markScan(c,cam,plan,compact){
+ for(const {sensor,arc,radial,a,start,stop,color,maxR} of plan.lobes){
+  const center=cam.project(sensor.center),edge=arc.map(cam.project);
+  c.save();
+  c.beginPath();c.moveTo(...center);for(const p of edge)c.lineTo(...p);
+  c.closePath();c.fillStyle=color+'24';c.fill();
+  line(c,edge,color,compact?2:2.5);
+  if(stop-start<2*pi-.01)for(const d of [start,stop])line(c,[center,cam.project(radial(d,maxR))],color,1.5);
+  const end=cam.project(radial(a,.86*maxR));
+  line(c,[center,end],color,compact?1.3:2.3);
+  for(const s of [-1,1])line(c,[end,cam.project(radial(a+s*.115,.69*maxR))],color,compact?1.3:2.3);
+  dot2(c,...center,compact?5:7,'#fff');dot2(c,...center,compact?3:4.5,color);
+  c.restore();
+ }
+}
+// 侧视中由螺旋桨的 SDF 碰撞体计算保守的旋转包络，不假定当前静止相位。
+function nosePlan(model){
+ const hub=model.links.findIndex(l=>l.id==='rotor_puller'),wheel=model.links.find(l=>l.id==='CenterWheel');
+ const pivot=model.links[hub].center;
+ const corners=rendered[2].hull.bounds.filter(g=>g.key===hub).flatMap(g=>g.size||[]);
+ const radius=max(...corners.map(p=>hypot(p[1]-pivot[1],p[2]-pivot[2])));
+ const axial=max(...corners.map(p=>abs(p[0]-pivot[0])));
+ const center=[(wheel.center[0]+pivot[0])*.5,0,head.pivot[2]+.027];
+ return {bounds:[{anchor:center,radius:.072}],pivot,radius,axial}
+}
+function markNose(c,cam,plan,compact){
+ const {pivot,radius,axial}=plan;
+ const sensor=models[2].sensors.find(s=>s.id==='gimbal_camera');
+ const hub=cam.project(pivot),w=cam.k*axial,h=cam.k*radius;
+ const lens=sensorPoint(models[2],sensor),axis=sensorPoint(models[2],sensor,true);
+ const p=cam.project(lens),arrow=sub(cam.project(add(lens,axis)),p);
+ c.save();
+ c.fillStyle='#dd781b24';c.fillRect(hub[0]-w,hub[1]-h,w*2,h*2);
+ c.setLineDash([4,4]);
+ line(c,[[hub[0]-w,hub[1]-h],[hub[0]-w,hub[1]+h],[hub[0]+w,hub[1]+h],[hub[0]+w,hub[1]-h]],'#b05a19',compact?1.3:1.8);
+ c.setLineDash([]);
+ if(hypot(...arrow)>.01*cam.k){
+   const e=mul(arrow,1/hypot(...arrow)),d=add(p,mul(e,cam.k*.060));
+   line(c,[p,d],'#fff',compact?4:5);
+   line(c,[p,d],'#046b69',compact?2:2.5);
+   for(let i of [-1,1])line(c,[d,add(d,mul([-e[0]*2+i*e[1],-e[1]*2-i*e[0]],compact?4:6))],'#046b69',compact?2:2.5)
+ }
+ dot2(c,...p,compact?5:6,'#fff');dot2(c,...p,compact?3:4,'#046b69');
+ c.restore();
+}
+function plot(c,id,w,h,scale,mode='live',viewAngles=null){
+ let live=mode==='live',plate=mode==='sheet',thumb=mode==='thumb',close=mode==='detail'||(live&&poseId===4);
+ const inspect=mode==='inspect'||(live&&poseId===5);
+ let mesh=live&&showHull&&rendered[id].hull?rendered[id].hull:rendered[id].part;
+ let orbit=viewAngles||[...views[id],1];
+ const borderX=live?(showSize?w*.16:w*.085):plate?.034*w:.032*w;
+ const borderY=live?(showSize?h*.165:h*.106):plate?.038*h:.045*h;
+ let frameMesh=mesh;
+ if(live&&showSize){
+   const {lo,hi}=mesh.model;
+   const size=Array.from({length:8},(_,i)=>[i&1?hi[0]:lo[0],i&2?hi[1]:lo[1],i&4?hi[2]:lo[2]]);
+   frameMesh={bounds:[...mesh.bounds,{size}]};
+ }
+ if(close)frameMesh={bounds:[closeup(id,!live)]};
+ const plan=inspect?(id===2?nosePlan(mesh.model):scanPlan(mesh.model,!live)):null;
+ if(plan){frameMesh=plan;close=true}
+ const cam=frameOf(frameMesh,orbit,w,h,close?0:borderX,close?0:borderY);
+ const ground=mesh.model.lo[2],extent=max(...mesh.model.dims);
+ c.save();c.beginPath();
+ if(live&&id===0&&poseId===4&&dual&&padLens){
+   const size=min(w,h);c.rect((w-size)/2,(h-size)/2,size,size)
+ }else c.rect(0,0,w,h);
+ c.clip();
+ if(!thumb&&!close&&orbit[1]>.09){
+   const pitch=(cam.k>1300?.05:cam.k>600?.1:cam.k>290?.2:.5);
+   const dx=mesh.model.lo[0]+mesh.model.dims[0]/2,dy=mesh.model.lo[1]+mesh.model.dims[1]/2;
+   const n=min(75,Math.ceil(max(w,h)/pitch/cam.k)*3);
+   for(let i=-n;i<=n;i++){
+      let s=i*pitch,end=n*pitch;
+      let col=i%5===0?'#63879624':'#63879611';
+      line(c,[cam.project([dx+s,dy-end,ground]),cam.project([dx+s,dy+end,ground])],col,plate?1.45:1);
+      line(c,[cam.project([dx-end,dy+s,ground]),cam.project([dx+end,dy+s,ground])],col,plate?1.45:1);
+   }
+ }
+ if(!thumb&&!close&&orbit[1]>.08){
+   drawGeometry(mesh,cam,w,h,scale,-1,true);
+   c.save();c.globalAlpha=.14;c.filter='blur('+max(2,extent*cam.k*.012*scale)+'px)';c.drawImage(scene,0,0,w,h);
+   c.globalAlpha=.085;c.filter='blur('+max(1,extent*cam.k*.002*scale)+'px)';c.drawImage(scene,0,0,w,h);c.restore();
+ }
+ drawGeometry(mesh,cam,w,h,scale,live?focus:-1,false);
+ c.drawImage(scene,0,0,w,h);
+ if(plan){
+   if(id===0||id===3)markScan(c,cam,plan,!live);
+   if(id===2)markNose(c,cam,plan,!live);
+ }
+ if(live&&showSize)dimension(c,mesh,cam,w,h);
+ if(live)locate(c,mesh,cam,w,h);
+ c.restore();
+ return cam
+}
+function nameOf(link,id){
+ const key=link.id;
+ if(link.drive==='yaw')return '云台偏航架';
+ if(link.drive==='pitch')return '云台俯仰架';
+ const terms={base_link:['车身','主机架','机体','车身'][id],left_wheel:'左轮',right_wheel:'右轮',
+  knuckle_left:'左转向节',knuckle_right:'右转向节',tire_fl:'左前轮',tire_fr:'右前轮',tire_rl:'左后轮',tire_rr:'右后轮',
+  LeftWheel:'左主轮',RightWheel:'右主轮',CenterWheel:'前轮',airspeed_link:'空速管',left_elevon:'左副翼',right_elevon:'右副翼',
+  left_flap:'左襟翼',right_flap:'右襟翼',elevator:'升降舵',rudder:'方向舵',rotor_puller:'螺旋桨'};
+ if(terms[key])return terms[key];
+ if(key.startsWith('rotor_'))return id===1?'旋翼 '+key.slice(6):'螺旋桨';
+ return key;
+}
+function roverSpec(m){
+ const count=kind=>m.sensors.filter(s=>s.kind===kind).length;
+ return ['激光雷达 '+count('gpu_lidar')+' 台，毫米波 '+count('mmwave')+' 台',
+         'RGB-D 相机 '+count('rgbd_camera')+' 台',
+         m.axle?'轮距 '+fmt(1000*m.axle.wheel_separation)+' mm，轮半径 '+fmt(1000*m.axle.wheel_radius)+' mm':'左右轮速独立分配'];
+}
+function exportPlate(){
+ const cv=document.createElement('canvas'),c=cv.getContext('2d');
+ const column=1190,top=116,h=535,row=h+158,detailH=290,detailW=402,mainW=column-detailW-62;
+ const old=[yaw,pitch];
+ cv.width=column*2;cv.height=top+2*row;
+ c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+ rect(c,38,23,8,51,3,'#0e736c');
+ text(c,'青岚  /  地空仿真模型',65,48,39,'#173840',660);
+ text(c,'Gazebo Harmonic     ·     SDF 外观几何     ·     各图独立缩放',cv.width-38,50,25,'#546c74',500,'right');
+ const camera=m=>m.sensors.find(x=>x.kind==='camera');
+ const cameraSpec=m=>{const d=camera(m);return d?.image?d.image.join(' × ')+'   ·   '+fmt(d.rate)+' Hz':''};
+ const data=[
+  dual?['双尺度 ArUco 降落板','平台  '+pad.mm+' × '+pad.mm+' mm',...pad.markers.map((m,i)=>padLabels[i+1]+'  '+arucoLabel(m))]:['对角双激光雷达','左前、右后各扫描 270°','车顶平台','水平扫描'],
+  ['机腹传感器','左侧激光雷达，右侧降落相机','机顶另有一台激光雷达',cameraSpec(models[1])],
+  ['前轮前方双轴云台','青色箭头为零位光轴','橙色虚线为桨叶旋转范围',cameraSpec(models[2])],
+  ['车载传感器视场',...roverSpec(models[3])]
+ ];
+ try{
+  moveRig(0,0);
+  for(const [n,i] of order.entries()){
+   const model=models[i],x=(n%2)*column,y0=top+Math.floor(n/2)*row;
+   c.save();c.translate(x+26,y0);
+   c.beginPath();c.roundRect(0,0,mainW,h,14);c.clip();
+   backdrop(c,mainW,h,0);
+   plot(c,i,mainW,h,1.76,'sheet');
+   c.restore();
+   if(n%2)line(c,[[x,y0],[x,y0+row-40]],'#d1ddde',1.5);
+   const y=y0+h+45;
+   text(c,labels[i],x+36,y,35,'#143741',650);
+   text(c,controllers[i],x+mainW+14,y,28,'#116c66',600,'right');
+   const [dx,dy]=model.dims;
+   let spec=i===2?'翼展 '+fmt(dy)+' m   ·   机长 '+fmt(dx)+' m':(i===1?'含桨外廓 ':'车身外廓 ')+fmt(dx)+' × '+fmt(dy)+' m';
+   text(c,spec,x+36,y+52,24,'#4b6670',500);
+   text(c,model.id,x+mainW+14,y+52,23,'#526d74',500,'right','Consolas, monospace');
+   const tx=x+mainW+42,panel=y0+detailH;
+   c.save();c.translate(tx,y0);
+   c.beginPath();c.roundRect(0,0,detailW,detailH,13);c.clip();
+   backdrop(c,detailW,detailH,0);
+   const detail=[[pi,pi/2,1],[-1.39,-1.4,1.54],[-pi/2,0,1],[-pi/2,pi/2,1]][i];
+   plot(c,i,detailW,detailH,2,i===1||i===0&&dual?'detail':'inspect',detail);
+   c.restore();
+   text(c,data[i][0],tx+12,panel+45,29,'#0c5c5a',660);
+   for(let j=1;j<4;j++)text(c,data[i][j],tx+12,panel+58+j*51,23,'#415e67',500);
+   line(c,[[tx+12,panel+250],[tx+detailW-10,panel+250]],'#cfddde',1.5);
+   text(c,'质量  '+fmt(model.mass,3)+' kg',tx+12,panel+295,24,'#344e55',600);
+   text(c,model.links.length+' 个刚体    ·    '+model.hulls.length+' 个碰撞体',tx+12,panel+344,23,'#546c74',500);
+  }
+  return cv.toDataURL('image/jpeg',.958)
+ }finally{moveRig(...old)}
+}
+function redraw(){
+ frame=0;if(!active)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ const k=clamp(devicePixelRatio||1,1.45,2);
+ canvas.width=Math.round(w*k);canvas.height=Math.round(h*k);
+ surface.setTransform(k,0,0,k,0,0);backdrop(surface,w,h);
+ const d=Math.max($('title').offsetTop+$('title').offsetHeight,$('bar').offsetTop+$('bar').offsetHeight)+9;
+ const limit=$('padViews').hidden?(w<650?29:50):h-$('padViews').offsetTop+7;
+ surface.save();surface.translate(0,d);
+ const camera=plot(surface,idx,w,h-d-limit,k,'live',view);
+ surface.restore();
+ if(w>660&&poseId!==4&&poseId!==5)frameMarks(surface,rendered[idx].part,w,h,camera)
+}
+function update(){if(!frame)frame=requestAnimationFrame(redraw)}
+function state(){
+ const m=models[idx];
+ const link=m.links[focus];
+ $('info').textContent=!link?('当前显示'+(showHull?'碰撞体':'外观体')+'。'+(showSize?'尺寸来自 SDF 可见部分。':'点击部件可查看对应关节。')):link.id+'　·　'+fmt(link.mass,5)+' kg　·　'+(link.joint?'关节 '+link.joint:'基准刚体')+
+ (showHull&&!m.hulls.some(p=>p[0]===focus)?'。此刚体没有单独的碰撞体。':'');
+ const device=m.sensors[sensorId];
+ if(device){
+   const res=device.image?'　·　'+device.image.join(' × '):device.distance?'　·　'+device.distance.join('–')+' m':'';
+   $('info').textContent=device.id+'　·　'+fmt(device.rate)+' Hz'+res+'　·　模型坐标 (X, Y, Z) = ('+sensorPoint(m,device).map(v=>fmt(v,4)).join(', ')+') m';
+ }
+ for(let [i,b] of [...$('devices').children].entries())b.setAttribute('aria-pressed',sensorId===i);
+ $('size').textContent=m.dims.map(x=>Math.round(1000*x)).join(' × ')+' mm';
+ $('mass').textContent=fmt(m.mass,4)+' kg';
+ $('count').textContent=m.parts.length+' / '+m.hulls.length;
+ $('jointCount').textContent=m.links.length+' / '+m.links.filter(q=>q.joint).length;
+ $('sensors').textContent=m.sensors.length+' 个';
+ $('principle').textContent=prose[idx]+' '+['左前和右后各装一台 270° 激光雷达。'+(dual?'车顶平台采用 DICT_6X6_50 同心双尺度 ArUco。大码 '+arucoLabel(pad.markers[0])+'，小码 '+arucoLabel(pad.markers[1])+'。点击“降落板俯视”切换观察范围。':''),'上、下两台激光雷达搭配下视降落相机。选择机腹雷达视角可检查底部安装位置。','云台位于前轮前方，零位沿机身水平向前，正俯仰角朝下。页面仅预览几何，未连接仿真。',roverSpec(m).join('。')+'。'][idx];
+ $('controls').hidden=!(idx===2&&articulated);
+ $('detail').textContent=detailNames[idx];
+ $('inspect').hidden=idx===1;$('inspect').textContent=idx===3?'感知视场':idx===0?'雷达视野':'机鼻侧视';
+ $('caption').textContent=poseId===5?(idx===3?'青色激光　橙色毫米波　蓝色相机　距离仅作示意':idx===0?'扇形表示扫描方向与角度，半径仅作示意':'青色箭头为光轴投影，橙色虚线为桨叶旋转范围'):idx===2&&poseId===4?'拖动调节云台　滚轮或双指缩放　双击复位':'拖动旋转　滚轮或双指缩放　双击复位';
+ const abovePad=dual&&idx===0&&poseId===4;
+ $('padViews').hidden=!abovePad;
+ if(abovePad){
+   for(const [i,b] of [...$('padViews').children].entries())b.setAttribute('aria-pressed',padLens===i);
+   const label=padLens?'ID '+pad.markers[padLens-1].id:'ID '+pad.markers.map(m=>m.id).join(' / ');
+   $('caption').textContent='车头朝上　·　DICT_6X6_50　·　'+label;
+   $('info').textContent='降落中心 · 车体坐标 ('+pad.center.map(v=>fmt(v,4)).join(', ')+') m。两种标记共用同一落点。'
+ }
+ $('heading').textContent=labels[idx];
+ $('subtitle').textContent=m.id+'   /   '+controllers[idx]+(idx===2&&poseId===4?'   /   '+fmt(yaw)+'°  '+fmt(pitch)+'°':'');
+ $('canvas').setAttribute('aria-label',labels[idx]+'，'+(showHull?'碰撞体':'可见模型'));
+ $('collision').setAttribute('aria-pressed',showHull);$('dim').setAttribute('aria-pressed',showSize);
+ for(let [i,b] of [...$('views').children].entries())b.setAttribute('aria-pressed',i===poseId);
+ for(let b of $('choices').children)b.setAttribute('aria-pressed',idx===Number(b.dataset.model));
+ for(let b of $('list').children)b.setAttribute('aria-pressed',focus===Number(b.dataset.link));
+ update();
+}
+function setPose(n,lens=0){
+ padLens=n===4&&idx===0?lens:0;
+ if(n===4||n===5){showSize=false;showHull=false;sensorId=-1;focus=-1}
+ poseId=n;view=[...[views[idx],[-pi/2,pi/2],[0,0],[-pi/2,0],detailAngles[idx],[-pi/2,idx===2?0:pi/2]][n],1];state();
+}
+function load(i){
+ idx=i;focus=-1;sensorId=-1;showHull=false;showSize=false;
+ $('list').replaceChildren();
+ const m=models[i];
+ for(let [j,link] of m.links.entries()){
+  if(!m.parts.some(p=>p[0]===j)&&!m.hulls.some(p=>p[0]===j))continue;
+  const b=document.createElement('button');b.textContent=nameOf(link,i);b.dataset.link=j;
+  b.onclick=()=>{if((poseId===4&&!link.drive)||(poseId===5&&(!link.drive&&link.id!=='CenterWheel')))setPose(0);sensorId=-1;focus=focus===j?-1:j;state()};
+  $('list').append(b);
+ }
+ $('devices').replaceChildren();
+ for(let [j,sensor] of m.sensors.entries()){
+   const b=document.createElement('button'),names={radar_front:'前毫米波模拟',radar_rear:'后毫米波模拟'};
+   const duplicates=m.sensors.filter(s=>deviceName(s)===deviceName(sensor));
+   b.textContent=names[sensor.id]||deviceName(sensor)+(duplicates.length>1?' '+(duplicates.indexOf(sensor)+1):'');
+   b.title=sensor.id+'  ·  '+fmt(sensor.rate)+' Hz';
+   b.onclick=()=>{
+     if((poseId===4&&!['gimbal_camera','landing_camera','lidar_down','camera_front','radar_front'].includes(sensor.id))||(poseId===5&&idx!==3&&!['lidar_front','lidar_rear','gimbal_camera'].includes(sensor.id)))setPose(0);
+     focus=-1;sensorId=sensorId===j?-1:j;state()
+   };
+   $('devices').append(b)
+ }
+ setPose(0);
+ if(i===2)adjust(0,0)
+}
+function create(){
+ if(articulated){
+   for(let joint of [head,arm]){
+     const slider=$(joint.drive);
+     [slider.min,slider.max]=joint.limits;
+     slider.oninput=()=>adjust(+$('yaw').value,+$('pitch').value)
+   }
+   $('limits').textContent='偏航 '+arm.limits.join('° 至 ')+'°，俯仰 '+head.limits.join('° 至 ')+'°';
+   $('zero').onclick=()=>adjust(0,0)
+ }
+ if(dual){
+   for(const [n,p] of [pad,...pad.markers].entries()){
+     const b=document.createElement('button');
+     b.type='button';b.textContent=padLabels[n]+' '+p.mm+' mm';
+     b.title=n?'DICT_6X6_50 · ID '+p.id:'整板与行驶方向';
+     b.onclick=()=>setPose(4,n);$('padViews').append(b)
+   }
+ }
+ $('export').innerHTML='导出<span>四款模型</span>图';
+ $('export').onclick=()=>{const a=document.createElement('a');a.download='Fleet_All.jpg';a.href=exportPlate();a.click();update()};
+ $('reset').onclick=()=>load(idx);
+ $('collision').onclick=()=>{if(poseId>=4)setPose(0);showHull=!showHull;state()};
+ $('dim').onclick=()=>{if(poseId>=4)setPose(0);showSize=!showSize;state()};
+ [...$('views').children].forEach((b,i)=>b.onclick=()=>setPose(i));
+ for(const i of order){
+   let b=document.createElement('button'),thumb=document.createElement('canvas'),d=document.createElement('div');
+   thumb.width=202;thumb.height=138;thumb.setAttribute('aria-hidden','true');
+   plot(thumb.getContext('2d'),i,202,138,1.2,'thumb');
+   const name=document.createElement('strong'),sub=document.createElement('small');
+   name.textContent=labels[i];sub.textContent=controllers[i];d.append(name,sub);
+   b.dataset.model=i;b.append(thumb,d);
+   b.onclick=()=>{if(location.hash==='#'+keys[i])load(i);else location.hash=keys[i]};
+   $('choices').append(b)
+ }
+ const route=()=>{
+   const key=location.hash.slice(1),lens=['pad','pad-outer','pad-inner'].indexOf(key);
+   if(dual&&lens>=0){load(0);setPose(4,lens);return}
+   const n=keys.indexOf(key);load(n<0?order[0]:n)
+ };
+ window.addEventListener('hashchange',route);
+ route();
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY])};
+ canvas.onpointermove=e=>{
+   const p=drag.get(e.pointerId);if(!p)return;
+   const v=[e.clientX,e.clientY];
+   if(drag.size===1){
+    if(articulated&&idx===2&&poseId===4){
+      adjust(yaw-(v[0]-p[0])*.85,pitch+(v[1]-p[1])*.63);
+      drag.set(e.pointerId,v);return
+    }
+    if(poseId!==-1){poseId=-1;state()}
+    view[0]-=(v[0]-p[0])*.008;view[1]=clamp(view[1]+(v[1]-p[1])*.007,-pi/2,pi/2);
+   }else{
+    const u=[...drag.entries()].find(([id])=>id!==e.pointerId)[1];
+    view[2]=clamp(view[2]*max(1,hypot(...sub(v,u)))/max(1,hypot(...sub(p,u))),.42,4.5)
+   }
+   drag.set(e.pointerId,v);update()
+ };
+ canvas.onlostpointercapture=e=>drag.delete(e.pointerId);
+ canvas.onwheel=e=>{e.preventDefault();view[2]=clamp(view[2]*Math.exp(clamp(-e.deltaY,-155,155)*.00145),.42,4.5);update()};
+ canvas.ondblclick=()=>load(idx);
+ new ResizeObserver(update).observe(canvas);
+}
+try{
+ if(!gl)throw Error('当前浏览器未开启 WebGL 2，请启用硬件加速后重试。');
+ init();active=true;create();drawInitial();
+}catch(e){$('fail').hidden=false;$('fail').textContent=e.message;console.error(e)}
+function drawInitial(){redraw()}
+</script></body></html>

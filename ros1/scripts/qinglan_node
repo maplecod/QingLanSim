@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""roslaunch 的单一入口。只允许启动本包已知节点。"""
+import os
+from pathlib import Path
+import runpy
+import sys
+
+root = Path(os.environ["QINGLAN_ROOT"])
+sys.path.insert(0, str(root))
+sys.dont_write_bytecode = True
+# roslaunch 追加的 __name 和 __log 只服务于该进程。不要传给子程序的参数解析器。
+args = [v for v in sys.argv[1:] if not v.startswith(("__name:=", "__log:="))]
+if not args or args[0] not in ("ground", "frames", "pad_reader", "px4"):
+    raise SystemExit("未指定有效的青岚 ROS 1 节点")
+name = args[0]
+sys.argv = [sys.argv[0]] + args[1:]
+if name == "px4":
+    from ros1.flight import px4_runtime
+    argv, cwd, env = px4_runtime(Path(args[2]), args[1], os.environ.copy())
+    os.chdir(cwd)
+    os.execvpe(str(argv[0]), [str(a) for a in argv], env)
+else:
+    runpy.run_module("ros1." + name, run_name="__main__")

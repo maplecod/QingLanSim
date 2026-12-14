@@ -1,0 +1,156 @@
+{
+  "Panels": [
+    {
+      "Class": "rviz_common/Displays",
+      "Name": "Displays"
+    }
+  ],
+  "Visualization Manager": {
+    "Class": "",
+    "Enabled": true,
+    "Global Options": {
+      "Background Color": "34; 44; 53",
+      "Fixed Frame": "base_link",
+      "Frame Rate": 30
+    },
+    "Displays": [
+      {
+        "Class": "rviz_default_plugins/Grid",
+        "Name": "Grid",
+        "Enabled": true,
+        "Cell Size": 1.0,
+        "Plane Cell Count": 24
+      },
+      {
+        "Class": "rviz_default_plugins/TF",
+        "Name": "TF",
+        "Enabled": true,
+        "Show Names": true,
+        "Marker Scale": 0.28
+      },
+      {
+        "Class": "rviz_default_plugins/LaserScan",
+        "Name": "lidar_top",
+        "Enabled": true,
+        "Topic": {
+          "Value": "/rover/lidar/top/scan",
+          "Reliability Policy": "Best Effort",
+          "Durability Policy": "Volatile",
+          "History Policy": "Keep Last",
+          "Depth": 4
+        },
+        "Style": "Spheres",
+        "Size (m)": 0.04,
+        "Color Transformer": "FlatColor",
+        "Color": "22; 190; 227",
+        "Position Transformer": "XYZ",
+        "Decay Time": 0.0
+      },
+      {
+        "Class": "rviz_default_plugins/PointCloud2",
+        "Name": "lidar_top cloud",
+        "Enabled": false,
+        "Topic": {
+          "Value": "/rover/lidar/top/points",
+          "Reliability Policy": "Best Effort",
+          "Durability Policy": "Volatile",
+          "History Policy": "Keep Last",
+          "Depth": 4
+        },
+        "Style": "Spheres",
+        "Size (m)": 0.04,
+        "Color Transformer": "FlatColor",
+        "Color": "22; 190; 227",
+        "Position Transformer": "XYZ",
+        "Decay Time": 0.0
+      },
+      {
+        "Class": "rviz_default_plugins/PointCloud2",
+        "Name": "radar_front",
+        "Enabled": true,
+        "Topic": {
+          "Value": "/rover/radar/front/detections",
+          "Reliability Policy": "Best Effort",
+          "Durability Policy": "Volatile",
+          "History Policy": "Keep Last",
+          "Depth": 4
+        },
+        "Style": "Spheres",
+        "Size (m)": 0.095,
+        "Color Transformer": "FlatColor",
+        "Color": "255; 162; 52",
+        "Position Transformer": "XYZ",
+        "Decay Time": 0.0
+      },
+      {
+        "Class": "rviz_default_plugins/PointCloud2",
+        "Name": "radar_rear",
+        "Enabled": true,
+        "Topic": {
+          "Value": "/rover/radar/rear/detections",
+          "Reliability Policy": "Best Effort",
+          "Durability Policy": "Volatile",
+          "History Policy": "Keep Last",
+          "Depth": 4
+        },
+        "Style": "Spheres",
+        "Size (m)": 0.095,
+        "Color Transformer": "FlatColor",
+        "Color": "255; 162; 52",
+        "Position Transformer": "XYZ",
+        "Decay Time": 0.0
+      },
+      {
+        "Class": "rviz_default_plugins/PointCloud2",
+        "Name": "camera_front XYZ",
+        "Enabled": false,
+        "Topic": {
+          "Value": "/rover/camera/front/points",
+          "Reliability Policy": "Best Effort",
+          "Durability Policy": "Volatile",
+          "History Policy": "Keep Last",
+          "Depth": 4
+        },
+        "Style": "Spheres",
+        "Size (m)": 0.012,
+        "Color Transformer": "FlatColor",
+        "Color": "105; 226; 137",
+        "Position Transformer": "XYZ",
+        "Decay Time": 0.0
+      },
+      {
+        "Class": "rviz_default_plugins/Image",
+        "Name": "camera_front RGB",
+        "Enabled": false,
+        "Topic": {
+          "Value": "/rover/camera/front/image",
+          "Reliability Policy": "Best Effort",
+          "Durability Policy": "Volatile",
+          "History Policy": "Keep Last",
+          "Depth": 4
+        }
+      },
+      {
+        "Class": "rviz_default_plugins/Image",
+        "Name": "camera_front depth",
+        "Enabled": false,
+        "Topic": {
+          "Value": "/rover/camera/front/depth_image",
+          "Reliability Policy": "Best Effort",
+          "Durability Policy": "Volatile",
+          "History Policy": "Keep Last",
+          "Depth": 4
+        }
+      }
+    ],
+    "Views": {
+      "Current": {
+        "Class": "rviz_default_plugins/Orbit",
+        "Distance": 9.0,
+        "Pitch": 0.88,
+        "Yaw": 2.5,
+        "Target Frame": "base_link"
+      }
+    }
+  }
+}

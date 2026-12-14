@@ -1,0 +1,52 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    kilogramsPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @airport.usda@
+)
+{
+    def Xform "LandingSurface"
+    {
+        double3 xformOp:translate = (0, 0, 0.016)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        def Cube "g0000_pavement" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+        )
+        {
+            double size = 1
+            double3 xformOp:translate = (0, 0, 0)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:scale = (1100, 42, 0.032)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            bool physics:collisionEnabled = true
+            token visibility = "invisible"
+            uniform token purpose = "guide"
+            rel material:binding:physics = </World/Looks/Friction_0>
+        }
+    }
+    def Scope "Looks"
+    {
+        def Material "Friction_0" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:staticFriction = 0.7
+            float physics:dynamicFriction = 0.7
+            float physics:restitution = 0
+        }
+    }
+    def Xform "ql_plane" (
+        prepend references = @../assets/ql_plane.usda@
+    )
+    {
+        double3 xformOp:translate = (-480, 0, 0.197)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+}

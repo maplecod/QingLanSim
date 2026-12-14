@@ -1,0 +1,5456 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <world name="fields">
+    <physics name="step_1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu" />
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat" />
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure" />
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer" />
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact" />
+    <plugin filename="gz-sim-air-speed-system" name="gz::sim::systems::AirSpeed" />
+    <gravity>0 0 -9.80665</gravity>
+    <magnetic_field>0.000021 0.000002 -0.000044</magnetic_field>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>47.397742</latitude_deg>
+      <longitude_deg>8.545594</longitude_deg>
+      <elevation>488</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <scene>
+      <ambient>0.6 0.63 0.66 1</ambient>
+      <background>0.65 0.815 0.925 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+    <light name="sun" type="directional">
+      <pose>0 0 500 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <diffuse>0.87 0.83 0.77 1</diffuse>
+      <specular>0.13 0.13 0.13 1</specular>
+      <direction>0.45 0.35 -0.87</direction>
+    </light>
+    <gui fullscreen="false">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.60 0.63 0.66</ambient_light>
+        <background_color>0.65 0.815 0.925</background_color>
+        <camera_pose>-110 -419 362 0 0.71 1.315</camera_pose>
+        <camera_clip>
+          <near>0.35</near>
+          <far>12000</far>
+        </camera_clip>
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <gz-gui>
+          <title>Scene Manager</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">5</property>
+          <property type="double" key="height">5</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive view control">
+        <gz-gui>
+          <title>Interactive view control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">5</property>
+          <property type="double" key="height">5</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="WorldControl" name="World control">
+        <gz-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">128</property>
+          <property type="double" key="height">72</property>
+          <anchors target="3D View">
+            <line own="left" target="left" />
+            <line own="bottom" target="bottom" />
+          </anchors>
+        </gz-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <service>/world/fields/control</service>
+        <stats_topic>/world/fields/stats</stats_topic>
+      </plugin>
+      <plugin filename="WorldStats" name="World stats">
+        <gz-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">280</property>
+          <property type="double" key="height">110</property>
+          <anchors target="3D View">
+            <line own="right" target="right" />
+            <line own="bottom" target="bottom" />
+          </anchors>
+        </gz-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+        <topic>/world/fields/stats</topic>
+      </plugin>
+      <plugin filename="EntityTree" name="Entity tree" />
+    </gui>
+    <model name="foundation_0">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="body">
+        <collision name="floor">
+          <pose>0 0 -0.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>600 600 1</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="fields">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="body">
+        <visual name="geometry_00">
+          <geometry>
+            <mesh>
+              <uri>meshes/fields_00.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="geometry_01">
+          <geometry>
+            <mesh>
+              <uri>meshes/fields_01.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="geometry_02">
+          <geometry>
+            <mesh>
+              <uri>meshes/fields_02.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="geometry_03">
+          <geometry>
+            <mesh>
+              <uri>meshes/fields_03.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <collision name="collider_0000">
+          <pose>-243.715522 32.711371 1.42 0 1.570796 0.695472</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0001">
+          <pose>-242.115935 42.48985 1.42 0 1.570796 3.091559</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0002">
+          <pose>-237.682731 56.961956 1.42 0 1.570796 2.247234</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0003">
+          <pose>-221.491612 28.243242 1.42 0 1.570796 0.305039</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0004">
+          <pose>-228.826647 44.65851 1.42 0 1.570796 2.049927</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0005">
+          <pose>-222.708862 59.112085 1.42 0 1.570796 0.086503</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0006">
+          <pose>-206.343323 29.763133 1.42 0 1.570796 1.455591</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0007">
+          <pose>-202.471346 43.172284 1.42 0 1.570796 1.054046</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0008">
+          <pose>-203.376649 56.707835 1.42 0 1.570796 2.089584</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0009">
+          <pose>-190.060316 31.293074 1.42 0 1.570796 0.389958</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0010">
+          <pose>-191.874369 42.415464 1.42 0 1.570796 1.765178</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0011">
+          <pose>-192.133373 54.285571 1.42 0 1.570796 1.877385</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0012">
+          <pose>-174.715108 31.137857 1.42 0 1.570796 0.255849</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0013">
+          <pose>-165.885144 45.78392 1.42 0 1.570796 1.832523</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0014">
+          <pose>-165.648511 58.27598 1.42 0 1.570796 2.007481</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.42</radius>
+              <length>2.6</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0015">
+          <pose>-101 77 1.18 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.8 2.45 2.36</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0016">
+          <pose>-102.05 77 2.56 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.25 2.51 1.7</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0017">
+          <pose>-102.59 75.64 1.17 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.17</radius>
+              <length>0.62</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0018">
+          <pose>-99.41 75.64 0.82 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.82</radius>
+              <length>0.62</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0019">
+          <pose>-102.59 78.36 1.17 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.17</radius>
+              <length>0.62</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0020">
+          <pose>-99.41 78.36 0.82 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.82</radius>
+              <length>0.62</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0021">
+          <pose>-250 183 2.295 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.221</radius>
+              <length>4.59</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0022">
+          <pose>-250 183 5.9075 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.652</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0023">
+          <pose>-198 183 2.295 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.221</radius>
+              <length>4.59</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0024">
+          <pose>-198 183 5.9075 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.652</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0025">
+          <pose>-160 183 2.295 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.221</radius>
+              <length>4.59</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0026">
+          <pose>-160 183 5.9075 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.652</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0027">
+          <pose>-108 183 2.295 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.221</radius>
+              <length>4.59</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0028">
+          <pose>-108 183 5.9075 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.652</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0029">
+          <pose>-74 183 2.295 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.221</radius>
+              <length>4.59</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0030">
+          <pose>-74 183 5.9075 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.652</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0031">
+          <pose>-37 183 2.295 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.221</radius>
+              <length>4.59</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0032">
+          <pose>-37 183 5.9075 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.652</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0033">
+          <pose>-244 -114 1.501576 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.003152</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0034">
+          <pose>-244 -114 3.003152 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0035">
+          <pose>-244 -102 1.961149 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.922298</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0036">
+          <pose>-244 -102 3.922298 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0037">
+          <pose>-244 -90 1.630735 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.261469</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0038">
+          <pose>-244 -90 3.261469 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0039">
+          <pose>-244 -78 1.958264 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.916528</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0040">
+          <pose>-244 -78 3.916528 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0041">
+          <pose>-244 -66 1.661941 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.323883</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0042">
+          <pose>-244 -66 3.323883 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0043">
+          <pose>-244 -54 1.654682 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.309363</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0044">
+          <pose>-244 -54 3.309363 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0045">
+          <pose>-244 -42 1.778136 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.556272</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0046">
+          <pose>-244 -42 3.556272 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0047">
+          <pose>-244 -30 1.584117 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.168233</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0048">
+          <pose>-244 -30 3.168233 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0049">
+          <pose>-230 -114 1.511196 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.022392</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0050">
+          <pose>-230 -114 3.022392 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0051">
+          <pose>-230 -102 1.557599 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.115198</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0052">
+          <pose>-230 -102 3.115198 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0053">
+          <pose>-230 -90 1.847365 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.694729</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0054">
+          <pose>-230 -90 3.694729 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0055">
+          <pose>-230 -78 1.739381 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.478763</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0056">
+          <pose>-230 -78 3.478763 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0057">
+          <pose>-230 -66 1.959587 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.919175</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0058">
+          <pose>-230 -66 3.919175 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0059">
+          <pose>-230 -54 1.798751 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.597503</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0060">
+          <pose>-230 -54 3.597503 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0061">
+          <pose>-230 -42 1.486269 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>2.972539</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0062">
+          <pose>-230 -42 2.972539 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0063">
+          <pose>-230 -30 1.873463 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.746927</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0064">
+          <pose>-230 -30 3.746927 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0065">
+          <pose>-216 -114 1.837516 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.675032</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0066">
+          <pose>-216 -114 3.675032 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0067">
+          <pose>-216 -102 1.619187 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.238374</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0068">
+          <pose>-216 -102 3.238374 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0069">
+          <pose>-216 -90 1.893321 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.786642</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0070">
+          <pose>-216 -90 3.786642 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0071">
+          <pose>-216 -78 1.948803 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.897605</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0072">
+          <pose>-216 -78 3.897605 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0073">
+          <pose>-216 -66 1.82656 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.653121</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0074">
+          <pose>-216 -66 3.653121 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0075">
+          <pose>-216 -54 1.48941 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>2.97882</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0076">
+          <pose>-216 -54 2.97882 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0077">
+          <pose>-216 -42 1.586976 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.173953</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0078">
+          <pose>-216 -42 3.173953 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0079">
+          <pose>-216 -30 1.561782 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.123565</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0080">
+          <pose>-216 -30 3.123565 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0081">
+          <pose>-202 -114 1.503148 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.006296</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0082">
+          <pose>-202 -114 3.006296 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0083">
+          <pose>-202 -102 1.91009 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.820181</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0084">
+          <pose>-202 -102 3.820181 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0085">
+          <pose>-202 -90 1.753701 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.507402</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0086">
+          <pose>-202 -90 3.507402 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0087">
+          <pose>-202 -78 1.693068 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.386136</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0088">
+          <pose>-202 -78 3.386136 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0089">
+          <pose>-202 -66 1.745352 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.490704</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0090">
+          <pose>-202 -66 3.490704 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0091">
+          <pose>-202 -54 1.85863 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.717259</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0092">
+          <pose>-202 -54 3.717259 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0093">
+          <pose>-202 -42 1.856546 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.713092</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0094">
+          <pose>-202 -42 3.713092 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0095">
+          <pose>-202 -30 1.764387 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.528774</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0096">
+          <pose>-202 -30 3.528774 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0097">
+          <pose>-188 -114 1.724474 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.448948</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0098">
+          <pose>-188 -114 3.448948 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0099">
+          <pose>-188 -102 1.761371 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.522743</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0100">
+          <pose>-188 -102 3.522743 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0101">
+          <pose>-188 -90 1.861714 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.723427</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0102">
+          <pose>-188 -90 3.723427 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0103">
+          <pose>-188 -78 1.600371 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.200743</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0104">
+          <pose>-188 -78 3.200743 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0105">
+          <pose>-188 -66 1.937498 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.874996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0106">
+          <pose>-188 -66 3.874996 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0107">
+          <pose>-188 -54 1.529819 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.059637</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0108">
+          <pose>-188 -54 3.059637 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0109">
+          <pose>-188 -42 1.688112 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.376225</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0110">
+          <pose>-188 -42 3.376225 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0111">
+          <pose>-188 -30 1.921337 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.842674</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0112">
+          <pose>-188 -30 3.842674 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0113">
+          <pose>-174 -114 1.562061 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.124123</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0114">
+          <pose>-174 -114 3.124123 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0115">
+          <pose>-174 -102 1.914579 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.829158</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0116">
+          <pose>-174 -102 3.829158 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0117">
+          <pose>-174 -90 1.598082 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.196163</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0118">
+          <pose>-174 -90 3.196163 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0119">
+          <pose>-174 -78 1.5644 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.1288</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0120">
+          <pose>-174 -78 3.1288 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0121">
+          <pose>-174 -66 1.790496 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.580991</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0122">
+          <pose>-174 -66 3.580991 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0123">
+          <pose>-174 -54 1.673271 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.346543</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0124">
+          <pose>-174 -54 3.346543 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0125">
+          <pose>-174 -42 1.744981 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.489961</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0126">
+          <pose>-174 -42 3.489961 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0127">
+          <pose>-174 -30 1.600234 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.200469</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0128">
+          <pose>-174 -30 3.200469 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0129">
+          <pose>-160 -114 1.605678 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.211355</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0130">
+          <pose>-160 -114 3.211355 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0131">
+          <pose>-160 -102 1.886948 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.773897</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0132">
+          <pose>-160 -102 3.773897 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0133">
+          <pose>-160 -90 1.613266 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.226531</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0134">
+          <pose>-160 -90 3.226531 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0135">
+          <pose>-160 -78 1.768728 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.537456</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0136">
+          <pose>-160 -78 3.537456 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0137">
+          <pose>-160 -66 1.536937 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.073874</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0138">
+          <pose>-160 -66 3.073874 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0139">
+          <pose>-160 -54 1.727426 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.454851</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0140">
+          <pose>-160 -54 3.454851 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0141">
+          <pose>-160 -42 1.933292 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.866583</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0142">
+          <pose>-160 -42 3.866583 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0143">
+          <pose>-160 -30 1.622765 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.245531</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0144">
+          <pose>-160 -30 3.245531 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0145">
+          <pose>-244 -243 1.814624 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.629247</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0146">
+          <pose>-244 -243 3.629247 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0147">
+          <pose>-244 -231 1.845133 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.690267</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0148">
+          <pose>-244 -231 3.690267 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0149">
+          <pose>-244 -219 1.807727 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.615454</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0150">
+          <pose>-244 -219 3.615454 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0151">
+          <pose>-244 -207 1.732584 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.465168</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0152">
+          <pose>-244 -207 3.465168 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0153">
+          <pose>-244 -195 1.96013 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.92026</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0154">
+          <pose>-244 -195 3.92026 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0155">
+          <pose>-244 -183 1.645522 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.291044</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0156">
+          <pose>-244 -183 3.291044 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0157">
+          <pose>-244 -171 1.540648 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.081296</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0158">
+          <pose>-244 -171 3.081296 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0159">
+          <pose>-244 -159 1.614212 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.228423</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0160">
+          <pose>-244 -159 3.228423 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0161">
+          <pose>-230 -243 1.610211 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.220423</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0162">
+          <pose>-230 -243 3.220423 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0163">
+          <pose>-230 -231 1.913213 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.826426</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0164">
+          <pose>-230 -231 3.826426 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0165">
+          <pose>-230 -219 1.765117 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.530234</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0166">
+          <pose>-230 -219 3.530234 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0167">
+          <pose>-230 -207 1.479729 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>2.959459</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0168">
+          <pose>-230 -207 2.959459 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0169">
+          <pose>-230 -195 1.56139 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.12278</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0170">
+          <pose>-230 -195 3.12278 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0171">
+          <pose>-230 -183 1.658501 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.317003</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0172">
+          <pose>-230 -183 3.317003 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0173">
+          <pose>-230 -171 1.710667 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.421335</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0174">
+          <pose>-230 -171 3.421335 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0175">
+          <pose>-230 -159 1.761044 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.522089</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0176">
+          <pose>-230 -159 3.522089 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0177">
+          <pose>-216 -243 1.595787 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.191574</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0178">
+          <pose>-216 -243 3.191574 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0179">
+          <pose>-216 -231 1.925015 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.850029</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0180">
+          <pose>-216 -231 3.850029 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0181">
+          <pose>-216 -219 1.792021 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.584042</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0182">
+          <pose>-216 -219 3.584042 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0183">
+          <pose>-216 -207 1.703809 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.407618</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0184">
+          <pose>-216 -207 3.407618 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0185">
+          <pose>-216 -195 1.628705 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.257409</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0186">
+          <pose>-216 -195 3.257409 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0187">
+          <pose>-216 -183 1.913394 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.826789</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0188">
+          <pose>-216 -183 3.826789 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0189">
+          <pose>-216 -171 1.736346 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.472692</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0190">
+          <pose>-216 -171 3.472692 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0191">
+          <pose>-216 -159 1.602018 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.204036</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0192">
+          <pose>-216 -159 3.204036 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0193">
+          <pose>-202 -243 1.650601 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.301202</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0194">
+          <pose>-202 -243 3.301202 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0195">
+          <pose>-202 -231 1.613426 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.226853</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0196">
+          <pose>-202 -231 3.226853 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0197">
+          <pose>-202 -219 1.520622 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.041245</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0198">
+          <pose>-202 -219 3.041245 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0199">
+          <pose>-202 -207 1.719784 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.439568</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0200">
+          <pose>-202 -207 3.439568 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0201">
+          <pose>-202 -195 1.943612 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.887223</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0202">
+          <pose>-202 -195 3.887223 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0203">
+          <pose>-202 -183 1.786651 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.573302</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0204">
+          <pose>-202 -183 3.573302 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0205">
+          <pose>-202 -171 1.810474 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.620949</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0206">
+          <pose>-202 -171 3.620949 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0207">
+          <pose>-202 -159 1.955961 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.911922</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0208">
+          <pose>-202 -159 3.911922 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0209">
+          <pose>-188 -243 1.947044 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.894089</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0210">
+          <pose>-188 -243 3.894089 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0211">
+          <pose>-188 -231 1.971471 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.942941</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0212">
+          <pose>-188 -231 3.942941 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0213">
+          <pose>-188 -219 1.857162 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.714324</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0214">
+          <pose>-188 -219 3.714324 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0215">
+          <pose>-188 -207 1.665778 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.331556</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0216">
+          <pose>-188 -207 3.331556 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0217">
+          <pose>-188 -195 1.954367 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.908734</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0218">
+          <pose>-188 -195 3.908734 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0219">
+          <pose>-188 -183 1.947824 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.895647</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0220">
+          <pose>-188 -183 3.895647 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0221">
+          <pose>-188 -171 1.573267 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.146534</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0222">
+          <pose>-188 -171 3.146534 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0223">
+          <pose>-188 -159 1.513807 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.027615</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0224">
+          <pose>-188 -159 3.027615 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0225">
+          <pose>-174 -243 1.96116 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.92232</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0226">
+          <pose>-174 -243 3.92232 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0227">
+          <pose>-174 -231 1.504008 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.008016</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0228">
+          <pose>-174 -231 3.008016 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0229">
+          <pose>-174 -219 1.938589 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.877178</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0230">
+          <pose>-174 -219 3.877178 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0231">
+          <pose>-174 -207 1.564728 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.129455</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0232">
+          <pose>-174 -207 3.129455 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0233">
+          <pose>-174 -195 1.843634 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.687269</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0234">
+          <pose>-174 -195 3.687269 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0235">
+          <pose>-174 -183 1.515974 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.031949</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0236">
+          <pose>-174 -183 3.031949 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0237">
+          <pose>-174 -171 1.860658 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.721316</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0238">
+          <pose>-174 -171 3.721316 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0239">
+          <pose>-174 -159 1.96464 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.929281</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0240">
+          <pose>-174 -159 3.929281 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0241">
+          <pose>-160 -243 1.708042 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.416083</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0242">
+          <pose>-160 -243 3.416083 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0243">
+          <pose>-160 -231 1.600108 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.200217</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0244">
+          <pose>-160 -231 3.200217 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0245">
+          <pose>-160 -219 1.688288 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.376576</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0246">
+          <pose>-160 -219 3.376576 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0247">
+          <pose>-160 -207 1.538556 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.077111</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0248">
+          <pose>-160 -207 3.077111 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0249">
+          <pose>-160 -195 1.951025 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.90205</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0250">
+          <pose>-160 -195 3.90205 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0251">
+          <pose>-160 -183 1.97427 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.948541</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0252">
+          <pose>-160 -183 3.948541 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0253">
+          <pose>-160 -171 1.602846 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.205693</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0254">
+          <pose>-160 -171 3.205693 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0255">
+          <pose>-160 -159 1.697609 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.395219</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0256">
+          <pose>-160 -159 3.395219 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0257">
+          <pose>-114 -243 1.557234 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.114468</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0258">
+          <pose>-114 -243 3.114468 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0259">
+          <pose>-114 -231 1.921178 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.842355</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0260">
+          <pose>-114 -231 3.842355 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0261">
+          <pose>-114 -219 1.911798 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.823597</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0262">
+          <pose>-114 -219 3.823597 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0263">
+          <pose>-114 -207 1.672384 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.344769</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0264">
+          <pose>-114 -207 3.344769 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0265">
+          <pose>-114 -195 1.803668 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.607337</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0266">
+          <pose>-114 -195 3.607337 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0267">
+          <pose>-114 -183 1.834712 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.669425</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0268">
+          <pose>-114 -183 3.669425 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0269">
+          <pose>-114 -171 1.645031 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.290063</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0270">
+          <pose>-114 -171 3.290063 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0271">
+          <pose>-114 -159 1.738309 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.476618</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0272">
+          <pose>-114 -159 3.476618 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0273">
+          <pose>-100 -243 1.849134 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.698269</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0274">
+          <pose>-100 -243 3.698269 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0275">
+          <pose>-100 -231 1.827897 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.655795</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0276">
+          <pose>-100 -231 3.655795 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0277">
+          <pose>-100 -219 1.536801 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.073602</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0278">
+          <pose>-100 -219 3.073602 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0279">
+          <pose>-100 -207 1.583445 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.16689</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0280">
+          <pose>-100 -207 3.16689 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0281">
+          <pose>-100 -195 1.62444 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.248879</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0282">
+          <pose>-100 -195 3.248879 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0283">
+          <pose>-100 -183 1.607484 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.214968</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0284">
+          <pose>-100 -183 3.214968 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0285">
+          <pose>-100 -171 1.806051 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.612103</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0286">
+          <pose>-100 -171 3.612103 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0287">
+          <pose>-100 -159 1.594377 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.188755</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0288">
+          <pose>-100 -159 3.188755 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0289">
+          <pose>-86 -243 1.67749 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.354979</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0290">
+          <pose>-86 -243 3.354979 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0291">
+          <pose>-86 -231 1.514522 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.029045</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0292">
+          <pose>-86 -231 3.029045 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0293">
+          <pose>-86 -219 1.876929 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.753859</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0294">
+          <pose>-86 -219 3.753859 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0295">
+          <pose>-86 -207 1.951252 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.902504</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0296">
+          <pose>-86 -207 3.902504 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0297">
+          <pose>-86 -195 1.643903 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.287806</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0298">
+          <pose>-86 -195 3.287806 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0299">
+          <pose>-86 -183 1.527069 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.054137</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0300">
+          <pose>-86 -183 3.054137 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0301">
+          <pose>-86 -171 1.859655 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.71931</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0302">
+          <pose>-86 -171 3.71931 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0303">
+          <pose>-86 -159 1.479998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>2.959997</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0304">
+          <pose>-86 -159 2.959997 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0305">
+          <pose>-72 -243 1.810055 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.62011</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0306">
+          <pose>-72 -243 3.62011 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0307">
+          <pose>-72 -231 1.532829 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.065657</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0308">
+          <pose>-72 -231 3.065657 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0309">
+          <pose>-72 -219 1.938946 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.877891</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0310">
+          <pose>-72 -219 3.877891 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0311">
+          <pose>-72 -207 1.801362 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.602724</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0312">
+          <pose>-72 -207 3.602724 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0313">
+          <pose>-72 -195 1.707534 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.415067</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0314">
+          <pose>-72 -195 3.415067 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0315">
+          <pose>-72 -183 1.626969 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.253938</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0316">
+          <pose>-72 -183 3.253938 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0317">
+          <pose>-72 -171 1.961708 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.923416</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0318">
+          <pose>-72 -171 3.923416 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0319">
+          <pose>-72 -159 1.819699 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.639397</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0320">
+          <pose>-72 -159 3.639397 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0321">
+          <pose>-58 -243 1.690435 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.38087</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0322">
+          <pose>-58 -243 3.38087 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0323">
+          <pose>-58 -231 1.885798 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.771595</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0324">
+          <pose>-58 -231 3.771595 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0325">
+          <pose>-58 -219 1.483103 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>2.966205</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0326">
+          <pose>-58 -219 2.966205 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0327">
+          <pose>-58 -207 1.925324 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.850647</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0328">
+          <pose>-58 -207 3.850647 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0329">
+          <pose>-58 -195 1.909449 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.818898</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0330">
+          <pose>-58 -195 3.818898 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0331">
+          <pose>-58 -183 1.487842 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>2.975684</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0332">
+          <pose>-58 -183 2.975684 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0333">
+          <pose>-58 -171 1.848515 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.69703</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0334">
+          <pose>-58 -171 3.69703 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0335">
+          <pose>-58 -159 1.633954 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.267908</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0336">
+          <pose>-58 -159 3.267908 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0337">
+          <pose>-44 -243 1.731451 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.462902</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0338">
+          <pose>-44 -243 3.462902 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0339">
+          <pose>-44 -231 1.678419 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.356837</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0340">
+          <pose>-44 -231 3.356837 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0341">
+          <pose>-44 -219 1.954843 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.909686</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0342">
+          <pose>-44 -219 3.909686 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0343">
+          <pose>-44 -207 1.81573 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.63146</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0344">
+          <pose>-44 -207 3.63146 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0345">
+          <pose>-44 -195 1.786421 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.572842</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0346">
+          <pose>-44 -195 3.572842 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0347">
+          <pose>-44 -183 1.864202 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.728404</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0348">
+          <pose>-44 -183 3.728404 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0349">
+          <pose>-44 -171 1.721854 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.443708</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0350">
+          <pose>-44 -171 3.443708 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0351">
+          <pose>-44 -159 1.813068 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.626135</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0352">
+          <pose>-44 -159 3.626135 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0353">
+          <pose>-30 -243 1.802594 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.605189</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0354">
+          <pose>-30 -243 3.605189 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0355">
+          <pose>-30 -231 1.968289 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.936577</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0356">
+          <pose>-30 -231 3.936577 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0357">
+          <pose>-30 -219 1.953472 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.906944</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0358">
+          <pose>-30 -219 3.906944 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0359">
+          <pose>-30 -207 1.95816 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.916321</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0360">
+          <pose>-30 -207 3.916321 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0361">
+          <pose>-30 -195 1.946059 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.892117</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0362">
+          <pose>-30 -195 3.892117 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0363">
+          <pose>-30 -183 1.893718 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.787436</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0364">
+          <pose>-30 -183 3.787436 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0365">
+          <pose>-30 -171 1.894239 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.788477</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0366">
+          <pose>-30 -171 3.788477 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0367">
+          <pose>-30 -159 1.801139 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.33</radius>
+              <length>3.602278</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0368">
+          <pose>-30 -159 3.602278 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.28</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0369">
+          <pose>-90 -35 3.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>43 17 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0370">
+          <pose>-90 -39.25 9.72 0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>44 10.991759 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0371">
+          <pose>-90 -30.75 9.72 -0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>44 10.991759 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0372">
+          <pose>-46 -102 3.2 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>39 18 6.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0373">
+          <pose>-46 -106.5 9.28 0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>40 11.585392 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0374">
+          <pose>-46 -97.5 9.28 -0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>40 11.585392 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0375">
+          <pose>-45 -62 1.18 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.8 2.45 2.36</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0376">
+          <pose>-46.05 -62 2.56 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2.25 2.51 1.7</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0377">
+          <pose>-46.59 -63.36 1.17 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.17</radius>
+              <length>0.62</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0378">
+          <pose>-43.41 -63.36 0.82 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.82</radius>
+              <length>0.62</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0379">
+          <pose>-46.59 -60.64 1.17 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.17</radius>
+              <length>0.62</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0380">
+          <pose>-43.41 -60.64 0.82 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.82</radius>
+              <length>0.62</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0381">
+          <pose>-114 -110 2.1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 4.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0382">
+          <pose>-114 -103.3 1.4 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 2.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0383">
+          <pose>-114 -96.6 1.4 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 2.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0384">
+          <pose>-108 -110 2.1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 4.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0385">
+          <pose>-108 -103.3 2.1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 4.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0386">
+          <pose>-108 -96.6 0.7 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 1.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0387">
+          <pose>-102 -110 2.1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 4.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0388">
+          <pose>-102 -103.3 1.4 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 2.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0389">
+          <pose>-102 -96.6 1.4 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 2.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0390">
+          <pose>-96 -110 1.4 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 2.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0391">
+          <pose>-96 -103.3 0.7 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 1.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0392">
+          <pose>-96 -96.6 2.1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 4.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0393">
+          <pose>-90 -110 0.7 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 1.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0394">
+          <pose>-90 -103.3 1.4 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 2.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0395">
+          <pose>-90 -96.6 1.4 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4.4 4.4 2.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0396">
+          <pose>36 67 1.48 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>16 79 2.96</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0397">
+          <pose>43.748204 67 4.441214 0 1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0398">
+          <pose>42.56861 67 7.289005 0 0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0399">
+          <pose>40.389005 67 9.46861 0 0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0400">
+          <pose>37.541214 67 10.648204 0 0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0401">
+          <pose>34.458786 67 10.648204 0 -0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0402">
+          <pose>31.610995 67 9.46861 0 -0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0403">
+          <pose>29.43139 67 7.289005 0 -0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0404">
+          <pose>28.251796 67 4.441214 0 -1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0405">
+          <pose>63 67 1.48 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>16 79 2.96</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0406">
+          <pose>70.748204 67 4.441214 0 1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0407">
+          <pose>69.56861 67 7.289005 0 0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0408">
+          <pose>67.389005 67 9.46861 0 0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0409">
+          <pose>64.541214 67 10.648204 0 0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0410">
+          <pose>61.458786 67 10.648204 0 -0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0411">
+          <pose>58.610995 67 9.46861 0 -0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0412">
+          <pose>56.43139 67 7.289005 0 -0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0413">
+          <pose>55.251796 67 4.441214 0 -1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0414">
+          <pose>90 67 1.48 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>16 79 2.96</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0415">
+          <pose>97.748204 67 4.441214 0 1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0416">
+          <pose>96.56861 67 7.289005 0 0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0417">
+          <pose>94.389005 67 9.46861 0 0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0418">
+          <pose>91.541214 67 10.648204 0 0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0419">
+          <pose>88.458786 67 10.648204 0 -0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0420">
+          <pose>85.610995 67 9.46861 0 -0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0421">
+          <pose>83.43139 67 7.289005 0 -0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0422">
+          <pose>82.251796 67 4.441214 0 -1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0423">
+          <pose>117 67 1.48 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>16 79 2.96</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0424">
+          <pose>124.748204 67 4.441214 0 1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0425">
+          <pose>123.56861 67 7.289005 0 0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0426">
+          <pose>121.389005 67 9.46861 0 0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0427">
+          <pose>118.541214 67 10.648204 0 0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0428">
+          <pose>115.458786 67 10.648204 0 -0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0429">
+          <pose>112.610995 67 9.46861 0 -0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0430">
+          <pose>110.43139 67 7.289005 0 -0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0431">
+          <pose>109.251796 67 4.441214 0 -1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0432">
+          <pose>36 198 1.48 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>16 79 2.96</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0433">
+          <pose>43.748204 198 4.441214 0 1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0434">
+          <pose>42.56861 198 7.289005 0 0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0435">
+          <pose>40.389005 198 9.46861 0 0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0436">
+          <pose>37.541214 198 10.648204 0 0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0437">
+          <pose>34.458786 198 10.648204 0 -0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0438">
+          <pose>31.610995 198 9.46861 0 -0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0439">
+          <pose>29.43139 198 7.289005 0 -0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0440">
+          <pose>28.251796 198 4.441214 0 -1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0441">
+          <pose>63 198 1.48 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>16 79 2.96</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0442">
+          <pose>70.748204 198 4.441214 0 1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0443">
+          <pose>69.56861 198 7.289005 0 0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0444">
+          <pose>67.389005 198 9.46861 0 0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0445">
+          <pose>64.541214 198 10.648204 0 0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0446">
+          <pose>61.458786 198 10.648204 0 -0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0447">
+          <pose>58.610995 198 9.46861 0 -0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0448">
+          <pose>56.43139 198 7.289005 0 -0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0449">
+          <pose>55.251796 198 4.441214 0 -1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0450">
+          <pose>90 198 1.48 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>16 79 2.96</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0451">
+          <pose>97.748204 198 4.441214 0 1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0452">
+          <pose>96.56861 198 7.289005 0 0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0453">
+          <pose>94.389005 198 9.46861 0 0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0454">
+          <pose>91.541214 198 10.648204 0 0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0455">
+          <pose>88.458786 198 10.648204 0 -0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0456">
+          <pose>85.610995 198 9.46861 0 -0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0457">
+          <pose>83.43139 198 7.289005 0 -0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0458">
+          <pose>82.251796 198 4.441214 0 -1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0459">
+          <pose>117 198 1.48 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>16 79 2.96</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0460">
+          <pose>124.748204 198 4.441214 0 1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0461">
+          <pose>123.56861 198 7.289005 0 0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0462">
+          <pose>121.389005 198 9.46861 0 0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0463">
+          <pose>118.541214 198 10.648204 0 0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0464">
+          <pose>115.458786 198 10.648204 0 -0.19635 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0465">
+          <pose>112.610995 198 9.46861 0 -0.589049 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0466">
+          <pose>110.43139 198 7.289005 0 -0.981748 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0467">
+          <pose>109.251796 198 4.441214 0 -1.374447 0</pose>
+          <geometry>
+            <box>
+              <size>3.18 79 0.17</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0468">
+          <pose>190 179 5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>51 26 10</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0469">
+          <pose>190 172.5 14.16 0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>52 16.334455 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0470">
+          <pose>190 185.5 14.16 -0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>52 16.334455 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0471">
+          <pose>231 245 3.65 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>47 17 7.3</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0472">
+          <pose>231 240.75 10.02 0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>48 10.991759 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0473">
+          <pose>231 249.25 10.02 -0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>48 10.991759 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0474">
+          <pose>216.43 243.3 11.7608 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1 1 4.624</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0475">
+          <pose>174 220 11.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>7</radius>
+              <length>23</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0476">
+          <pose>174 220 23.45 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>7</radius>
+              <length>0.9</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0477">
+          <pose>193 220 13 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>7</radius>
+              <length>26</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0478">
+          <pose>193 220 26.45 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>7</radius>
+              <length>0.9</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0479">
+          <pose>212 220 9.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>7</radius>
+              <length>19</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0480">
+          <pose>212 220 19.45 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>7</radius>
+              <length>0.9</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0481">
+          <pose>235 160 2.7 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>4.2</radius>
+              <length>5.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0482">
+          <pose>235 171 2.7 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>4.2</radius>
+              <length>5.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0483">
+          <pose>235 182 2.7 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>4.2</radius>
+              <length>5.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0484">
+          <pose>245 160 2.7 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>4.2</radius>
+              <length>5.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0485">
+          <pose>245 171 2.7 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>4.2</radius>
+              <length>5.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0486">
+          <pose>245 182 2.7 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>4.2</radius>
+              <length>5.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0487">
+          <pose>255 160 2.7 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>4.2</radius>
+              <length>5.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0488">
+          <pose>255 171 2.7 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>4.2</radius>
+              <length>5.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0489">
+          <pose>255 182 2.7 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>4.2</radius>
+              <length>5.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0490">
+          <pose>168 55 3 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>22 15 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0491">
+          <pose>168 51.25 8.4 0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>23 9.804493 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0492">
+          <pose>168 58.75 8.4 -0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>23 9.804493 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0493">
+          <pose>161.18 53.5 9.936 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1 1 4.08</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0494">
+          <pose>201 55 3 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>22 15 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0495">
+          <pose>201 51.25 8.4 0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>23 9.804493 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0496">
+          <pose>201 58.75 8.4 -0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>23 9.804493 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0497">
+          <pose>194.18 53.5 9.936 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1 1 4.08</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0498">
+          <pose>234 55 3 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>22 15 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0499">
+          <pose>234 51.25 8.4 0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>23 9.804493 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0500">
+          <pose>234 58.75 8.4 -0.569313 0 0</pose>
+          <geometry>
+            <box>
+              <size>23 9.804493 0.32</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0501">
+          <pose>227.18 53.5 9.936 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1 1 4.08</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0502">
+          <pose>163 27 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0503">
+          <pose>163 27 5.143 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.3088</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0504">
+          <pose>163 88 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0505">
+          <pose>163 88 5.143 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.3088</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0506">
+          <pose>178 27 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0507">
+          <pose>178 27 4.551 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.184</radius>
+              <length>5.698</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0508">
+          <pose>178 88 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0509">
+          <pose>178 88 4.551 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.184</radius>
+              <length>5.698</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0510">
+          <pose>187 27 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0511">
+          <pose>187 27 5.143 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.3088</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0512">
+          <pose>187 88 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0513">
+          <pose>187 88 5.143 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.3088</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0514">
+          <pose>211 27 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0515">
+          <pose>211 27 4.551 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.184</radius>
+              <length>5.698</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0516">
+          <pose>211 88 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0517">
+          <pose>211 88 4.551 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.184</radius>
+              <length>5.698</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0518">
+          <pose>220 27 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0519">
+          <pose>220 27 5.143 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.3088</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0520">
+          <pose>220 88 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0521">
+          <pose>220 88 5.143 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.3088</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0522">
+          <pose>245 27 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0523">
+          <pose>245 27 4.551 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.184</radius>
+              <length>5.698</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0524">
+          <pose>245 88 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0525">
+          <pose>245 88 4.551 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.184</radius>
+              <length>5.698</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0526">
+          <pose>254 27 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0527">
+          <pose>254 27 5.143 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.3088</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0528">
+          <pose>254 88 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0529">
+          <pose>254 88 5.143 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.3088</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0530">
+          <pose>261 27 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0531">
+          <pose>261 27 4.551 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.184</radius>
+              <length>5.698</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0532">
+          <pose>261 88 1.998 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1924</radius>
+              <length>3.996</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0533">
+          <pose>261 88 4.551 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.184</radius>
+              <length>5.698</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0534">
+          <pose>82 -78 0.4 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>5.1</radius>
+              <length>0.8</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0535">
+          <pose>82 -78 8 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>2.15</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0536">
+          <pose>82 -78 23.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.81</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0537">
+          <pose>82 -78 39 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.48</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0538">
+          <pose>82 -78 54.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.18</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0539">
+          <pose>82 -78 62 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 7.2 3.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0540">
+          <pose>82 -82.6 62 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.65</radius>
+              <length>3.7</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0541">
+          <pose>82 -84 67.65 0 -1.570796 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0542">
+          <pose>82 -84 80 0 -1.570796 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0543">
+          <pose>82 -84 89.5 0 -1.570796 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0544">
+          <pose>77.106956 -84 59.175 0 -3.665191 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0545">
+          <pose>66.411543 -84 53 0 -3.665191 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0546">
+          <pose>58.184301 -84 48.25 0 -3.665191 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0547">
+          <pose>86.893044 -84 59.175 0 -5.759587 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0548">
+          <pose>97.588457 -84 53 0 -5.759587 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0549">
+          <pose>105.815699 -84 48.25 0 -5.759587 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0550">
+          <pose>82 -211 0.4 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>5.1</radius>
+              <length>0.8</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0551">
+          <pose>82 -211 8 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>2.15</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0552">
+          <pose>82 -211 23.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.81</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0553">
+          <pose>82 -211 39 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.48</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0554">
+          <pose>82 -211 54.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.18</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0555">
+          <pose>82 -211 62 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 7.2 3.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0556">
+          <pose>82 -215.6 62 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.65</radius>
+              <length>3.7</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0557">
+          <pose>84.609052 -217 67.011521 0 -1.090796 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0558">
+          <pose>90.312025 -217 77.965909 0 -1.090796 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0559">
+          <pose>94.698927 -217 86.39236 0 -1.090796 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0560">
+          <pose>76.355369 -217 61.753745 0 -3.185191 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0561">
+          <pose>64.017105 -217 61.215471 0 -3.185191 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0562">
+          <pose>54.526133 -217 60.801413 0 -3.185191 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0563">
+          <pose>85.035579 -217 57.234734 0 -5.279587 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0564">
+          <pose>91.67087 -217 46.818621 0 -5.279587 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0565">
+          <pose>96.77494 -217 38.806226 0 -5.279587 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0566">
+          <pose>211 -78 0.4 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>5.1</radius>
+              <length>0.8</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0567">
+          <pose>211 -78 8 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>2.15</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0568">
+          <pose>211 -78 23.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.81</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0569">
+          <pose>211 -78 39 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.48</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0570">
+          <pose>211 -78 54.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.18</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0571">
+          <pose>211 -78 62 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 7.2 3.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0572">
+          <pose>211 -82.6 62 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.65</radius>
+              <length>3.7</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0573">
+          <pose>209.009651 -84 67.287817 0 -1.930796 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0574">
+          <pose>204.659064 -84 78.846143 0 -1.930796 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0575">
+          <pose>201.312459 -84 87.737163 0 -1.930796 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0576">
+          <pose>207.415791 -84 57.632398 0 -4.025191 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0577">
+          <pose>199.58128 -84 48.085517 0 -4.025191 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0578">
+          <pose>193.554734 -84 40.741762 0 -4.025191 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0579">
+          <pose>216.574559 -84 61.079785 0 -6.119587 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0580">
+          <pose>228.759656 -84 59.06834 0 -6.119587 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0581">
+          <pose>238.132807 -84 57.521076 0 -6.119587 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0582">
+          <pose>211 -211 0.4 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>5.1</radius>
+              <length>0.8</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0583">
+          <pose>211 -211 8 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>2.15</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0584">
+          <pose>211 -211 23.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.81</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0585">
+          <pose>211 -211 39 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.48</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0586">
+          <pose>211 -211 54.5 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.18</radius>
+              <length>15.5</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0587">
+          <pose>211 -211 62 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>4 7.2 3.8</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0588">
+          <pose>211 -215.6 62 1.570796 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.65</radius>
+              <length>3.7</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0589">
+          <pose>211.676374 -217 67.609369 0 -1.450796 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0590">
+          <pose>213.15482 -217 79.870555 0 -1.450796 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0591">
+          <pose>214.292086 -217 89.302237 0 -1.450796 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0592">
+          <pose>205.803957 -217 59.781073 0 -3.545191 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0593">
+          <pose>194.446235 -217 54.930851 0 -3.545191 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0594">
+          <pose>185.709526 -217 51.199911 0 -3.545191 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0595">
+          <pose>215.519669 -217 58.609559 0 -5.639587 0</pose>
+          <geometry>
+            <box>
+              <size>8.7 0.74 2.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0596">
+          <pose>225.398945 -217 51.198594 0 -5.639587 0</pose>
+          <geometry>
+            <box>
+              <size>16 0.74 1.48</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0597">
+          <pose>232.998388 -217 45.497851 0 -5.639587 0</pose>
+          <geometry>
+            <box>
+              <size>3 0.74 0.98</size>
+            </box>
+          </geometry>
+        </collision>
+        <collision name="collider_0598">
+          <pose>22 -30 2.079 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2002</radius>
+              <length>4.158</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0599">
+          <pose>22 -30 5.3515 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.4024</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0600">
+          <pose>22 -45 2.808 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2704</radius>
+              <length>5.616</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0601">
+          <pose>22 -45 6.396 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.664</radius>
+              <length>8.008</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0602">
+          <pose>22 -60 3.537 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.3406</radius>
+              <length>7.074</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0603">
+          <pose>22 -60 9.1045 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>4.0872</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0604">
+          <pose>22 -75 2.079 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2002</radius>
+              <length>4.158</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0605">
+          <pose>22 -75 4.7355 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.232</radius>
+              <length>5.929</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0606">
+          <pose>22 -90 2.808 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2704</radius>
+              <length>5.616</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0607">
+          <pose>22 -90 7.228 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>3.2448</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0608">
+          <pose>22 -105 3.537 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.3406</radius>
+              <length>7.074</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0609">
+          <pose>22 -105 8.0565 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>2.096</radius>
+              <length>10.087</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0610">
+          <pose>22 -120 2.079 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2002</radius>
+              <length>4.158</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0611">
+          <pose>22 -120 5.3515 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.4024</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0612">
+          <pose>22 -135 2.808 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2704</radius>
+              <length>5.616</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0613">
+          <pose>22 -135 6.396 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.664</radius>
+              <length>8.008</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0614">
+          <pose>22 -165 2.079 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2002</radius>
+              <length>4.158</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0615">
+          <pose>22 -165 4.7355 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.232</radius>
+              <length>5.929</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0616">
+          <pose>22 -180 2.808 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2704</radius>
+              <length>5.616</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0617">
+          <pose>22 -180 7.228 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>3.2448</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0618">
+          <pose>22 -195 3.537 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.3406</radius>
+              <length>7.074</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0619">
+          <pose>22 -195 8.0565 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>2.096</radius>
+              <length>10.087</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0620">
+          <pose>22 -210 2.079 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2002</radius>
+              <length>4.158</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0621">
+          <pose>22 -210 5.3515 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>2.4024</radius>
+            </sphere>
+          </geometry>
+        </collision>
+        <collision name="collider_0622">
+          <pose>22 -225 2.808 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.2704</radius>
+              <length>5.616</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0623">
+          <pose>22 -225 6.396 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>1.664</radius>
+              <length>8.008</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0624">
+          <pose>22 -240 3.537 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.3406</radius>
+              <length>7.074</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <collision name="collider_0625">
+          <pose>22 -240 9.1045 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>4.0872</radius>
+            </sphere>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+  </world>
+</sdf>

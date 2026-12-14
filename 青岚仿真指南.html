@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>青岚仿真指南 · Gazebo 与 Isaac Sim</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:#f5f7f6;color:#203641;font:15px/1.75 system-ui,"Microsoft YaHei",sans-serif}
+main,header>div,nav>div{max-width:1080px;margin:auto;padding:0 26px}
+header{background:#113841;color:white;padding:38px 0 31px}header small{font:600 12px/1.5 system-ui;letter-spacing:2px;color:#89ded4}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,39px);line-height:1.4;margin:5px 0 10px}header p{color:#d6ebeb}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid #dfe6e6;z-index:2}
+nav>div{display:flex;gap:24px;flex-wrap:wrap;padding-top:11px;padding-bottom:11px}
+a{color:#076760;text-decoration:underline;text-underline-offset:3px}nav a,.jump{font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+main{padding-bottom:50px}section{margin-top:28px}h2{font-size:23px;margin-bottom:11px}h2 span{color:#147e77;font-size:15px;vertical-align:middle;margin-right:10px}
+h3{font-size:17px;margin-bottom:6px}p+p,p+pre,.block+p,table+p{margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article,.block{border:1px solid #dce6e5;background:white;border-radius:13px;overflow:hidden;min-width:0}
+
+.inner,.block{padding:20px}.jump{display:inline-block;border-radius:8px;background:#0d6a64;color:white;padding:7px 13px;margin:12px 12px 0 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:left;padding:10px 12px;border-bottom:1px solid #e1e7e6;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf2f1;color:#27464b}tr:last-child td{border:0}
+code,pre,output{font:14px/1.7 Consolas,monospace;overflow-wrap:anywhere}
+code{background:#eff4f4;color:#0a5756;border-radius:4px;padding:1px 4px}
+pre{white-space:pre-wrap;background:#142e39;color:#e7f8f6;border-radius:9px;padding:14px 16px;margin:9px 0}
+.note{border-left:4px solid #cf8743;padding:8px 14px;background:#fff6e9;margin:12px 0}
+.tip{color:#526b70;font-size:14px}.formula{font:17px/1.8 Georgia,serif;padding:11px 16px;border-radius:9px;background:#eaf6f4;color:#115357;margin:12px 0}
+.buttons{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}button{background:#e9f4f1;color:#185f5b;border:1px solid #acccca;border-radius:7px;padding:6px 11px;cursor:pointer;font:inherit}button:hover{background:#d1eee8}
+label{display:flex;justify-content:space-between;gap:8px}input{width:100%;accent-color:#08796e;margin:10px 0 18px}output{font-weight:bold}.out{color:#0f625f;font-size:15px;font-variant-numeric:tabular-nums}
+ul,ol{padding-left:20px;margin:7px 0}li{padding:2px 0}footer{border-top:1px solid #cad9d5;padding:20px 0 0;margin-top:23px;color:#526b70;font-size:14px}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.block,.inner{padding:14px}main,header>div,nav>div{padding-left:14px;padding-right:14px}nav>div{gap:5px 15px}nav a{font-size:13px}td,th{padding:7px 5px;font-size:13px}h2{font-size:20px}.jump{font-size:14px}}
+@media print{nav,.buttons,input{display:none}body{background:white}header{background:white;color:#18373a;padding:0}header small,header p{color:#1f4949}section,h2,h3,tr,article{break-inside:avoid}pre{color:#203641;background:#f2f5f5}}
+
+:root{--ink:#123841;--ocean:#006c65;--line:#dae5e4}
+body{color:var(--ink);background:#f4f7f6}
+header{padding:0;position:relative;isolation:isolate;overflow:hidden;background:#0e353e}
+header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,#0c313a 30%,#0c313ae6 45%,#0c313a33 78%),linear-gradient(to top,#102f36aa,transparent 70%)}
+header .hero{position:relative;padding-top:36px;padding-bottom:36px}
+.view{position:absolute;z-index:-2;inset:0 min(-6%,calc(50% - 50vw)) 0 33%;margin:0;overflow:hidden}
+.view img{position:absolute;top:50%;left:0;width:300%;min-width:1520px;transform:translateY(-27%)}
+h1{font-size:clamp(31px,4.8vw,48px);font-weight:760;letter-spacing:.03em;margin:5px 0}
+header p{max-width:530px;color:#e1f0ee;text-wrap:pretty}
+header .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:21px}
+.actions a{color:#ecfffc;border:1px solid #9ac4c2a6;background:#133f46bf;padding:8px 16px;border-radius:7px;text-decoration:none;font-weight:650}
+.actions a:first-child{background:#99edce;color:#103e40;border-color:#99edce}
+.actions a:hover{background:#ecfffc;color:#0a494a}
+nav>div{gap:10px 24px}nav a{color:#34585a;font-size:14px}nav a:hover{color:var(--ocean)}
+section{margin-top:32px}h2{line-height:1.45;margin-bottom:14px}h2 span,.kicker,header small{font-family:Consolas,monospace;letter-spacing:.09em}
+.kicker{font-size:12px;font-weight:600;color:#15746b;display:block;margin-bottom:3px}
+article{box-shadow:0 3px 8px #133a4210;display:flex;flex-direction:column}
+article .inner{display:flex;flex-direction:column;flex:1;padding:17px 20px}
+article p{color:#435e64;flex:1}
+.preview{display:block;position:relative;aspect-ratio:4.13;overflow:hidden;background:#cce0df}
+.preview img{width:100%;display:block;position:absolute;top:0;left:0;transition:scale .35s;transform-origin:center 42%}
+.preview:hover img{scale:1.025}
+.preview.fleet{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:2px;background:#f8fcfb}
+.fleet span{position:relative;overflow:hidden;aspect-ratio:726/535}
+.fleet span img{width:327.82%;top:-21.68%;left:-3.58%;transform-origin:16% 25%}
+.fleet span:nth-child(even) img{left:-167.49%;transform-origin:66% 25%}
+.fleet span:nth-child(n+3) img{top:-151.22%;transform-origin:16% 72%}
+.fleet span:nth-child(4) img{transform-origin:66% 72%}
+.terrain img{top:-35%;width:153%;left:-52%}
+ .city,.rover{aspect-ratio:3.57}.city img{width:103.6%;top:-20.5%;left:-1.8%}
+.rover{background:#f4fafa}.rover img{width:63%;top:-16.5%;left:18.5%;mask-image:linear-gradient(90deg,transparent,black 3%,black 97%,transparent)}
+.jump{background:var(--ocean);padding:6px 14px}.jump:hover{background:#12434a;text-decoration:none}
+.block h3:not(:first-child){margin-top:18px}.block+.block{margin-top:15px}
+.block p,.block li{overflow-wrap:anywhere}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cells h3{color:#106960}
+.cells div:nth-child(even){border-left:1px solid var(--line);padding-left:17px}
+.block .cells{margin-bottom:18px}
+.note{background:#fff8ec;color:#60472e}
+.top{float:right;margin-left:15px}
+summary{cursor:pointer;color:#076760;font-weight:600}
+:focus-visible{outline:3px solid #e2923c;outline-offset:3px}
+@media(max-width:890px){header .view{inset:0 -26% 0 20%}header p{max-width:58%}nav>div{gap:6px 15px}}
+@media(max-width:720px){
+ header .hero{padding:25px 16px}header .view{inset:0 -27% 0 0}header:before{background:linear-gradient(110deg,#0b303af5 9%,#102e32a8 100%)}
+ header p{max-width:440px}header small{font-size:11px}header .actions{gap:8px}.actions a{font-size:14px;padding:7px 12px}
+ nav>div{gap:5px 16px}nav a{font-size:13px}section{margin-top:24px}
+ .cells{grid-template-columns:1fr;gap:14px}.cells div:nth-child(n+2){border-left:none;border-top:1px solid var(--line);padding:12px 0 0}
+ article .inner{padding:15px}.grid{gap:14px}
+ .scroll-table{overflow-x:auto}td,th{min-width:62px}#sensors table{min-width:510px}
+ h2 span{margin-right:7px}h3{font-size:16px}
+}
+@media(max-width:420px){header .view{inset:0 -64% 0 -12%}.top{float:none;display:block;margin:0 0 8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.preview img{transition:none}}
+@media print{header:before,.actions,.view,.top{display:none}header .hero{padding:0 16px}section{break-inside:auto}}
+
+.selector,.launch{display:grid;gap:15px;margin:16px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.selector label{font-size:14px;font-weight:650;color:#365959;margin:0 0 5px}
+select{width:100%;font:inherit;font-size:14px;background:#f5faf8;color:var(--ink);border:1px solid #a2c7bf;border-radius:7px;padding:9px}
+select:disabled{color:#556970;background:#f2f4f4}
+.presets{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px;font-size:14px}
+.presets span{color:#4d6368;margin-right:5px}
+.presets button,.bar button{font-size:13px;padding:4px 9px}
+.presets button.active{background:#126960;color:#fff;border-color:#126960}
+.launch{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:16px;border-top:1px solid var(--line)}
+.launch>div{display:flex;flex-direction:column;align-items:stretch}
+.launch pre{flex:1;font-size:13px;word-break:break-word}
+.launch a{align-self:flex-start;font-family:Consolas,monospace;font-size:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+@media(max-width:720px){.launch,.selector{grid-template-columns:1fr;gap:10px}.presets span{flex-basis:100%}}
+@media print{.presets,.bar button{display:none}}
+
+/* 全图名义分区和换算器。每格对应 600 × 600 米，机场横跨两格。 */
+:root{--tone:#096e65}
+nav>div{justify-content:space-between;gap:8px 15px}
+#world h3{margin-top:20px}
+#world .bar h3{margin:0}
+#world .scroll-table{margin-top:13px;overflow-x:auto}
+.zonemap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(52px,1fr));gap:4px;margin:16px 0 10px}
+.zonemap button{padding:8px 5px;border:1px solid #cbdfda;border-radius:7px;font-size:14px;line-height:1.45;color:#194944;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.zonemap button small,.zonemap .space{font-size:12px;font-variant-numeric:tabular-nums;font-weight:400;display:block;opacity:.89}
+.zonemap button:nth-child(4),.zonemap button:nth-child(5){background:#e4f0f5;color:#215676;border-color:#bad7e7}
+.zonemap button[data-region=highlands]{background:#faeedf;border-color:#efd1af;color:#845124}
+.zonemap button:hover{border-color:#167a71}
+.zonemap button[aria-pressed=true]{background:#116d65;color:white;border-color:#115c55}
+.zonemap .space{align-self:center;text-align:center;color:#476a72}
+.coords{font-variant-numeric:tabular-nums}
+.coords td,.coords th{padding:7px 10px;vertical-align:middle;white-space:nowrap}
+.coords td:nth-child(2){font-weight:700;color:#03695f}
+.coords td button{background:none;text-align:left;border:0;padding:3px 0;font-weight:600;color:#085e58}
+.coords tr.active td{background:#e5f5ee}
+.coords td button:hover{text-decoration:underline}
+.coords code{font-size:13px;padding:0 4px}
+#converter{padding:16px 18px;border:1px solid #c8dedb;background:#f6fbfa;border-radius:11px;margin-top:17px;scroll-margin-top:12px}
+#converter h3:first-child{margin-top:0}
+#converter input,#converter select{border:1px solid #bdcfcb;background:white;color:var(--ink);border-radius:7px;min-width:0;margin:0;padding:7px 9px;height:40px;font:14px system-ui}
+#converter label{min-width:0;display:block;font-size:14px;font-weight:600}
+#converter .fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+#converter .fields label span{display:block;padding-bottom:4px}
+#converter .launch{margin:11px 0 0}
+#converter .launch pre{margin-bottom:0}
+#converter #xyResult{display:block;padding:12px 14px;color:#084f47;background:#def1eb;border-radius:7px;font-weight:600;line-height:1.7}
+#converter #xyResult.invalid{background:#f9e9da;color:#94441e}
+#xyTip{margin-top:8px}
+#converter .presets{margin-bottom:12px}
+#converter .selector{margin:12px 0}
+.steps>.block>.grid>div,.steps>.block>.launch>div,.region-commands>div,#converter .selector>div{min-width:0}
+.steps>.block>.grid>div>h3:first-child{margin-top:0}
+.steps .scroll-table{overflow-x:auto;margin:12px 0}
+.steps table.heading{min-width:440px}
+.steps .launch{margin:11px 0 2px;border:0;padding:0}
+.steps .launch pre{margin-bottom:0}
+.steps .tip a{white-space:normal}
+.steps h3[id]{scroll-margin-top:12px}
+.steps .formula{font-family:inherit;font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+.steps code{white-space:normal}
+.steps .data{font-variant-numeric:tabular-nums}
+.steps h2 a{font-size:14px;font-weight:500;margin-left:10px}
+.steps .interactive{padding:15px 17px;background:#f5faf9;border-radius:9px;margin:14px 0}
+.steps button{font-size:14px}
+.steps label{flex-wrap:wrap}
+.steps output{color:#086861}
+.jumpnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:13px 0 18px}
+.jumpnav a{display:flex;flex-direction:column;border:1px solid #cbdfdb;background:#edf7f3;border-radius:8px;text-decoration:none;padding:10px 12px;font-weight:650;font-size:14px}
+.jumpnav a small{font:13px/1.6 Consolas,monospace;font-weight:400}
+.jumpnav a:hover{background:#def0e8}
+.steps .split{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.steps .split h3{margin-bottom:0}
+@media(max-width:890px){nav>div{gap:5px 14px;justify-content:flex-start}}
+@media(max-width:720px){
+  html{scroll-padding-top:108px}
+  nav>div{gap:4px 12px}
+  #converter{padding:14px 11px}
+  #converter .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #converter .selector{grid-template-columns:1fr 1fr}
+  #converter .selector>div:first-child{grid-column:1/-1}
+  .jumpnav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps .interactive{padding:12px 10px}
+  .zonemap{gap:3px}
+  .zonemap button{font-size:12px;padding:6px 3px;letter-spacing:0;line-height:1.3}
+  .zonemap button small{display:none}
+  .zonemap .space{font-size:11px;line-height:1.4}
+  .coords td,.coords th{font-size:12px;padding:5px 7px;min-width:0}
+  .coords code{display:block;padding-left:0;width:max-content;font-size:12px;background:none}
+  .coords td:first-child,.coords th:first-child{position:sticky;left:0;background:white}
+  .coords th:first-child{background:#eaf2f1}
+  .coords td button{line-height:1.3}
+}
+@media(max-width:375px){
+ nav{position:static}html{scroll-padding-top:10px}
+ .zonemap button{font-size:11px;white-space:normal;padding:5px}
+ .zonemap .space{font-size:10px}
+ .steps h2 a{display:block;margin:3px 0 0 29px}
+}
+@media print{
+ .zonemap,.jumpnav,.presets,#converter .fields,#converter .selector,button[data-copy]{display:none}
+ .scroll-table{overflow:visible!important}.coords button{padding:0}.coords td,.coords th{font-size:10px;padding:2px 7px}
+ section{break-inside:auto}.block{overflow:visible}
+}
+
+/* Noetic 命令和两个选择器使用同一套地图、起点与角度。 */
+.noetic{border-left:4px solid var(--ocean);padding:12px 15px;background:#edf7f3;margin:14px 0;border-radius:0 9px 9px 0}
+.noetic pre{font-size:13px;word-break:break-word}
+.noetic .bar b{line-height:1.5}
+.noetic .bar button{white-space:nowrap}
+.noetic .flags{display:flex;flex-wrap:wrap;gap:4px 16px}
+.noetic .flags label,#converter .noetic .flags label{display:flex;align-items:center;gap:6px;justify-content:start;font:14px/1.6 system-ui;color:#204d4b;cursor:pointer;margin-top:6px}
+.noetic .flags label[hidden],#converter .noetic .flags label[hidden]{display:none}
+.noetic .flags input,#converter .noetic .flags input{width:16px;height:16px;padding:0;margin:0}
+#ros1 .bar h3{margin:0}
+#ros1 details{margin-top:12px}
+#ros1 .grid{gap:6px 14px;margin-top:10px}
+#ros1 .grid>div{min-width:0}
+#ros1 pre{font-size:13px}
+#ros1,#launchPicker{scroll-margin-top:14px}
+@media(max-width:720px){.noetic{padding:10px}.noetic .bar b{font-size:14px}}
+</style></head>
+<body>
+<header id="top">
+<div class="hero">
+<figure class="view" aria-hidden="true"><img src="docs/images/Terrain_View.jpg" alt=""></figure>
+<small>QINGLAN　 /　 GAZEBO　 +　 ISAAC SIM</small>
+<h1>青岚仿真指南</h1>
+<p>双轮差速车、四轮车、四旋翼和固定翼共用一套米制地图。<br>在 4.68 km² 全图中跨区测试，也可单独加载标定场或山洞。</p>
+<div class="actions"><a href="#start">选择载具与地图 ↓</a><a href="#ros1">ROS 1 · Noetic 快速启动 ↓</a><a href="docs/previews/Qinglan_3D.html">漫游全图 ↗</a></div>
+</div></header>
+<nav aria-label="章节"><div><a href="#files">三维预览</a><a href="#start">启动</a><a href="#ros1">ROS 1</a><a href="#fleet">车机协同</a><a href="#world">地图坐标</a><a href="#run">双轮车</a><a href="#car">四轮车</a><a href="#quad">四旋翼</a><a href="#plane">固定翼</a><a href="#verify">验证</a></div></nav>
+<main>
+<section id="files"><h2><span>01</span>离线三维预览</h2><div class="grid">
+<article>
+<a class="preview fleet" href="docs/previews/Fleet_3D.html" aria-label="在同一三维预览器中切换四款载具">
+<span><img alt="" src="docs/images/Fleet_All.jpg"></span><span><img alt="" src="docs/images/Fleet_All.jpg"></span>
+<span><img alt="" src="docs/images/Fleet_All.jpg"></span><span><img alt="" src="docs/images/Fleet_All.jpg"></span>
+</a>
+<div class="inner"><span class="kicker">01　 /　 载具总览</span>
+<h3>两款地面车与两款飞行器</h3>
+<p>切换差速车、阿克曼车、四旋翼与固定翼，检查传感器、碰撞体和起降平台，转动机鼻云台。</p>
+<div><a class="jump" href="docs/previews/Fleet_3D.html">查看四款载具 ↗</a><a href="docs/VEHICLES.md">载具与控制</a></div></div></article>
+<article>
+<a class="preview terrain" href="docs/previews/Terrain_3D.html"><img alt="浏览台阶、碎石、纵坡、桥梁及洞厅" src="docs/images/Terrain_View.jpg"></a>
+<div class="inner"><span class="kicker">02　 /　 东区试验场</span>
+<h3>越野试验区与回音峡</h3>
+<p>从台阶、碎石和纵坡开始，沿钢拱桥驶向山洞。打开水平剖面，查看四个洞口、两条环路和两处天井。</p>
+<div><a class="jump" href="docs/previews/Terrain_3D.html">漫游扩建区 ↗</a><a href="terrain/sites.json">20 条参考路线</a></div></div></article>
+<article>
+<a class="preview city" href="docs/previews/Qinglan_3D.html"><img alt="查看城市、机场和东部试验区的连通地图" src="docs/images/Map_All.jpg"></a>
+<div class="inner"><span class="kicker">03　 /　 连通地图</span>
+<h3>城市、山林与东区全图</h3>
+<p>从机场、运河和城区一路向东抵达越野区与山洞。在连续地图上检查分区位置，查看 35 条参考路线。</p>
+<div><a class="jump" href="docs/previews/Qinglan_3D.html">浏览全域地图 ↗</a><a href="docs/MAP.md">地图与生成工具</a></div></div></article>
+<article>
+<a class="preview rover" href="docs/previews/Rover_3D.html"><img alt="查看双轮差速小车和传感器安装位置" src="docs/images/Rover_View.jpg"></a>
+<div class="inner"><span class="kicker">04　 /　 传感器标定</span>
+<h3>QL-02 双轮差速小车</h3>
+<p>车宽 0.55 m，质量 15 kg。默认配备顶部激光雷达、前后毫米波雷达和前视 RGB-D 相机。可在两个平台使用同一份安装配置。</p>
+<div><a class="jump" href="docs/previews/Rover_3D.html">查看小车与视场 ↗</a><a href="docs/ROVER.md">差速车说明</a></div></div></article>
+</div><p class="tip" style="margin-top:12px">使用支持 WebGL 2 的现代浏览器离线打开预览。网页只显示几何与参数，不会启动仿真或发送控制指令。</p></section>
+<section id="start"><h2><span>02</span>选择载具、地图和起点</h2>
+<div class="block" id="ros1">
+<div class="bar"><h3>ROS 1 Noetic · Gazebo Classic 11</h3><button data-copy="ros1Build">复制</button></div>
+<p>在 Ubuntu 20.04 按<a href="docs/ROS1.md">原生 ROS 1 指南</a>安装依赖。打开未加载其他 ROS 版本的终端，进入工程根目录，首次运行先编译独立的 catkin 工作区。无需安装 ROS 2。</p>
+<pre id="ros1Build">bash ros1/build.sh</pre>
+<p>编译完成后，在<a href="#launchPicker">下方选择器</a>或<a href="#converter">坐标换算器</a>复制绿色区域的 Noetic 命令。每条命令都包含两行环境加载语句。若自定义了 <code>QINGLAN_CATKIN_WS</code>，请将默认工作区换为自己的路径。</p>
+<details><summary>第一次试车 · 启动、订阅、验收与键盘控制</summary>
+<div class="grid">
+<div><div class="bar"><b>终端 A · 启动试验场</b><button data-copy="ros1First">复制</button></div>
+<pre id="ros1First">source /opt/ros/noetic/setup.bash
+source "$HOME/qinglan_noetic_ws/devel/setup.bash"
+python3 run.py rover --ros1 --world lab</pre></div>
+<div><div class="bar"><b>终端 B · 检查话题</b><button data-copy="ros1Check">复制</button></div>
+<pre id="ros1Check">source /opt/ros/noetic/setup.bash
+source "$HOME/qinglan_noetic_ws/devel/setup.bash"
+python3 -m ros1.check rover
+rostopic echo -n 1 /rover/map_pose</pre></div>
+</div>
+<p>等仿真加载完毕，在另一终端进入工程根目录运行 B。验收结束后，在 B 中按当前车型选择一条键盘命令。按住 W 前进，空格停车，X 退出。只保留一个速度发布者。</p>
+<pre>python3 tools/keyboard.py rover --ros1
+python3 tools/keyboard.py car --ros1</pre>
+<p>四轮车使用 <code>car</code>。单机验收时可把 <code>python3 -m ros1.check rover</code> 中的车型改为 <code>car</code>、<code>quad</code> 或 <code>plane</code>。查看当前话题可运行 <code>rostopic list</code>。</p>
+</details>
+<details><summary>四旋翼、固定翼与车机联合 · PX4 和下视识别</summary>
+<p>四旋翼、固定翼和默认的车机联合场景使用已编译的 PX4 v1.15.4 与对应 Gazebo Classic 机型。按本机目录调整 <code>--px4 "$HOME/PX4-Autopilot"</code>。只想在地面检查传感器时，勾选“仅地面感知”即可改用 <code>--no-px4</code>，此时无飞行动力或飞控。</p>
+<p>四旋翼和车机联合场景可勾选“识别降落板”，通过 <code>--qr</code> 在下视相机图像中识别双尺度 ArUco 标记，需要 <code>cv2.aruco</code>。下面的静态验码场景将相机固定在板面上方 1 m，无需飞控。</p>
+<pre>python3 run.py dock --ros1 --world lab --start check --pad-distance 1 --qr</pre>
+</details>
+</div>
+<div class="block" id="launchPicker">
+<p>全图和 16 个独立场景共用一套地图。选择器只生成命令。进入工程根目录，用 <code>python3 run.py --list</code> 查看入口，选择下方一种环境运行。Noetic 按<a href="#ros1">上方说明</a>准备。Ubuntu 24.04 上的 Gazebo Harmonic 和 Isaac Sim 按<a href="docs/DUAL_SIM.md">双平台运行指南</a>配置。</p>
+<div class="selector">
+<div><label for="pickKind">载具</label><select id="pickKind">
+<option value="rover">双轮差速车 · rover</option><option value="car">四轮阿克曼车 · car</option><option value="quad">四旋翼 · quad</option><option value="plane">固定翼 · plane</option><option value="dock">车顶起降场景 · dock</option><option value="map">仅查看地图 · map</option><option value="fleet">四款同场展示 · fleet</option></select></div>
+<div><label for="pickWorld">地图</label><select id="pickWorld"></select></div>
+<div><label for="pickSite">试验起点</label><select id="pickSite"></select></div>
+</div>
+<p class="tip" id="motionTip"></p>
+<div class="presets"><span>快速选择</span><button data-pick="rover,bench,">差速车标定</button><button data-pick="car,highlands,arch_bridge">四轮车过桥</button><button data-pick="rover,cave,cave_spine">洞口试车</button><button data-pick="quad,aerial,">四旋翼穿越场</button><button data-pick="plane,airport,">固定翼机场</button><button data-pick="map,qinglan,">无载具全图</button></div>
+<div class="noetic">
+<div class="bar"><b>ROS 1 Noetic · Gazebo Classic 11</b><button data-copy="ros1Cmd">复制</button></div>
+<div class="flags">
+<label hidden><input type="checkbox" id="ros1CmdGround">仅地面感知，关闭 PX4</label>
+<label hidden><input type="checkbox" id="ros1CmdQr">识别降落板</label>
+<label hidden><input type="checkbox" id="ros1CmdRviz">同时启动 RViz</label>
+</div>
+<pre id="ros1Cmd" aria-live="polite"></pre>
+<p class="tip" id="ros1CmdTip"></p>
+</div>
+<div class="launch" aria-live="polite">
+<div><div class="bar"><b>Gazebo Harmonic</b><button data-copy="gzCmd">复制</button></div>
+<pre id="gzCmd"></pre><a id="sdfLink" href="worlds/bench.sdf">bench.sdf</a></div>
+<div><div class="bar"><b>Isaac Sim 5.1</b><button data-copy="usdCmd">复制</button></div>
+<pre id="usdCmd"></pre><a id="usdLink" href="isaac/stages/bench.usda">bench.usda</a></div>
+</div>
+<p class="tip" id="simTip"></p>
+<div class="note" id="pilot"></div>
+<details style="margin-top:16px"><summary>四款载具同场查看 · 真实比例</summary>
+<p>在全图中心道路并排放置双轮车、四轮车、四旋翼和固定翼。此模式仅展示尺寸和安装关系，不启动控制器、飞控或传感器数据流。任选一个已配置的仿真环境。</p>
+<pre>python3 run.py fleet --ros1</pre>
+<pre>python3 run.py fleet</pre>
+<pre>"$ISAAC/python.sh" run_isaac.py fleet</pre></details>
+<details style="margin-top:16px"><summary>直接打开地图文件</summary>
+<table style="margin:15px 0"><thead><tr><th>范围</th><th>Gazebo Harmonic</th><th>Isaac Sim 5.1</th></tr></thead><tbody>
+<tr><td>全图 · 城市与东区</td><td><a href="worlds/qinglan.sdf">qinglan.sdf</a></td><td><a href="isaac/stages/qinglan.usda">qinglan.usda</a></td></tr>
+<tr><td>独立越野区与山洞</td><td><a href="worlds/highlands.sdf">highlands.sdf</a></td><td><a href="isaac/Qinglan_Highlands.usda">Qinglan_Highlands.usda</a></td></tr>
+</tbody></table>
+<p class="tip">打开静态地图文件可查看环境。请保留 Gazebo 的 worlds/meshes 目录，以及 Isaac Sim 中 isaac/assets 与 isaac/stages 的相对位置。单文件 Qinglan_Highlands.usda 已内嵌资源。</p>
+</details>
+</div></section>
+<section id="fleet"><h2><span>03</span>地面驾驶与空中协同</h2>
+<div class="block">
+<p>四款载具共用同一个全图位姿接口。第 05 至 08 节以 ROS 2 与 Isaac Sim 为例，介绍各机型的控制原理、传感器和话题。使用 ROS 1 时请从<a href="#ros1">Noetic 入口</a>启动，使用 <code>rostopic</code> 和 <code>rospy</code> 订阅。</p>
+<div class="jumpnav"><a href="#run">05　双轮差速车<small>左右轮速试算</small></a><a href="#car">06　四轮阿克曼车<small>转角与曲率</small></a><a href="#quad">07　四旋翼<small>下视相机覆盖</small></a><a href="#plane">08　固定翼<small>双轴云台控制</small></a></div>
+<div class="cells">
+<div><h3><a href="docs/previews/Fleet_3D.html#rover">双轮车 · 差速转向 ↗</a></h3><p>左右轮转速之差决定转向，可原地旋转。向 <code>/rover/cmd_vel</code> 发布速度，<a href="#motion">轮速试算</a>可显示左右轮的转速和行驶半径。</p></div>
+<div><h3><a href="docs/previews/Fleet_3D.html#car">四轮车 · 阿克曼转向 ↗</a></h3><p>前轮转向，双后轮独立驱动。轴距 0.72 m，轮距 0.56 m。<a href="fleet/controller.py">自编控制器</a>接收 <code>/car/cmd_vel</code>，按弯道曲率分配内外轮转角和轮速。车辆无法原地旋转。</p></div>
+<div><h3><a href="docs/previews/Fleet_3D.html#quad">四旋翼 · 车顶起降 ↗</a></h3><p>上、下激光雷达测量竖向空间，下视相机识别 0.80 m 见方平台上的 <a href="docs/previews/Fleet_3D.html#pad">同心大小 ArUco 码</a>。识别节点输出板中心像素和相机系位姿，自动降落还需闭环控制。</p></div>
+<div><h3><a href="docs/previews/Fleet_3D.html#plane">固定翼 · 机鼻云台 ↗</a></h3><p>镜头比前轮前缘靠前 46 mm。零位沿机身水平前视，偏航 ±120°，俯角 0° 至 90°。<a href="tools/gimbal_view.py">双轴控制窗口</a>独立于飞控舵面，角度以机体为参照。</p></div>
+</div>
+<p><strong>避开平台遮挡。</strong> 四轮车两台 270° 激光雷达位于左前和右后，扫描面高 0.510 m，低于起降板支架。低矮障碍要结合 RGB-D 相机判断。编辑 <a href="config/car.toml">car.toml</a> 可调整传感器数量和安装位姿，两平台共用这份配置。</p>
+<p><strong>飞行控制。</strong> 四旋翼与固定翼由 PX4 SITL 控制，Gazebo 解算飞行动力学。Isaac Sim 经 <a href="isaac/flight_link.py">位姿同步脚本</a>接收机体与关节状态，渲染机载视角并输出感知数据。同步启动顺序见<a href="docs/DUAL_SIM.md">运行指南第 5 节</a>。</p>
+<details id="planner" style="margin:14px 0"><summary>规划接入 · 订阅反馈并发送控制</summary>
+<p>先在上方选择双轮车或四轮车，地图使用 starter，确认前方畅通后启动一个仿真后端。另开终端，进入本工程目录。第一条 Python 命令仅读取 <code>/clock</code> 和 <code>/rover/map_pose</code>，第二条用同一组反馈低速直行 2 m。将 rover 改为 car 可验证四轮车。不要与键盘或其他速度源同时运行。</p>
+<pre>source /opt/ros/jazzy/setup.bash
+python3 tools/planner_demo.py rover --observe-only
+python3 tools/planner_demo.py rover --distance 2.0</pre>
+<p>示例从当前朝向建立直线，向 <code>/rover/cmd_vel</code> 连续发送 Twist，不做障碍物检测。需要使用旧里程计时执行 <code>python3 tools/planner_demo.py rover --source odom --observe-only</code>。自己的规划程序可继续订阅 <code>/rover/odom</code> 读取速度，并结合激光、深度做避障。四轮车不能原地转向。飞机由 PX4 接收设定值。详细的控制约束、TF、DDS 和 C++ 订阅方式见 <a href="docs/PLANNING.md">规划接入指南</a>。</p></details>
+<details id="landing" style="margin:14px 0"><summary>精准降落 · 远近双码与相对位姿</summary>
+<p><a href="docs/previews/Fleet_3D.html#pad-outer">外码 31 · 560 mm</a>　<a href="docs/previews/Fleet_3D.html#pad-inner">内码 0 · 64 mm</a>　<a href="docs/images/Pad_Render.png">车顶正视图</a></p>
+<p>两码共心且顶边朝车头。固定相机和车辆进行测试，下面两个后端任选一个。把 1.0 改为 0.2 可看中心小码，单位为米。Gazebo 的 --pad-reader 自动启动识别器。</p>
+<pre>source /opt/ros/jazzy/setup.bash
+python3 run.py dock --start check --pad-distance 1.0 --pad-reader</pre>
+<p>Isaac Sim 终端使用自带 Python。在另一已加载系统 ROS 2 的终端中单独运行 <code>python3 tools/read_pad.py</code>。</p>
+<pre>"$ISAAC/python.sh" run_isaac.py dock --start check --pad-distance 1.0 --ros</pre>
+<p>在 ROS 2 终端核对数据，先确认 ID 为 31 或 0，再检查相机光学坐标系的位姿。无标记时 ID 为 −1，禁止继续使用旧位姿。详见 <a href="docs/LANDING.md">识别与标定说明</a>。</p>
+<pre>ros2 topic echo /quad/landing/marker_id --once
+ros2 topic echo /quad/landing/pose --once</pre></details>
+<details id="driving" style="margin:14px 0"><summary>驾驶双轮车和四轮车 · 在另一个终端启用键盘</summary>
+<p>启动一台车后，用另一个 ROS 2 终端运行对应的键盘控制命令。双轮车可按 J / L 原地转向。按住 W 前进，S 倒车，Q / E 转弯前进，A / D 转弯倒车，空格停车，X 退出。</p>
+<pre>source /opt/ros/jazzy/setup.bash
+# 任选对应车型
+python3 tools/keyboard.py car --speed 0.6 --radius 3
+python3 tools/keyboard.py rover --speed 0.3 --radius 1</pre>
+<p>另开 ROS 终端运行 <code>ros2 topic echo /car/odom --once</code> 查看里程计。</p></details>
+<details style="margin-top:14px"><summary>在 Gazebo 地面检查固定翼云台</summary>
+<p>在工程根目录启动固定翼。等模型加载完毕后，在同一目录的另一个 Gazebo 终端运行下方角度命令。脚本使用度，ROS 2 命令话题使用弧度。</p>
+<pre>python3 run.py plane --gazebo-only</pre>
+<pre>python3 tools/gimbal.py --yaw 30 --pitch 45
+python3 tools/gimbal.py --yaw 0 --pitch 0</pre></details>
+</div></section>
+<section id="world"><h2><span>04</span>全图坐标、分区边界与起点换算</h2>
+<div class="block">
+<h3>四款载具统一读取 map 位姿</h3>
+<p>规划器订阅 <code>geometry_msgs/msg/PoseStamped</code>。四款载具的 <code>header.frame_id</code> 均为 <code>map</code>，位置单位为米，姿态使用四元数，时间戳来自仿真。全图采用 ENU，X 向东、Y 向北、Z 向上。航向 0° 朝东，90° 朝北。</p>
+<div class="jumpnav"><a href="#run">双轮差速车<small>/rover/map_pose</small></a><a href="#car">四轮阿克曼车<small>/car/map_pose</small></a><a href="#quad">四旋翼<small>/quad/map_pose</small></a><a href="#plane">固定翼<small>/plane/map_pose</small></a></div>
+<p>Gazebo 的两车默认开启 ROS 2，单飞模式加 <code>--ros</code>，Isaac Sim 也加 <code>--ros</code>。收到的全图位姿来自仿真世界真值和分区偏移。原始里程计仍使用自己的参考系，局部起步读数为零时，车辆在全图的位置可以是 (1500, 18)。</p>
+<pre>ros2 topic echo /car/map_pose --once
+ros2 topic echo /car/odom --once
+ros2 run tf2_ros tf2_echo map odom</pre>
+<p>车辆运行时自动对齐 <code>map → odom</code>。如果 SLAM 或外部定位已经发布这条 TF，启动时加 <code>--no-map-tf</code> 防止冲突。全图位姿仍可作为对照真值。飞行器的 <code>map_pose</code> 与 PX4 估计器的本地 NED 数据各自独立，送到飞控前先对齐原点和轴向。</p>
+<p class="tip">位姿发布 QoS 为 Reliable、Volatile、深度 5。订阅可以用 Sensor Data QoS。仿真环境没有自动生成 ROS 2 栅格地图 <code>/map</code>。详细说明见 <a href="docs/COORDINATES.md">坐标接口</a> 与 <a href="docs/PLANNING.md">规划接入</a>。</p>
+</div><div class="block">
+<div class="bar"><h3>12 个区域的左下角</h3><a class="tip" href="docs/previews/Qinglan_3D.html">浏览全图 ↗</a></div>
+<p>上北下南，右侧为东。图中数值为各区左下角的全图 (X, Y)，单位米。点击地图或表中的区域名，可在下方换算局部坐标和全图坐标。</p>
+<div class="zonemap" role="group" aria-label="全图区域索引，左下角坐标单位米">
+<button type="button" data-region="alpine" aria-pressed="false" style="grid-column:1/span 1;grid-row:1" title="左下角 (-1200, 300) m">青岚山口<small>(-1200, 300)</small></button>
+<button type="button" data-region="woodland" aria-pressed="false" style="grid-column:2/span 1;grid-row:1" title="左下角 (-600, 300) m">林道营地<small>(-600, 300)</small></button>
+<button type="button" data-region="fields" aria-pressed="false" style="grid-column:3/span 1;grid-row:1" title="左下角 (0, 300) m">风电农场<small>(0, 300)</small></button>
+<button type="button" data-region="canal" aria-pressed="false" style="grid-column:4/span 1;grid-row:1" title="左下角 (600, 300) m">运河双桥<small>(600, 300)</small></button>
+<button type="button" data-region="aerial" aria-pressed="false" style="grid-column:1/span 1;grid-row:2" title="左下角 (-1200, -300) m">立体穿越场<small>(-1200, -300)</small></button>
+<button type="button" data-region="lab" aria-pressed="true" style="grid-column:2/span 1;grid-row:2" title="左下角 (-600, -300) m">地面试验场<small>(-600, -300)</small></button>
+<button type="button" data-region="town" aria-pressed="false" style="grid-column:3/span 1;grid-row:2" title="左下角 (0, -300) m">花园街区<small>(0, -300)</small></button>
+<button type="button" data-region="skyline" aria-pressed="false" style="grid-column:4/span 1;grid-row:2" title="左下角 (600, -300) m">滨河新城<small>(600, -300)</small></button>
+<button type="button" data-region="highlands" aria-pressed="false" style="grid-column:5/span 1;grid-row:2" title="左下角 (1200, -300) m">越野区与回音峡<small>(1200, -300)</small></button>
+<button type="button" data-region="airport" aria-pressed="false" style="grid-column:1/span 2;grid-row:3" title="左下角 (-1200, -900) m">青岚通用机场<small>(-1200, -900)</small></button>
+<button type="button" data-region="plant" aria-pressed="false" style="grid-column:3/span 1;grid-row:3" title="左下角 (0, -900) m">工业与仓储<small>(0, -900)</small></button>
+<button type="button" data-region="freight" aria-pressed="false" style="grid-column:4/span 1;grid-row:3" title="左下角 (600, -900) m">多式联运站<small>(600, -900)</small></button>
+<div class="space" style="grid-column:5;grid-row:1">北 ↑<br>无地面</div>
+<div class="space" style="grid-column:5;grid-row:3">东 →<br>无地面</div>
+</div>
+<p class="out" id="boundsSummary" aria-live="polite"></p>
+<div class="scroll-table" tabindex="0" aria-label="区域全图坐标表，可左右滚动"><table class="coords"><thead><tr><th>区域 · 场景</th><th>左下角 (X, Y)</th><th>中心 (X, Y)</th><th>右上角 (X, Y)</th><th>宽 × 高 (m)</th></tr></thead><tbody>
+<tr data-geo="alpine" data-x="-900" data-y="600" data-w="600" data-h="600"><td><button type="button" aria-label="选取青岚山口的坐标" data-zone-row="alpine">青岚山口 <code>alpine</code></button></td><td>(-1200, 300)</td><td>(-900, 600)</td><td>(-600, 900)</td><td>600 × 600</td></tr>
+<tr data-geo="woodland" data-x="-300" data-y="600" data-w="600" data-h="600"><td><button type="button" aria-label="选取林道营地的坐标" data-zone-row="woodland">林道营地 <code>woodland</code></button></td><td>(-600, 300)</td><td>(-300, 600)</td><td>(0, 900)</td><td>600 × 600</td></tr>
+<tr data-geo="fields" data-x="300" data-y="600" data-w="600" data-h="600"><td><button type="button" aria-label="选取风电农场的坐标" data-zone-row="fields">风电农场 <code>fields</code></button></td><td>(0, 300)</td><td>(300, 600)</td><td>(600, 900)</td><td>600 × 600</td></tr>
+<tr data-geo="canal" data-x="900" data-y="600" data-w="600" data-h="600"><td><button type="button" aria-label="选取运河双桥的坐标" data-zone-row="canal">运河双桥 <code>canal</code></button></td><td>(600, 300)</td><td>(900, 600)</td><td>(1200, 900)</td><td>600 × 600</td></tr>
+<tr data-geo="aerial" data-x="-900" data-y="0" data-w="600" data-h="600"><td><button type="button" aria-label="选取立体穿越场的坐标" data-zone-row="aerial">立体穿越场 <code>aerial</code></button></td><td>(-1200, -300)</td><td>(-900, 0)</td><td>(-600, 300)</td><td>600 × 600</td></tr>
+<tr data-geo="lab" data-x="-300" data-y="0" data-w="600" data-h="600"><td><button type="button" aria-label="选取地面试验场的坐标" data-zone-row="lab">地面试验场 <code>lab</code></button></td><td>(-600, -300)</td><td>(-300, 0)</td><td>(0, 300)</td><td>600 × 600</td></tr>
+<tr data-geo="town" data-x="300" data-y="0" data-w="600" data-h="600"><td><button type="button" aria-label="选取花园街区的坐标" data-zone-row="town">花园街区 <code>town</code></button></td><td>(0, -300)</td><td>(300, 0)</td><td>(600, 300)</td><td>600 × 600</td></tr>
+<tr data-geo="skyline" data-x="900" data-y="0" data-w="600" data-h="600"><td><button type="button" aria-label="选取滨河新城的坐标" data-zone-row="skyline">滨河新城 <code>skyline</code></button></td><td>(600, -300)</td><td>(900, 0)</td><td>(1200, 300)</td><td>600 × 600</td></tr>
+<tr data-geo="airport" data-x="-600" data-y="-600" data-w="1200" data-h="600"><td><button type="button" aria-label="选取青岚通用机场的坐标" data-zone-row="airport">青岚通用机场 <code>airport</code></button></td><td>(-1200, -900)</td><td>(-600, -600)</td><td>(0, -300)</td><td>1200 × 600</td></tr>
+<tr data-geo="plant" data-x="300" data-y="-600" data-w="600" data-h="600"><td><button type="button" aria-label="选取工业与仓储的坐标" data-zone-row="plant">工业与仓储 <code>plant</code></button></td><td>(0, -900)</td><td>(300, -600)</td><td>(600, -300)</td><td>600 × 600</td></tr>
+<tr data-geo="freight" data-x="900" data-y="-600" data-w="600" data-h="600"><td><button type="button" aria-label="选取多式联运站的坐标" data-zone-row="freight">多式联运站 <code>freight</code></button></td><td>(600, -900)</td><td>(900, -600)</td><td>(1200, -300)</td><td>600 × 600</td></tr>
+<tr data-geo="highlands" data-x="1500" data-y="0" data-w="600" data-h="600"><td><button type="button" aria-label="选取越野区与回音峡的坐标" data-zone-row="highlands">越野区与回音峡 <code>highlands</code></button></td><td>(1200, -300)</td><td>(1500, 0)</td><td>(1800, 300)</td><td>600 × 600</td></tr>
+</tbody></table></div>
+<div class="note"><strong>左下角是区域边界。</strong> 表中只列水平坐标。边缘、桥下、山体或洞内不一定有可用地面，不能直接把左下角当作安全起点。Z 应按地表高度和机体参考点设置。</div>
+<ul><li><strong>完整地图 qinglan</strong> 的西南角是 (−1200, −900)。基础区覆盖到 (1200, 900)，环城路网 <code>network</code> 是其上的公共道路，未重复计入面积。东侧只在 −300 ≤ Y ≤ 300 处延伸至 X = 1800。全图共 4.68 km²。</li>
+<li><strong>分区坐标</strong> 以本区中心为原点。机场的局部左下角是 (−600, −300)，其余 11 区均为 (−300, −300)。<code>highlands</code>、<code>course</code>、<code>cave</code> 的地面范围、偏移相同，但加载内容不同。</li>
+<li><strong>独立标定场</strong> 在全图中没有对应位置。<code>bench</code> 的本地边界为 (−12, −9) 至 (12, 9)，<code>starter</code> 为 (−60, −45) 至 (60, 45)。两者各自的 <code>map</code> 原点即本场地原点。指定位置时用 <code>--spawn</code>。</li></ul>
+<div id="converter">
+<h3>局部位置与全图位置互算</h3>
+<p>从场景局部位置换到全图时，X、Y 各加所在分区的中心坐标。反向换算各减一次。Z 和航向不变。切换输入坐标系时保持同一位置。</p>
+<div class="selector">
+<div><label for="region">独立场景</label><select id="region"></select></div>
+<div><label for="coordKind">载具</label><select id="coordKind"><option value="rover">双轮差速车</option><option value="car" selected>四轮阿克曼车</option><option value="quad">四旋翼</option><option value="plane">固定翼</option></select></div>
+<div><label for="coordMode">输入坐标系</label><select id="coordMode"><option value="local">分区局部</option><option value="map">全图 map</option></select></div>
+</div>
+<div class="presets"><span>示例</span><button data-coord="rover,lab">双轮车 · 窄门</button><button data-coord="car,cave">四轮车 · 洞口</button><button data-coord="quad,aerial">四旋翼 · H 点</button><button data-coord="plane,airport">固定翼 · 跑道</button></div>
+<div class="fields">
+<label><span>X · 东 (m)</span><input type="number" id="coordX" step="any" required value="20"></label>
+<label><span>Y · 北 (m)</span><input type="number" id="coordY" step="any" required value="78"></label>
+<label><span>Z · 上 (m)</span><input type="number" id="coordZ" step="any" required value="0.015"></label>
+<label><span>航向角 (°)</span><input type="number" id="coordYaw" step="any" required value="0"></label>
+</div>
+<output id="xyResult" aria-live="polite"></output>
+<p class="tip" id="xyTip"></p>
+<div id="coordLaunch">
+<div class="selector" style="grid-template-columns:minmax(0,1fr)"><div><label for="coordTarget">启动范围和参数</label><select id="coordTarget"><option value="region">加载分区 · 用全图位置 --spawn-map</option><option value="map">加载全图 · 用全图位置 --spawn-map</option><option value="local">加载分区 · 用局部位置 --spawn</option></select></div></div>
+<div class="noetic">
+<div class="bar"><b>ROS 1 Noetic · Gazebo Classic 11</b><button data-copy="coordRos1">复制</button></div>
+<div class="flags">
+<label hidden><input type="checkbox" id="coordRos1Ground">仅地面感知，关闭 PX4</label>
+<label hidden><input type="checkbox" id="coordRos1Qr">识别降落板</label>
+<label hidden><input type="checkbox" id="coordRos1Rviz">同时启动 RViz</label>
+</div>
+<pre id="coordRos1" aria-live="polite"></pre>
+<p class="tip" id="coordRos1Tip"></p>
+</div>
+<div class="launch">
+<div><div class="bar"><b>Gazebo Harmonic</b><button data-copy="coordGz">复制</button></div><pre id="coordGz"></pre></div>
+<div><div class="bar"><b>Isaac Sim</b><button data-copy="coordUsd">复制</button></div><pre id="coordUsd"></pre></div>
+</div>
+</div>
+<p class="tip">网页仅做边界检查与指令生成，不检查碰撞。先对照三维地图和净空再运行。飞行器的 Isaac Sim 命令需要三个终端，顺序同上方启动器。</p>
+</div>
+<h3>保存常用起点</h3>
+<p>用 <a href="config/spawn.toml">config/spawn.toml</a> 的对应机型段保存 <code>world</code> 和 <code>pose_map = [x, y, z, yaw_deg]</code>。<code>--spawn</code>、<code>--spawn-map</code>、<code>--site</code>、<code>--spawn-file</code> 一次只选一种。单独指定 <code>--spawn-map</code> 而未给出 <code>--world</code> 时默认加载全图。</p>
+<pre>python3 run.py car --spawn-file config/spawn.toml
+"$ISAAC/python.sh" run_isaac.py car --spawn-file config/spawn.toml --ros</pre>
+<details><summary>地图、参考线与栅格数据</summary>
+<p>基础区 X ∈ [−1200, 1200]、Y ∈ [−900, 900]，单位为米。坐标使用东、北、上。场景按米制 1∶1 建模，建筑数量和道路布局为虚构设计。基础障碍物用独立碰撞体，标线和部分外观装饰仅参与渲染。</p>
+<p>东侧增加 600 × 600 m 的试验区。完整场地呈非矩形，面积约 4.68 km²。独立南区 <code>course</code>、北区 <code>cave</code> 和新区 <code>highlands</code> 共用局部原点。换到全图时 X 加 1500 m，Y、Z 不变。</p>
+<p>可按难度依次尝试 2 至 15 cm 台阶、三档固定碎石、峰值 4% 至 25% 的纵坡、钢拱桥、木栈桥和洞内环路。四轮车轮胎半径 14.5 cm，最高台阶可能无法通过。<a href="terrain/sites.json">试验段数据</a>给出各起点和参考线。</p>
+<p>局部坐标加上分区中心偏移得到全图坐标。例如地面试验场中心为 (−300, 0)，局部点 (20, 78) 对应全图 (−280, 78)。两个坐标系的 Z 相同。航点高度是检查球心高度，放车时还需换成模型原点的高度。</p>
+<p><a href="docs/images/atlas.jpg">查看分区图册</a>　<a href="maps/zones.json">分区坐标</a>　<a href="worlds/qinglan.sdf">扩建后全图 SDF</a>　<a href="terrain/base/layout.py">布局源码</a></p>
+<p>基础区的静态试验数据包括 <a href="maps/routes/waypoints.csv">15 条路线航点</a>、<a href="maps/routes/mountain_profile.csv">山道高程</a> 和 <a href="maps/routes/verification.md">净距报告</a>。路线检查采用半径 0.30 m 的小车球体和半径 0.50 m 的飞行器球体，未覆盖山体网格、车体转角扫掠和动力学。</p>
+<p>局部地图切片位于 maps，取 Z=0.35 m 截面，每格 0.05 m，无膨胀。<a href="maps/grids/gates.png">窄门</a>、<a href="maps/grids/detour.png">双通道</a> 和 <a href="maps/grids/maze.png">迷宫</a> 各有两份原点配置。独立试验场使用 *_lab.yaml，全图使用 *_full.yaml。</p></details></div></section>
+<section id="run" class="steps"><h2><span>05</span>双轮差速车 · 标定与轮速<a href="docs/previews/Fleet_3D.html#rover">查看模型 ↗</a></h2>
+<div class="block"><h3>从标定场开始</h3><p>在 Ubuntu 24.04 设置运行环境，命令从工程根目录执行。Gazebo 使用 ROS 2 Jazzy 与 ros_gz，Isaac Sim 使用自己的 Python。下列两个启动命令任选一端。安装和设备说明见 <a href="docs/ROVER.md">差速车文档</a>。</p>
+<div class="launch"><div><b>Gazebo · 系统终端</b><pre>source /opt/ros/jazzy/setup.bash
+python3 run.py rover --world bench</pre></div>
+<div><b>Isaac Sim · 独立终端</b><pre>export ISAAC="$HOME/isaacsim"
+"$ISAAC/python.sh" run_isaac.py rover --world bench --ros</pre></div></div>
+<h3>在另一个 ROS 2 终端读取反馈</h3>
+<pre>source /opt/ros/jazzy/setup.bash
+ros2 topic echo /rover/map_pose --once
+ros2 topic echo /rover/odom --once
+python3 scripts/monitor.py --bench</pre>
+<p class="tip">这里的 map 位姿使用 bench 自己的原点。scripts/monitor.py 的标定预期针对 Gazebo，Isaac Sim 的渲染采样与遮挡可能产生差异。</p>
+<p>保持车体静止。按传感器测量原点推算，正前方激光约 4.00 m、前雷达约 3.65 m、后雷达约 2.65 m、深度图中心约 3.70 m。这些是几何预期，未在目标机上实测。</p>
+<h3 style="margin-top:16px">切换地图</h3>
+<p>停止上一场仿真，在工程根目录任选一行。前两条到达同一处 1.20 m 窄门的入口。</p>
+<pre>python3 run.py rover --world lab --spawn 20 78 0.015 0
+python3 run.py rover --world qinglan --spawn-map -280 78 0.015 0
+python3 run.py rover --world town --config config/multi.toml</pre>
+<div class="note">同一套地图支持四款载具。用 <code>--world cave --site cave_spine</code> 定位洞口，改为 <code>--world qinglan --site cave_spine</code> 可在全图的同一位置开始。两个平台都从工程根目录启动。</div>
+<pre>python3 run.py rover --world cave --site cave_spine</pre>
+<pre>"$ISAAC/python.sh" run_isaac.py rover --world cave --site cave_spine --ros</pre></div>
+<div class="block"><h3 id="motion">从速度指令到左右轮速</h3>
+<p>外部程序向 <code>/rover/cmd_vel</code> 发布 <code>geometry_msgs/msg/Twist</code>。自编节点只读取车体前向速度 linear.x 和绕竖轴的角速度 angular.z。正值分别表示前进、向左旋转。车辆不能直接横移。</p>
+<p>下列步骤展示 Gazebo 的控制链路。Isaac Sim 端通过物理关节驱动，沿用相同的速度入口和里程计话题。</p>
+<ol><li><a href="qinglan_rover/node.py">Command.update 与 sample</a> 对两项分别限幅。默认 ±1.5 m/s、±2.2 rad/s。节点每 40 ms 检查一次，距上次命令达到 0.50 s 后输出零速度。节点本身停止运行时，不能依靠这项软件超时保护。</li>
+<li><a href="ros2/example/bridge.yaml">ros_gz_bridge</a> 将内部话题 <code>/rover/drive</code> 单向传给 Gazebo，业务程序只向 cmd_vel 入口发送。</li>
+<li><a href="models/qinglan_rover/model.sdf">DiffDrive 插件</a> 根据轮距和半径设置左右关节速度，并按 50 Hz 的设置输出 <code>/rover/odom</code>。里程计可供上层反馈使用，轮胎打滑时可能与车体实际位姿不同。</li></ol>
+<p>设轮距 L = 0.478 m，车轮半径 r = 0.110 m。车体前向速度为 v，左转角速度为 ω。假设纯滚动，左轮比右轮更靠近左转圆心。</p>
+<div class="formula">v<sub>左</sub> = v − ωL/2　　v<sub>右</sub> = v + ωL/2<br>Ω<sub>左</sub> = v<sub>左</sub> / r　　Ω<sub>右</sub> = v<sub>右</sub> / r　　R = |v / ω|（ω ≠ 0）</div>
+<div class="grid"><div><h3>轮速试算</h3>
+<div class="buttons"><button data-v="0.5" data-w="0">直行</button><button data-v="0" data-w="0.5">原地左转</button><button data-v="0.5" data-w="0.5">左弧</button><button data-v="0.5" data-w="-0.5">右弧</button><button data-v="0" data-w="0">停车</button></div>
+<label for="speed">前向速度 v<output id="vn"></output></label><input id="speed" type="range" min="-1.5" max="1.5" step="0.05" value="0.5">
+<label for="yaw">角速度 ω<output id="wn"></output></label><input id="yaw" type="range" min="-2.2" max="2.2" step="0.05" value="0.5">
+</div><div><table><thead><tr><th>理论值</th><th>左轮</th><th>右轮</th></tr></thead><tbody>
+<tr><td>线速度 m/s</td><td id="vl"></td><td id="vr"></td></tr>
+<tr><td>角速度 rad/s</td><td id="wl"></td><td id="wr"></td></tr>
+<tr><td>转速 rpm</td><td id="rl"></td><td id="rr"></td></tr>
+</tbody></table><p class="out" id="radius" aria-live="polite"></p></div></div>
+<p class="tip">试算按默认参数进行，只生成示例命令，不向车辆发送数据。以下指令在已运行小车仿真的 ROS 终端执行，先在空旷区域低速试车。</p><pre id="command"></pre>
+<p>按 Ctrl+C 停止连续发布，再单次发送零速度。另开终端可以查看里程计。</p>
+<pre>ros2 topic pub --once /rover/cmd_vel geometry_msgs/msg/Twist '{}'
+ros2 topic echo /rover/odom</pre>
+<p><strong>控制边界</strong>　目前已实现速度输入、限幅、超时处理及差速驱动。目标点导航还需要定位、规划和跟踪控制器，将参考轨迹与当前位姿转换成 v、ω。传感器接通后不会自行避障。</p></div>
+<div class="block"><h3 id="sensors">安装位置与数据订阅</h3>
+<p>base_link 位于驱动轴中点的地面投影，X 前、Y 左、Z 上。编辑 <a href="config/rover.toml">rover.toml</a>，一段 <code>[[sensors]]</code> 对应一个设备。复制时给 name 和 topic 分别取唯一值，xyz 用米，rpy_deg 依次为横滚、俯仰和偏航角。保存后重启，程序按配置生成 SDF、静态 TF 和桥接表。另有 <a href="config/multi.toml">六设备示例</a>。</p>
+<p class="tip">下表为 Gazebo 默认配置的发布目标。两端的感知实现和实际频率见<a href="docs/DUAL_SIM.md">双平台运行指南</a>。</p>
+<div class="scroll-table"><table style="margin-top:15px"><thead><tr><th>默认设备</th><th>ROS 2 话题</th><th>类型与频率</th></tr></thead><tbody>
+<tr><td>车顶激光</td><td>/rover/lidar/top/scan<br>/rover/lidar/top/points</td><td>LaserScan、PointCloud2 · 10 Hz</td></tr>
+<tr><td>前后毫米波</td><td>/rover/radar/front/detections<br>/rover/radar/rear/detections</td><td>PointCloud2 · 12 Hz</td></tr>
+<tr><td>前视 RGB-D</td><td>/rover/camera/front/image<br>/rover/camera/front/depth_image<br>/rover/camera/front/camera_info<br>/rover/camera/front/points</td><td>Image、CameraInfo、PointCloud2 · 15 Hz</td></tr>
+<tr><td>统一位姿</td><td>/rover/map_pose</td><td>PoseStamped · map</td></tr>
+<tr><td>里程计</td><td>/rover/odom</td><td>Odometry · 50 Hz</td></tr></tbody></table></div>
+<ul><li><strong>激光雷达</strong>　单线输出二维扫描和点云，多线模式使用三维点云。默认顶部扫描 360°，每圈 720 点。</li>
+<li><strong>毫米波雷达</strong>　<a href="qinglan_rover/radar.py">检测级近似算法</a>用每台独立的多线射线数据，按距离和角度合并，加入噪声与简化信噪比筛选。径向速度由相邻帧距离变化估算，正值远离，无法关联时为 NaN。未模拟真实多普勒频谱、多径和穿透。</li>
+<li><strong>深度相机</strong>　光学坐标为右、下、前。深度 Z 和内参 K 经 X = (u − cₓ)Z / fₓ、Y = (v − cᵧ)Z / fᵧ 反投影为 XYZ。仅在有点云订阅者时计算。</li></ul>
+<p>在工程根目录加载 ROS 环境后，运行 <code>python3 scripts/subscribe.py</code> 阅读样例输出，或运行 <code>python3 scripts/monitor.py --watch</code> 连续查看默认设备。修改配置后给监控程序传入同一份 <code>--config</code>。</p>
+<p><a href="qinglan_rover/subscribe.py">订阅示例</a>　<a href="qinglan_rover/chassis.py">底盘建模</a>　<a href="qinglan_rover/configure.py">传感器生成</a>　<a href="ros2/example/sensors.rviz">RViz 布局</a></p></div></section>
+<section id="car" class="steps"><h2><span>06</span>四轮阿克曼车 · 转向与感知<a href="docs/previews/Fleet_3D.html#car">查看模型 ↗</a></h2>
+<div class="block"><h3>在空场验证直行与转向</h3>
+<p>选择一个后端启动。空场地面平整，适合先验证控制链路。若要使用全图，改成 <code>--world qinglan --spawn-map -280 78 0.015 0</code> 可从试验场的窄门入口出发。</p>
+<div class="launch"><div><b>Gazebo</b><pre>source /opt/ros/jazzy/setup.bash
+python3 run.py car --world starter</pre></div>
+<div><b>Isaac Sim</b><pre>export ISAAC="$HOME/isaacsim"
+"$ISAAC/python.sh" run_isaac.py car --world starter --ros</pre></div></div>
+<h3>先看位姿，再发送速度</h3>
+<p>在新终端执行。先检查 <code>/clock</code> 和 <code>/car/map_pose</code> 同步。若要从 <code>/car/odom</code> 读取位姿，在示例命令末尾加 <code>--source odom</code>。前方畅通且没有其他速度发布者时，使用最后一行直行 2 m。该例以起步姿态为参考，不执行避障。</p>
+<pre>source /opt/ros/jazzy/setup.bash
+ros2 topic echo /car/map_pose --once
+python3 tools/planner_demo.py car --observe-only
+python3 tools/planner_demo.py car --distance 2.0</pre>
+<p>也可结束示例后使用 <code>python3 tools/keyboard.py car --speed 0.6 --radius 3</code> 手动试车。模型参考点为后轴中心的地面投影。控制器读取 <code>/car/cmd_vel</code> 中的纵向速度和横摆角速度。车速接近零时控制器同时清零横摆请求，车辆不能原地旋转。</p></div>
+<div class="block"><h3>计算转弯半径和内外轮转角</h3>
+<p>控制器按后轴中心曲率分配两前轮转角与两后轮速度，结合里程计反馈修正。轴距 L = 0.720 m，轮距 B = 0.560 m，轮胎半径 r = 0.145 m。前轮几何约束使最小转弯半径约为 1.379 m。发布时 <code>angular.z</code> 填横摆角速度，单位 rad/s。</p>
+<div class="formula">曲率 κ = ω / v　　转弯半径 R = 1 / |κ|<br>前轮转角 δ<sub>左、右</sub> = atan2(Lκ, 1 ∓ κB/2)<br>后轮角速度 Ω<sub>左、右</sub> = v(1 ∓ κB/2) / r</div>
+<div class="interactive"><div class="grid"><div>
+<label for="carSpeed">后轴线速度 v<output id="carV"></output></label><input type="range" id="carSpeed" min="-1" max="1" step=".05" value=".6">
+<label for="carYaw">横摆角速度 ω<output id="carW"></output></label><input type="range" id="carYaw" min="-.8" max=".8" step=".05" value=".2"></div>
+<div><table><thead><tr><th>几何值</th><th>左侧</th><th>右侧</th></tr></thead><tbody>
+<tr><td>前轮转角 °</td><td id="angleL"></td><td id="angleR"></td></tr>
+<tr><td>后轮 rad/s</td><td id="wheelL"></td><td id="wheelR"></td></tr></tbody></table><p id="carRadius" class="out" aria-live="polite"></p></div>
+</div><p class="tip">仅计算几何稳态值，未包含加减速、转角速率、打滑和闭环补偿。网页不会发送控制命令。</p></div>
+<p>默认指令限幅为 ±3 m/s 和 ±1.5 rad/s。速度命令中断 0.5 s 或里程计中断 0.4 s 后，控制器将驱动目标清零。车辆的实际停止距离仍取决于接触与制动。</p></div>
+<div class="block"><h3>车顶起降板与两角激光雷达</h3>
+<p>起降板中心位于车体系 (0.360, 0, 0.800) m。规划净空要按 0.800 m 宽的平台考虑，1.20 m 窄门两侧理想余量各 0.20 m。前、后两枚激光雷达安装在板下，两个原始扫描在时间戳匹配后生成兼容的顶部扫描话题。</p>
+<div class="scroll-table"><table class="heading"><thead><tr><th>用途</th><th>ROS 2 话题</th><th>类型或说明</th></tr></thead><tbody>
+<tr><td>全图定位</td><td>/car/map_pose</td><td>PoseStamped · map</td></tr>
+<tr><td>运动反馈</td><td>/car/odom</td><td>Odometry</td></tr>
+<tr><td>运动命令</td><td>/car/cmd_vel</td><td>Twist</td></tr>
+<tr><td>激光</td><td>/car/lidar/front/scan<br>/car/lidar/rear/scan<br>/car/lidar/top/scan</td><td>LaserScan<br>对应点云后缀 /points</td></tr>
+<tr><td>毫米波</td><td>/car/radar/front/detections<br>/car/radar/rear/detections</td><td>PointCloud2</td></tr>
+<tr><td>前视 RGB-D</td><td>/car/camera/front/image<br>/car/camera/front/depth_image<br>/car/camera/front/points</td><td>Image、PointCloud2</td></tr>
+</tbody></table></div>
+<pre>ros2 topic hz /car/lidar/top/scan
+ros2 topic echo /car/radar/front/detections --once --no-arr --qos-reliability best_effort</pre>
+<p>编辑 <a href="config/car.toml">car.toml</a> 中的控制参数及各个 <code>[[sensors]]</code> 段，重启仿真后生效。移动或停用任一默认激光雷达前先核对合并条件。底盘执行器话题已由 <a href="fleet/controller.py">阿克曼控制器</a> 使用，业务节点只负责速度请求。</p>
+<p><a href="models/ql_car/model.sdf">车体模型</a>　<a href="fleet/scan_merge.py">激光合并</a>　<a href="docs/previews/Fleet_3D.html#pad">起降板俯视</a>　<a href="#quad">四旋翼协同</a></p></div></section>
+<section id="quad" class="steps"><h2><span>07</span>四旋翼 · 上下感知与车顶标定<a href="docs/previews/Fleet_3D.html#quad">查看模型 ↗</a></h2>
+<div class="block">
+<h3>从立体穿越场 H 点开始</h3>
+<p>默认起点的分区坐标为 (24, 72, 0.312) m，全图坐标为 (−876, 72, 0.312) m。机头朝东。先按 <a href="docs/VEHICLES.md">载具文档</a> 配置 PX4 SITL，确认编译目录。下列两种启动方式任选一端。</p>
+<div class="launch"><div><b>Gazebo 与 PX4</b><pre>source /opt/ros/jazzy/setup.bash
+python3 run.py quad --world aerial --px4 "$HOME/PX4-Autopilot" --ros</pre></div>
+<div><b>Isaac Sim 镜像 · 三个独立终端</b><pre># A · Gazebo 与 PX4
+python3 run.py quad --world aerial --px4 "$HOME/PX4-Autopilot"
+
+# B · 刚体位姿转发
+python3 isaac/flight_link.py quad
+
+# C · Isaac Sim
+export ISAAC="$HOME/isaacsim"
+"$ISAAC/python.sh" run_isaac.py quad --world aerial --ros</pre></div></div>
+<h3>接入飞行状态与控制</h3>
+<p>使用 4001 / X500 配置。PX4 在 Gazebo 环境解算飞行控制，四个电机插件执行转速目标。Isaac Sim 端按收到的刚体位姿渲染。启动器保留未解锁状态。对接飞控需另行建立 <a href="docs/PLANNING.md">PX4 通信链路</a>，根据飞控模式使用支持的位置或速度目标。</p>
+<p>全图 <code>/quad/map_pose</code> 供仿真对照。使用 <code>/fmu/out/vehicle_local_position</code> 时检查本地 NED 原点、估计状态和时间戳。只有原点一致时，才能直接把 ENU 坐标 (x, y, z) 换为 NED 的 (y, x, −z)。</p>
+</div>
+<div class="block">
+<h3>下视相机 · 两级标记的几何覆盖</h3>
+<p>双尺度标记共用车顶中心。外码 ID 31，边长 560 mm。小码 ID 0，边长 64 mm。下视光心在机体系 (0, 0, −0.148) m，图像为 960 × 720，水平视场角 88°。下方按相机水平、光心正对板中心、图像与标记轴对齐估算。</p>
+<div class="interactive">
+<label for="markerHeight">光心距板面<output id="heightVal"></output></label>
+<input type="range" min=".1" max="5" step=".05" value="1" id="markerHeight">
+<p class="out" id="footprint"></p>
+<table class="data"><thead><tr><th>目标</th><th>投影边长</th><th>边界覆盖</th></tr></thead><tbody>
+<tr><td>外码 ID 31</td><td id="outerPixels"></td><td id="outerCoverage"></td></tr>
+<tr><td>内码 ID 0</td><td id="innerPixels"></td><td id="innerCoverage"></td></tr>
+</tbody></table><p class="tip">只判断外沿是否落入画幅。光照、姿态、模糊和净区会影响实际识别。可拉至 0.2 m 观察大码出画的情形。</p>
+<div class="bar"><b>Gazebo 静态检查</b><button data-copy="markerTest">复制</button></div><pre id="markerTest"></pre>
+</div>
+<p>关闭原实例后可按上述命令固定飞机和车辆，无需 PX4。Isaac Sim 的对应命令和外部识别器见 <a href="#landing">双平台验码</a>。先检查 <code>visible</code>、<code>pose_valid</code> 和时间戳，再读取光学坐标系中的目标位姿。ID 0 有效，−1 表示丢失。当前识别节点不触发自动降落。</p>
+</div>
+<div class="block"><h3>传感器与识别话题</h3>
+<div class="scroll-table"><table class="heading"><thead><tr><th>用途</th><th>ROS 2 话题</th><th>类型或说明</th></tr></thead><tbody>
+<tr><td>全图定位</td><td>/quad/map_pose</td><td>PoseStamped · map</td></tr>
+<tr><td>上下激光</td><td>/quad/lidar/up/points<br>/quad/lidar/down/points</td><td>PointCloud2 · 20 Hz</td></tr>
+<tr><td>下视相机</td><td>/quad/landing/image<br>/quad/landing/camera_info</td><td>Image、CameraInfo · 20 Hz</td></tr>
+<tr><td>识别状态</td><td>/quad/landing/marker_id<br>/quad/landing/pose_valid</td><td>Int32、Bool</td></tr>
+<tr><td>板面相对位姿</td><td>/quad/landing/pose</td><td>PoseStamped · 相机光学系</td></tr>
+</tbody></table></div>
+<pre>source /opt/ros/jazzy/setup.bash
+ros2 topic echo /quad/map_pose --once
+ros2 topic hz /quad/lidar/down/points
+ros2 topic hz /quad/landing/image</pre>
+<p>上下激光的名义视场均为 72° × 48°，量程 0.035～30 m。它们输出感知数据，不会自动向 PX4 注入高度或生成避障指令。识别状态与板面位姿需要另外启动标记识别。修改设备外参时同步复核相机轴向及识别坐标系。</p>
+<p><a href="fleet/quad.py">机体和传感器定义</a>　<a href="config/quad_bridge.yaml">桥接表</a>　<a href="docs/LANDING.md">标记与相对位姿</a>　<a href="models/ql_quad/model.sdf">SDF 模型</a></p>
+</div></section>
+<section id="plane" class="steps"><h2><span>08</span>固定翼 · 跑道与机鼻云台<a href="docs/previews/Fleet_3D.html#plane">查看模型 ↗</a></h2>
+<div class="block">
+<h3>从机场跑道启动</h3>
+<p>默认跑道起点为机场局部 (−480, 0, 0.197) m，换到全图为 (−1080, −600, 0.197) m。航向 0°，机头沿跑道朝东。请按场景实际道面核对高度，不能把车轮或机体原点放到路面以下。</p>
+<div class="launch"><div><b>Gazebo 与 PX4</b><pre>source /opt/ros/jazzy/setup.bash
+python3 run.py plane --world airport --px4 "$HOME/PX4-Autopilot" --ros</pre></div>
+<div><b>Isaac Sim 镜像 · 三个独立终端</b><pre># A · Gazebo 与 PX4
+python3 run.py plane --world airport --px4 "$HOME/PX4-Autopilot"
+
+# B · 刚体位姿转发
+python3 isaac/flight_link.py plane
+
+# C · Isaac Sim
+export ISAAC="$HOME/isaacsim"
+"$ISAAC/python.sh" run_isaac.py plane --world airport --ros</pre></div></div>
+<h3>规划接口与飞行限制</h3>
+<p>机型采用 4003 / RC Cessna 配置，PX4 输出电机与舵面控制，Gazebo 更新机体状态。规划使用位置与空速时，分别核对固件支持的目标接口和空速反馈。<code>/plane/map_pose</code> 是全图仿真位姿，既不提供空速，也不负责飞行控制。飞控状态与指令见 <a href="docs/PLANNING.md">PX4 接入说明</a>。</p>
+<p>固定翼需要滑跑和转弯空间，不能用小车的速度接口原地转向。当前仿真机体未按特定实机的巡航速度、失速特性和转弯性能标定。只有云台调试需求时，可关闭飞行实例后使用 <code>python3 run.py plane --gazebo-only</code> 做地面检查。</p></div>
+<div class="block">
+<h3>机鼻云台 · 度和弧度换算</h3>
+<p>镜头在机体中心前方 206 mm、下方 120 mm，零位光轴沿机头水平向前。偏航向左为正，下俯向下为正。两轴相对于机体转动，未做惯性增稳。云台独立于飞控舵面。</p>
+<div class="interactive"><div class="grid"><div>
+<label for="pan">偏航角<output id="panOut"></output></label><input type="range" min="-120" max="120" step="1" value="30" id="pan">
+<label for="tilt">下俯角<output id="tiltOut"></output></label><input type="range" min="0" max="90" step="1" value="45" id="tilt">
+<div class="buttons"><button data-pan="0" data-tilt="0">水平前视</button><button data-pan="30" data-tilt="45">左前下方</button><button data-pan="0" data-tilt="90">垂直下视</button></div>
+</div><div>
+<div class="bar"><b>Gazebo 命令 · 度</b><button data-copy="gimbalCmd">复制</button></div>
+<pre id="gimbalCmd"></pre><p id="gimbalAngles" class="out"></p>
+</div></div>
+<p class="tip">网页只生成命令，不直接控制模型。可在 Gazebo 终端执行上方命令，或在已接入 ROS 2 的终端执行以下两条弧度命令，任选一种方式。</p>
+<pre id="gimbalRos"></pre>
+</div>
+<p>Isaac Sim 飞行镜像接收 Gazebo 侧的关节姿态。需要从 ROS 2 控制云台时，在已加载 ROS 2 的系统终端单独桥接指令及关节反馈，再另开终端运行控制窗口。避免重复启动图像桥。</p>
+<pre>ros2 run ros_gz_bridge parameter_bridge --ros-args -p "config_file:=$PWD/config/mirror_gimbal.yaml"</pre>
+<pre>python3 tools/gimbal_view.py</pre>
+</div>
+<div class="block"><h3>机体位姿、视频与关节反馈</h3>
+<div class="scroll-table"><table class="heading"><thead><tr><th>用途</th><th>ROS 2 话题</th><th>类型或说明</th></tr></thead><tbody>
+<tr><td>全图定位</td><td>/plane/map_pose</td><td>PoseStamped · map</td></tr>
+<tr><td>云台图像</td><td>/plane/gimbal/image<br>/plane/gimbal/camera_info</td><td>Image、CameraInfo · 30 Hz</td></tr>
+<tr><td>实际关节角</td><td>/plane/gimbal/joint_states</td><td>JointState · 按关节名读取</td></tr>
+<tr><td>云台指令</td><td>/plane/gimbal/yaw_cmd<br>/plane/gimbal/pitch_cmd</td><td>Float64 · rad</td></tr>
+</tbody></table></div>
+<pre>source /opt/ros/jazzy/setup.bash
+ros2 topic echo /plane/map_pose --once
+ros2 topic hz /plane/gimbal/image
+ros2 topic echo /plane/gimbal/joint_states --once --qos-reliability best_effort</pre>
+<p>相机输出 1280 × 720，水平视场角 75°。按 <code>gimbal_yaw</code> 与 <code>gimbal_pitch</code> 读取各自的实际位置。机体转动时云台视线随之改变，向侧后方转动还可能看到机翼或起落架。</p>
+<p><a href="fleet/plane.py">机体与云台定义</a>　<a href="config/plane_bridge.yaml">桥接表</a>　<a href="tools/gimbal.py">角度控制脚本</a>　<a href="models/ql_plane/model.sdf">SDF 模型</a></p></div></section>
+<section id="verify"><h2><span>09</span>复核与重建</h2><div class="block">
+<p>在工作区根目录使用 Python 3.11 或更高版本及 NumPy 执行离线检查。程序在临时目录重建场景，与本地文件比对并运行回归测试。详细目录和依赖见<a href="README.md">工作区说明</a>。</p>
+<pre>python3 workspace.py check</pre>
+<p>在 Windows 上也可双击 <code>scripts/Check_Workspace.cmd</code>。</p>
+<details><summary>重建工作区及生成自定义小车</summary>
+<p>先备份手工修改的生成物。重建命令在临时目录运行测试，通过后更新工作区中的生成文件。</p>
+<pre>python3 workspace.py build
+python3 workspace.py check</pre>
+<p>按需单独导出模型和场景，以下命令不启动仿真器。带网格的运行导出会引用本机资源，跨机器使用前请在目标机器重新生成。</p>
+<pre>python3 run.py rover --config config/multi.toml --generate-only generated
+python3 tools/rover_preview.py generated/model/model.sdf -o generated/view.html
+python3 run.py car --world lab --generate-only generated/car
+python3 run.py quad --world aerial --generate-only generated/quad
+python3 run_isaac.py plane --world airport --generate-only generated/plane</pre>
+</details>
+<h3>原生验证</h3>
+<p>ROS 1 Noetic 在仿真运行时另开同环境终端，执行 <code>python3 -m ros1.check rover</code>，机型按实际替换。详细步骤见<a href="#ros1">启动与验收</a>。下方的原生检查分别适用于 ROS 2 与 Isaac Sim。</p>
+<p>准备各平台运行环境后，再按对应说明运行原生检查。差速车在标定场的验证命令会实际启动 Gazebo 并订阅数据。</p>
+<pre>python3 tools/verify_rover.py</pre>
+<p>其余机型先检查文件，再启动相应载具。在另一个 ROS 2 终端中，按正在运行的 Gazebo 实例选择对应联调命令。</p>
+<pre>python3 tools/verify_native.py
+python3 tools/verify_native.py --live car --world starter
+python3 tools/verify_native.py --payload quad
+python3 tools/verify_native.py --payload plane</pre>
+<p>在 Isaac Sim 的独立终端先验证 USD 引用，再按需使用其中一台车做低速直线自检。两款飞行器的姿态要在对应的 Gazebo 和 PX4 实例中验证。</p>
+<pre>"$ISAAC/python.sh" tools/check_usd.py
+"$ISAAC/python.sh" run_isaac.py rover --drive-test --headless
+"$ISAAC/python.sh" run_isaac.py car --drive-test --headless</pre>
+<p><a href="docs/COORDINATES.md">坐标接口</a>　<a href="docs/PLANNING.md">规划与订阅</a>　<a href="docs/VEHICLES.md">四款载具</a>　<a href="docs/LANDING.md">降落标记</a></p>
+<p><a href="docs/DUAL_SIM.md">双平台测试与运行指南</a>　<a href="docs/ROVER.md">差速车验证步骤</a>　<a href="docs/MAP.md">地图与生成工具</a></p>
+</div></section>
+<footer><a class="top" href="#top">回到页首 ↑</a>网页试算和离线检查不能证明车辆越障能力、飞行稳定性或传感器实时率。请在目标仿真环境中验证。</footer>
+</main><script>
+const $=id=>document.getElementById(id);
+function calc(){
+ const v=Number($('speed').value),w=Number($('yaw').value),a=v-.239*w,b=v+.239*w;
+ $('vn').textContent=v.toFixed(2)+' m/s';$('wn').textContent=w.toFixed(2)+' rad/s';
+ for(const [k,s] of [['l',a],['r',b]]){
+  $('v'+k).textContent=s.toFixed(4);$('w'+k).textContent=(s/.11).toFixed(3);$('r'+k).textContent=(s/.11*30/Math.PI).toFixed(2);
+ }
+ const motion=v===0?(w===0?'停车':'原地旋转'):v>0?'前进':'倒车';
+ $('radius').textContent=motion+(w!==0?' · 车头向'+(w>0?'左':'右')+'旋转 · 半径 '+Math.abs(v/w).toFixed(2)+' m':v!==0?' · 直线':'');
+ $('command').textContent="ros2 topic pub -r 10 /rover/cmd_vel geometry_msgs/msg/Twist '{linear: {x: "+v.toFixed(2)+"}, angular: {z: "+w.toFixed(2)+"}}'";
+}
+for(const item of document.querySelectorAll('button[data-v]'))item.onclick=()=>{$('speed').value=item.dataset.v;$('yaw').value=item.dataset.w;calc()};
+$('speed').oninput=calc;$('yaw').oninput=calc;calc();
+
+const worlds={qinglan:'连通全图',bench:'标定场',starter:'简易空场',lab:'地面试验场',highlands:'东部越野与山洞',course:'台阶、斜坡与桥梁',cave:'回音峡山洞',aerial:'空中穿越场',airport:'机场跑道',town:'生活街区',skyline:'高楼街谷',freight:'货运场',plant:'工业区',woodland:'林区',fields:'田野',alpine:'山口',canal:'运河'};
+const sites={"course":{"steps_02":"2 cm 台阶","steps_05":"5 cm 台阶","steps_09":"9 cm 台阶","steps_15":"15 cm 台阶","gravel_1":"细碎石道","gravel_2":"中碎石道","gravel_3":"粗碎石道","bypass":"无障碍绕行","grade_04":"4% 纵坡","grade_08":"8% 纵坡","grade_15":"15% 纵坡","grade_25":"25% 纵坡","arch_bridge":"双肋钢拱桥","timber_bridge":"木栈桥","under_bridges":"双桥下穿"},"cave":{"cave_spine":"南北穿山","cave_cross":"东西长廊","cave_west":"西环低洞","cave_east":"东环天井","cave_flight":"洞厅穿飞"}};
+const byDefault={rover:'bench',car:'lab',quad:'aerial',plane:'airport',dock:'lab',map:'qinglan',fleet:'qinglan'};
+const kind=$('pickKind'),scene=$('pickWorld'),point=$('pickSite');
+function selectScene(name=byDefault[kind.value],site=''){
+ const choices=kind.value==='fleet'?['qinglan']:kind.value==='plane'?['airport','qinglan']:kind.value==='quad'?['aerial','qinglan','highlands','cave','starter']:Object.keys(worlds);
+ scene.replaceChildren(...choices.map(k=>new Option(worlds[k]+' · '+k,k)));
+ scene.value=name;
+ selectSite(site);
+}
+function selectSite(start=''){
+ const live=!['map','plane','fleet'].includes(kind.value),s=scene.value;
+ const choices=live&&['qinglan','highlands','course','cave'].includes(s)?
+   sites[s]||{...sites.course,...sites.cave}:{};
+ const available=Object.entries(choices).filter(([id])=>kind.value==='quad'?id==='cave_flight':id!=='cave_flight');
+ point.replaceChildren(new Option(kind.value==='map'?'不放置载具':kind.value==='fleet'?'全图中心并排展示':'默认起点',''),...available.map(([id,label])=>new Option(label+' · '+id,id)));
+ point.disabled=!available.length;
+ point.value=available.some(([id])=>id===start)?start:'';
+ showCommands();
+}
+function noeticCommand(id,k,opt){
+ const air=['quad','plane','dock'].includes(k),display=k==='map'||k==='fleet';
+ function flag(suffix,available){
+  const control=$(id+suffix);
+  control.parentElement.hidden=!available;
+  if(!available)control.checked=false;
+  return available&&control.checked;
+ }
+ const ground=flag('Ground',air),qr=flag('Qr',k==='quad'||k==='dock'),rviz=flag('Rviz',!display);
+ const backend=air?(ground?' --no-px4':' --px4 "$HOME/PX4-Autopilot"'):'';
+ const args=k+' --ros1'+opt.slice(k.length)+backend+(qr?' --qr':'')+(rviz?' --rviz':'');
+ $(id).textContent='source /opt/ros/noetic/setup.bash\nsource "$HOME/qinglan_noetic_ws/devel/setup.bash"\npython3 run.py '+args;
+ const tip=display?'只加载静态场景，无运动控制。':air?
+  (ground?'仅用于地面感知测试，无飞行动力或飞控。':'先编译 PX4 v1.15.4 的 Classic 机型，并核对 --px4 路径。'):
+  '仿真启动后，在另一个已加载 Noetic 和工作区的终端执行 python3 -m ros1.check '+k+'。';
+ $(id+'Tip').textContent=tip+(qr?' 双码识别需要 cv2.aruco。':'');
+}
+function showCommands(){
+ const k=kind.value,s=scene.value,l=point.value,air=k==='quad'||k==='plane',noCar=k==='map'||k==='fleet',dock=k==='dock';
+ const opt=k==='fleet'?k:k+' --world '+s+(l?' --site '+l:'');
+ noeticCommand('ros1Cmd',k,opt);
+ const ros='source /opt/ros/jazzy/setup.bash\n', isaac='export ISAAC="$HOME/isaacsim"\n', px4=' --px4 "$HOME/PX4-Autopilot"';
+ const gz='python3 run.py '+opt+(air||dock?px4:'');
+ const usd='"$ISAAC/python.sh" run_isaac.py '+opt+(noCar?'':' --ros');
+ $('gzCmd').textContent=(noCar?'':ros)+gz+(air?' --ros':'');
+ $('usdCmd').textContent=(air?'# 终端 A · Gazebo 与 PX4\n'+gz+'\n\n# 终端 B · 转发位姿\npython3 isaac/flight_link.py '+k+'\n\n# 终端 C · Isaac Sim\n':'')+isaac+usd;
+ $('sdfLink').href='worlds/'+s+'.sdf';$('sdfLink').textContent=s+'.sdf';
+ $('usdLink').href='isaac/stages/'+s+'.usda';$('usdLink').textContent=s+'.usda';
+ $('motionTip').textContent=k==='fleet'?'四款载具在全图中心并排静态展示。':noCar?'已列出全部 17 张静态地图。下方文件可直接用对应仿真器查看。':air?'这里只列出推荐起飞场地。请确认 PX4 已编译，并按本机目录修改 PX4-Autopilot 路径。':
+  (l?'起点只指定位置和朝向，参考线不会自动下发。':'下拉框列出全部地图。非默认分区请先核对净空，必要时用 --spawn X Y Z YAW_DEG 自定义位置。');
+ $('simTip').textContent=(air?'选择 Isaac Sim 时，将 A、B、C 分别放在三个终端，按顺序启动。':noCar?'此模式只加载静态场景。':'Harmonic 与 Isaac Sim 使用相同的 ROS 2 话题。')+'使用 Isaac Sim 时按本机路径修改 ISAAC，在未加载系统 ROS 的新终端启动。';
+ const tip=$('pilot');
+ const help={fleet:['#files','查看四款载具','静态展示只用于比较尺寸和安装位置。'],rover:['#run','查看差速标定与轮速','读取 /rover/map_pose，速度发到 /rover/cmd_vel。'],car:['#car','查看阿克曼转角与话题','读取 /car/map_pose，速度发到 /car/cmd_vel。'],quad:['#quad','查看下视相机与飞行接口','读取 /quad/map_pose，飞行由 PX4 控制。'],plane:['#plane','查看机鼻云台和飞行接口','读取 /plane/map_pose，云台指令和飞控分开处理。'],dock:['#landing','打开联合场景与精准降落说明','Gazebo 使用 PX4 控制四旋翼。Isaac Sim 的机体仅停放在平台上。'],map:['#world','查看分区边界与坐标换算','地图为米制，X 向东，Y 向北，Z 向上。']}[k];
+ const anchor=document.createElement('a');anchor.href=help[0];anchor.textContent=help[1]+' ↗';
+ tip.replaceChildren(help[2]+' ',anchor);
+ document.querySelectorAll('button[data-pick]').forEach(b=>b.classList.toggle('active',b.dataset.pick===[k,s,l].join(',')));
+}
+kind.onchange=()=>selectScene();scene.onchange=()=>selectSite();point.onchange=showCommands;
+for(const suffix of ['Ground','Qr','Rviz']){
+ $('ros1Cmd'+suffix).onchange=showCommands;
+ $('coordRos1'+suffix).onchange=showPosition;
+}
+document.querySelectorAll('button[data-pick]').forEach(btn=>btn.onclick=()=>{
+ const [k,s,l]=btn.dataset.pick.split(',');kind.value=k;selectScene(s,l);
+});
+document.querySelectorAll('button[data-copy]').forEach(btn=>btn.onclick=async()=>{
+ const pre=$(btn.dataset.copy);
+ try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='已复制'}
+ catch(e){const r=new Range();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);btn.textContent='请手动复制'}
+ setTimeout(()=>btn.textContent='复制',1800);
+});
+selectScene();
+
+function vehicleCommands(k,options) {
+  const air=k==='quad'||k==='plane';
+  const gz='python3 run.py '+options+(air?' --px4 "$HOME/PX4-Autopilot"':'');
+  const usd='"$ISAAC/python.sh" run_isaac.py '+options+' --ros';
+  return ['source /opt/ros/jazzy/setup.bash\n'+gz+(air?' --ros':''),
+    (air?'# 终端 A · Gazebo 与 PX4\n'+gz+'\n\n# 终端 B · 位姿转发\npython3 isaac/flight_link.py '+k+'\n\n# 终端 C · Isaac Sim\n':'')+'export ISAAC="$HOME/isaacsim"\n'+usd];
+}
+const regions = {};
+for (const row of document.querySelectorAll('tr[data-geo]')) {
+  const d=row.dataset;
+  regions[d.geo]={id:d.geo,x:+d.x,y:+d.y,hw:+d.w/2,hh:+d.h/2,label:row.querySelector('button').firstChild.textContent.trim(),row};
+  $('region').add(new Option(regions[d.geo].label+' · '+d.geo,d.geo));
+}
+for (const [id,name] of [['course','南区越野'],['cave','回音峡山洞']]) {
+  regions[id]={...regions.highlands,label:name};
+  $('region').add(new Option(name+' · '+id,id));
+}
+const coordFields=['coordX','coordY','coordZ','coordYaw'].map($);
+const showNum=n=>String(Number(n.toFixed(6)));
+const asTuple=values=>'('+values.map(showNum).join(', ')+')';
+const presetStarts={
+  rover:{lab:[20,78,.015,0],highlands:[-205,-188,.015,0],course:[-205,-188,.015,0],cave:[0,18,.015,90]},
+  car:{lab:[20,78,.015,0],highlands:[-205,-188,.015,0],course:[-205,-188,.015,0],cave:[0,18,.015,90]},
+  quad:{aerial:[24,72,.312,0]},
+  plane:{airport:[-480,0,.197,0]}
+};
+let touched=false;
+function setCoords(v) {
+  coordFields.forEach((field,i)=>field.value=showNum(v[i]));
+}
+function shiftXY(v,r,sign) {
+  return [v[0]+sign*r.x,v[1]+sign*r.y,v[2],v[3]];
+}
+function showPosition() {
+  const name=$('region').value, r=regions[name],k=$('coordKind').value;
+  const p=coordFields.map(e=>e.valueAsNumber),isMap=$('coordMode').value==='map';
+  const l=isMap?shiftXY(p,r,-1):p, m=isMap?p:shiftXY(p,r,1);
+  const out=$('xyResult');
+  const invalid=p.some((v,i)=>!Number.isFinite(v)||Math.abs(v)>1e7||!coordFields[i].validity.valid);
+  const outside=Math.abs(l[0])>=r.hw||Math.abs(l[1])>=r.hh;
+  let why='';
+  if (invalid) why='请完整填写四个有限数值。';
+  else if (outside) why='坐标落在区域边界上或超出范围，请选取区域内部的位置。';
+  else if (k==='plane' && name!=='airport') why='固定翼示例仅在机场生成启动命令，其他区域请先核实跑道和净空。';
+  else if (k==='quad' && name!=='aerial') why='四旋翼自选点示例仅在立体穿越场生成命令。其他试验可使用上方场景选择器。';
+  else if (!touched&&!presetStarts[k][name]) why='当前只显示分区原点。请在三维地图内选好起点后输入坐标。';
+  out.textContent=invalid?'暂时无法换算':'局部 '+asTuple(l.slice(0,3))+' m　⇄　全图 '+asTuple(m.slice(0,3))+' m　·　航向 '+showNum(p[3])+'°';
+  out.classList.toggle('invalid',invalid||outside);
+  $('xyTip').textContent=why || ('当前查询 /'+k+'/map_pose。输入值为模型初始位置，受重力和接触影响，首帧姿态和高度可能略有变化。');
+  $('coordLaunch').hidden=!!why;
+  if(why){$('coordRos1').textContent=$('coordGz').textContent=$('coordUsd').textContent='';return;}
+  const target=$('coordTarget').value;
+  const args=k+' --world '+(target==='map'?'qinglan':name)+(target==='local'?' --spawn ':' --spawn-map ')+(target==='local'?l:m).map(showNum).join(' ');
+  noeticCommand('coordRos1',k,args);
+  const [a,b]=vehicleCommands(k,args);
+  $('coordGz').textContent=a;
+  $('coordUsd').textContent=b;
+}
+function regionChanged(name,selectedKind) {
+  $('region').value=name;
+  const r=regions[name];
+  if (selectedKind) $('coordKind').value=selectedKind;
+  const k=$('coordKind').value;
+  const p=presetStarts[k][name]||[0,0,{rover:.015,car:.015,quad:.312,plane:.197}[k],0];
+  setCoords($('coordMode').value==='map'?shiftXY(p,r,1):p);
+  touched=false;
+  document.querySelectorAll('[data-region]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.region===r.id)));
+  document.querySelectorAll('tr[data-geo]').forEach(row=>row.classList.toggle('active',row.dataset.geo===r.id));
+  $('boundsSummary').textContent=r.label+'　左下角 '+asTuple([r.x-r.hw,r.y-r.hh])+' m　中心 '+asTuple([r.x,r.y])+' m　右上角 '+asTuple([r.x+r.hw,r.y+r.hh])+' m';
+  showPosition();
+}
+for (const item of document.querySelectorAll('[data-region],[data-zone-row]'))item.onclick=()=>{
+  const id=item.dataset.region||item.dataset.zoneRow;
+  const pick=id==='airport'?'plane':id==='aerial'?'quad':['quad','plane'].includes($('coordKind').value)?'car':$('coordKind').value;
+  regionChanged(id,pick);
+  if (item.dataset.zoneRow) $('converter').scrollIntoView({block:'start'});
+};
+document.querySelectorAll('[data-coord]').forEach(item=>item.onclick=()=>{
+  const [k,id]=item.dataset.coord.split(',');
+  regionChanged(id,k);
+});
+$('region').onchange=()=>regionChanged($('region').value);
+$('coordKind').onchange=()=>regionChanged($('region').value);
+$('coordMode').onchange=()=>{
+  const mode=$('coordMode').value,p=coordFields.map(e=>e.valueAsNumber);
+  if(p.every(Number.isFinite))setCoords(shiftXY(p,regions[$('region').value],mode==='local'?-1:1));
+  else coordFields.forEach(e=>e.value='');
+  showPosition();
+};
+$('coordTarget').onchange=showPosition;
+coordFields.forEach(field=>field.oninput=()=>{touched=true;showPosition()});
+regionChanged('lab','car');
+function carCalc(){
+  const v=+$('carSpeed').value,w=+$('carYaw').value;
+  const limit=Math.tan(.58)/(.72+.28*Math.tan(.58));
+  const raw=v?w/v:0, k=Math.max(-limit,Math.min(limit,raw));
+  $('carV').textContent=v.toFixed(2)+' m/s'; $('carW').textContent=w.toFixed(2)+' rad/s';
+  for(const [label,factor] of [['L',1-.28*k],['R',1+.28*k]]){
+    $('angle'+label).textContent=(Math.atan2(.72*k,factor)*180/Math.PI).toFixed(2);
+    $('wheel'+label).textContent=(v*factor/.145).toFixed(3);
+  }
+  $('carRadius').textContent=!v?'车速为零，车辆不能原地转向。':!k?'直线行驶':(k!==raw?'曲率已限幅 · ':'')+'半径 '+Math.abs(1/k).toFixed(3)+' m · 横摆 '+(v*k).toFixed(3)+' rad/s';
+}
+$('carSpeed').oninput=$('carYaw').oninput=carCalc;carCalc();
+function markerCalc(){
+  const h=+$('markerHeight').value,w=2*h*Math.tan(44*Math.PI/180),v=w*.75;
+  $('heightVal').textContent=h.toFixed(2)+' m';
+  $('footprint').textContent='平面视野约 '+w.toFixed(3)+' × '+v.toFixed(3)+' m';
+  for(const [key,size] of [['outer',.56],['inner',.064]]){
+    const px=960*size/w;
+    $(key+'Pixels').textContent=px.toFixed(1)+' px';
+    $(key+'Coverage').textContent=size>v?'出画':px<20?'入画但不足 20 px':'完整入画';
+  }
+  $('markerTest').textContent='python3 run.py dock --start check --pad-distance '+h.toFixed(2)+' --pad-reader';
+}
+$('markerHeight').oninput=markerCalc; markerCalc();
+function gimbalCalc(){
+  const a=+$('pan').value,b=+$('tilt').value;
+  const x=(a*Math.PI/180).toFixed(6),y=(b*Math.PI/180).toFixed(6);
+  $('panOut').textContent=a+'°'; $('tiltOut').textContent=b+'°';
+  $('gimbalCmd').textContent='python3 tools/gimbal.py --yaw '+a+' --pitch '+b;
+  $('gimbalAngles').textContent='偏航 '+x+' rad · 下俯 '+y+' rad';
+  $('gimbalRos').textContent=['yaw','pitch'].map((axis,i)=>"ros2 topic pub --once /plane/gimbal/"+axis+"_cmd std_msgs/msg/Float64 '{data: "+[x,y][i]+"}'").join('\n');
+}
+document.querySelectorAll('[data-pan]').forEach(item=>item.onclick=()=>{
+  $('pan').value=item.dataset.pan; $('tilt').value=item.dataset.tilt;gimbalCalc();
+});
+$('pan').oninput=$('tilt').oninput=gimbalCalc;gimbalCalc();
+function expandTarget(){
+  const t=document.getElementById(location.hash.slice(1));
+  if(t&&t.tagName==='DETAILS') t.open=true;
+}
+window.addEventListener('hashchange',expandTarget);expandTarget();
+
+</script></body></html>

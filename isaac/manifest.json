@@ -1,0 +1,351 @@
+{
+  "maps": {
+    "aerial": {
+      "tiles": [
+        "foundation_0_8b72d9e2bab5.usda",
+        "aerial_6b2566c10904.usda"
+      ],
+      "collisions": 380,
+      "triangles": 62944
+    },
+    "airport": {
+      "tiles": [
+        "foundation_0_7124ae35c00e.usda",
+        "airport_4434dafc37df.usda"
+      ],
+      "collisions": 506,
+      "triangles": 114648
+    },
+    "alpine": {
+      "tiles": [
+        "foundation_0_8b72d9e2bab5.usda",
+        "alpine_c597606273cf.usda"
+      ],
+      "collisions": 492,
+      "triangles": 33976
+    },
+    "bench": {
+      "tiles": [
+        "lab_targets_67d466eddf27.usda"
+      ],
+      "collisions": 25,
+      "triangles": 0
+    },
+    "canal": {
+      "tiles": [
+        "canal_1be7397c4492.usda"
+      ],
+      "collisions": 371,
+      "triangles": 17272
+    },
+    "cave": {
+      "tiles": [
+        "foundation_east_8b72d9e2bab5.usda",
+        "ridge_road_6d8a041ad3bb.usda",
+        "cave_e22898d876c1.usda"
+      ],
+      "collisions": 744,
+      "triangles": 33598
+    },
+    "course": {
+      "tiles": [
+        "foundation_east_8b72d9e2bab5.usda",
+        "ridge_road_6d8a041ad3bb.usda",
+        "course_78ad6ef06332.usda"
+      ],
+      "collisions": 2502,
+      "triangles": 80114
+    },
+    "fields": {
+      "tiles": [
+        "foundation_0_8b72d9e2bab5.usda",
+        "fields_efecc194c8fa.usda"
+      ],
+      "collisions": 627,
+      "triangles": 71930
+    },
+    "freight": {
+      "tiles": [
+        "foundation_0_8b72d9e2bab5.usda",
+        "freight_11744acfabc0.usda"
+      ],
+      "collisions": 567,
+      "triangles": 136640
+    },
+    "highlands": {
+      "tiles": [
+        "foundation_east_8b72d9e2bab5.usda",
+        "ridge_road_6d8a041ad3bb.usda",
+        "course_78ad6ef06332.usda",
+        "cave_e22898d876c1.usda"
+      ],
+      "collisions": 3117,
+      "triangles": 107744
+    },
+    "lab": {
+      "tiles": [
+        "foundation_0_8b72d9e2bab5.usda",
+        "lab_67bf1b301bf4.usda"
+      ],
+      "collisions": 448,
+      "triangles": 45844
+    },
+    "plant": {
+      "tiles": [
+        "foundation_0_8b72d9e2bab5.usda",
+        "plant_5e436184c8d4.usda"
+      ],
+      "collisions": 405,
+      "triangles": 128900
+    },
+    "qinglan": {
+      "tiles": [
+        "foundation_0_6bf660b483c9.usda",
+        "foundation_1_7e6b4b9bb924.usda",
+        "alpine_c597606273cf.usda",
+        "woodland_0c5e9780de35.usda",
+        "fields_efecc194c8fa.usda",
+        "canal_1be7397c4492.usda",
+        "aerial_6b2566c10904.usda",
+        "lab_67bf1b301bf4.usda",
+        "town_477d77b19c40.usda",
+        "skyline_968876c9cb1d.usda",
+        "airport_4434dafc37df.usda",
+        "plant_5e436184c8d4.usda",
+        "freight_11744acfabc0.usda",
+        "network_5abe9674a911.usda",
+        "foundation_east_8b72d9e2bab5.usda",
+        "ridge_road_6d8a041ad3bb.usda",
+        "course_78ad6ef06332.usda",
+        "cave_e22898d876c1.usda",
+        "east_connector_f2509de44f62.usda"
+      ],
+      "collisions": 8632,
+      "triangles": 1014614
+    },
+    "skyline": {
+      "tiles": [
+        "foundation_0_8b72d9e2bab5.usda",
+        "skyline_968876c9cb1d.usda"
+      ],
+      "collisions": 408,
+      "triangles": 73988
+    },
+    "starter": {
+      "tiles": [
+        "calibration_99d53fc0ef1e.usda"
+      ],
+      "collisions": 25,
+      "triangles": 0
+    },
+    "town": {
+      "tiles": [
+        "foundation_0_8b72d9e2bab5.usda",
+        "town_477d77b19c40.usda"
+      ],
+      "collisions": 488,
+      "triangles": 107364
+    },
+    "woodland": {
+      "tiles": [
+        "foundation_0_8b72d9e2bab5.usda",
+        "woodland_0c5e9780de35.usda"
+      ],
+      "collisions": 607,
+      "triangles": 60704
+    }
+  },
+  "assets": {
+    "foundation_0_8b72d9e2bab5.usda": {
+      "triangles": 0,
+      "collisions": 1
+    },
+    "aerial_6b2566c10904.usda": {
+      "triangles": 62944,
+      "collisions": 379
+    },
+    "foundation_0_7124ae35c00e.usda": {
+      "triangles": 0,
+      "collisions": 1
+    },
+    "airport_4434dafc37df.usda": {
+      "triangles": 114648,
+      "collisions": 505
+    },
+    "alpine_c597606273cf.usda": {
+      "triangles": 33976,
+      "collisions": 491
+    },
+    "lab_targets_67d466eddf27.usda": {
+      "triangles": 0,
+      "collisions": 25
+    },
+    "canal_1be7397c4492.usda": {
+      "triangles": 17272,
+      "collisions": 371
+    },
+    "foundation_east_8b72d9e2bab5.usda": {
+      "triangles": 0,
+      "collisions": 1
+    },
+    "ridge_road_6d8a041ad3bb.usda": {
+      "triangles": 5968,
+      "collisions": 128
+    },
+    "cave_e22898d876c1.usda": {
+      "triangles": 27630,
+      "collisions": 615
+    },
+    "course_78ad6ef06332.usda": {
+      "triangles": 74146,
+      "collisions": 2373
+    },
+    "fields_efecc194c8fa.usda": {
+      "triangles": 71930,
+      "collisions": 626
+    },
+    "freight_11744acfabc0.usda": {
+      "triangles": 136640,
+      "collisions": 566
+    },
+    "lab_67bf1b301bf4.usda": {
+      "triangles": 45844,
+      "collisions": 447
+    },
+    "plant_5e436184c8d4.usda": {
+      "triangles": 128900,
+      "collisions": 404
+    },
+    "foundation_0_6bf660b483c9.usda": {
+      "triangles": 0,
+      "collisions": 1
+    },
+    "foundation_1_7e6b4b9bb924.usda": {
+      "triangles": 0,
+      "collisions": 1
+    },
+    "woodland_0c5e9780de35.usda": {
+      "triangles": 60704,
+      "collisions": 606
+    },
+    "town_477d77b19c40.usda": {
+      "triangles": 107364,
+      "collisions": 487
+    },
+    "skyline_968876c9cb1d.usda": {
+      "triangles": 73988,
+      "collisions": 407
+    },
+    "network_5abe9674a911.usda": {
+      "triangles": 52660,
+      "collisions": 224
+    },
+    "east_connector_f2509de44f62.usda": {
+      "triangles": 0,
+      "collisions": 0
+    },
+    "calibration_99d53fc0ef1e.usda": {
+      "triangles": 0,
+      "collisions": 25
+    }
+  },
+  "demos": {
+    "demo_rover_bench": [
+      [
+        "rover",
+        [
+          0.0,
+          0.0,
+          0.015,
+          0.0
+        ]
+      ]
+    ],
+    "demo_car_highlands": [
+      [
+        "car",
+        [
+          -205,
+          -188,
+          0.015,
+          0
+        ]
+      ]
+    ],
+    "demo_car_cave": [
+      [
+        "car",
+        [
+          0,
+          18,
+          0.015,
+          90
+        ]
+      ]
+    ],
+    "demo_car_course": [
+      [
+        "car",
+        [
+          -205,
+          -188,
+          0.015,
+          0
+        ]
+      ]
+    ],
+    "demo_car_lab": [
+      [
+        "car",
+        [
+          20.0,
+          78.0,
+          0.015,
+          0.0
+        ]
+      ]
+    ],
+    "demo_quad_aerial": [
+      [
+        "quad",
+        [
+          24.0,
+          72.0,
+          0.312,
+          0.0
+        ]
+      ]
+    ],
+    "demo_plane_airport": [
+      [
+        "plane",
+        [
+          -480.0,
+          0.0,
+          0.197,
+          0.0
+        ]
+      ]
+    ],
+    "demo_dock_highlands": [
+      [
+        "car",
+        [
+          -205,
+          -188,
+          0.015,
+          0
+        ]
+      ],
+      [
+        "quad",
+        [
+          -204.64,
+          -188.0,
+          1.051,
+          0
+        ]
+      ]
+    ]
+  }
+}

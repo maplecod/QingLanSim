@@ -1,0 +1,21 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    kilogramsPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend references = @cave.usda@
+)
+{
+    def Xform "ql_car" (
+        prepend references = @../assets/ql_car.usda@
+    )
+    {
+        double3 xformOp:translate = (0, 18, 0.015)
+        quatf xformOp:orient = (0.707106781187, 0, 0, 0.707106781187)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+}
