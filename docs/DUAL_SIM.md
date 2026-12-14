@@ -1,6 +1,8 @@
 # 青岚双平台仿真运行指南
 
-> **ROS 1 Noetic / Gazebo 11 Classic** 请先看[原生启动和使用方法](ROS1.md)。使用 `python3 run.py rover --ros1` 等命令。下文原有的 ROS 2 命令适用于 Harmonic 或 Isaac Sim。
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+>
+> 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
 ![双肋钢拱桥、入口、山洞剖切和试车道路](images/Terrain_View.jpg)
 
@@ -22,9 +24,11 @@
 
 以下命令均从工程根目录执行。建议使用 Ubuntu 24.04、Gazebo Harmonic、ROS 2 Jazzy、Isaac Sim 5.1。Python 入口按 Isaac Sim 5.1 API 编写，未测试其他版本。脚本里的 `ISAAC` 表示本机解压的 Isaac Sim 根目录。
 
-### 四款载具同场查看
+### 八款模型同场查看
 
-在 Gazebo 终端运行 `python3 run.py fleet`，或在 Isaac Sim 终端运行 `"$ISAAC/python.sh" run_isaac.py fleet`。同一组米制坐标把四款载具并排放在全图中央道路，便于比较车宽、机翼、起降板和安装位置。此入口固定载具，不启动 ROS 2、PX4 或传感器数据流。分别仿真时使用下文对应机型。
+[智能驾驶与具身机器人](EMBODIED.md)介绍 `sedan`、`offroad`、`humanoid`、`quadruped`。在 Harmonic 可运行 `python3 run.py humanoid --world starter`，在 Isaac Sim 可运行 `"$ISAAC/python.sh" run_isaac.py humanoid --world starter --ros`。另开 ROS 2 终端执行 `python3 tools/posture.py humanoid wave` 测试关节。
+
+在 Gazebo 终端运行 `python3 run.py fleet`，或在 Isaac Sim 终端运行 `"$ISAAC/python.sh" run_isaac.py fleet`。同一组米制坐标把八款模型并排放在全图中央道路，便于比较车宽、机翼、起降板和安装位置。此入口固定载具，不启动 ROS 2、PX4 或传感器数据流。分别仿真时使用下文对应机型。
 
 ### 车顶精准降落标定
 
@@ -88,7 +92,7 @@ python3 tools/keyboard.py --speed 0.6 --radius 3
 | 洞内环路 | `cave_west`、`cave_east` | 西环约 498 m，东环约 402 m，有低洞、岔路、石笋、天井和水池 |
 | 洞厅穿飞 | `cave_flight` | 约 320 m，参考高度 3.15 m。四旋翼从地面开始，不自动起飞 |
 
-台阶、斜坡和碎石用于比较通行能力。默认车轮半径 14.5 cm，最高一级台阶达到 15 cm，可能无法越过。建议按小台阶、细碎石、缓坡、双桥再到复杂洞穴的顺序测试。车载激光扫描面距地约 51 cm，低矮障碍应结合深度相机判断。碎石没有滚动，轮胎没有柔性变形。洞内几何遮挡不会自动变成 GNSS 失锁、无线衰减或照明故障。
+台阶、斜坡和碎石用于比较通行能力。巡检车 `car` 默认车轮半径 14.5 cm，最高一级台阶达到 15 cm，可能无法越过。建议按小台阶、细碎石、缓坡、双桥再到复杂洞穴的顺序测试。该车激光扫描面距地约 51 cm，低矮障碍应结合深度相机判断。碎石没有滚动，轮胎没有柔性变形。洞内几何遮挡不会自动变成 GNSS 失锁、无线衰减或照明故障。
 
 山洞使用 12,400 个三角形的静态碰撞网格，保留四个侧向出入口和两个贯通天井。山顶最高约 47.91 m，中央洞厅局部顶高约 20.15 m，西环低洞样点净高约 2.66 m。浏览器的 2.15 m 水平剖切只影响预览。路线按净空包络验证，未进行车辆越障或飞行稳定性实测。
 
@@ -152,9 +156,9 @@ python3 tools/gimbal_view.py
 
 ## 6　重建和核验
 
-从 [南区生成器](../terrain/course.py)、[山洞生成器](../terrain/cave.py) 与原有 SDF 地图生成场景。[USD 导出器](../isaac/export.py) 转换同一份碰撞几何与网格，按地块复用。四款载具由 [车辆导出器](../isaac/vehicles.py) 读取共享定义。文件格式为米制、Z 向上、右手系。新地形同时具有两端的显示网格和物理碰撞。
+从 [南区生成器](../terrain/course.py)、[山洞生成器](../terrain/cave.py) 与原有 SDF 地图生成场景。[USD 导出器](../isaac/export.py) 转换同一份碰撞几何与网格，按地块复用。八款模型由 [车辆导出器](../isaac/vehicles.py) 读取共享定义。文件格式为米制、Z 向上、右手系。新地形同时具有两端的显示网格和物理碰撞。
 
-城市和东区从同一个生成入口构建，使用 [工作空间脚本](../workspace.py) 重建地图、预览与四款载具。
+城市和东区从同一个生成入口构建，使用 [工作空间脚本](../workspace.py) 重建地图、预览与八款模型。
 
 ```bash
 # Python 3.11+ 和 NumPy，重建双平台地图、模型与预览

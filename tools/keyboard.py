@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""四轮车与双轮差速车仿真遥控器。单个按键同时表达前后与转向，支持终端自动重复。"""
+"""四款地面车辆仿真遥控器。单个按键同时表达前后与转向，支持终端自动重复。"""
 import argparse
 import math
 import sys
@@ -18,14 +18,16 @@ def velocity(key, vehicle, speed, radius):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('vehicle', choices=('car','rover'), nargs='?', default='car')
+    parser.add_argument('vehicle', choices=('car','rover','sedan','offroad'), nargs='?', default='car')
     parser.add_argument('--speed', type=float, default=.8, help='速度绝对值 m/s')
-    parser.add_argument('--radius', type=float, default=3., help='请求的转弯半径 m')
+    parser.add_argument('--radius', type=float, default=None, help='转弯半径 m，轿车和越野车默认 8，其他默认 3')
     parser.add_argument('--ros1', action='store_true', help='使用 ROS Noetic 原生 rospy')
     args = parser.parse_args()
     if not sys.stdin.isatty() or sys.platform != 'linux':
         parser.error('请在 Ubuntu 交互终端运行')
-    limit,minimum=(1.5,.3) if args.vehicle=='rover' else (3.,1.38)
+    if args.radius is None:
+        args.radius=8. if args.vehicle in ('sedan','offroad') else 3.
+    limit,minimum={'rover':(1.5,.3),'car':(3.,1.38),'sedan':(15.,5.2),'offroad':(10.,5.)}[args.vehicle]
     if not (.01 <= args.speed <= limit and math.isfinite(args.radius) and args.radius >= minimum):
         parser.error(f'速度范围 0.01～{limit} m/s，半径至少为 {minimum} m')
     import select
@@ -52,7 +54,7 @@ def main():
         running = rclpy.ok
     fd = sys.stdin.fileno()
     saved = termios.tcgetattr(fd)
-    print('青岚双轮车' if args.vehicle=='rover' else '青岚四轮车', topic)
+    print({'rover':'差速车','car':'四轮巡检车','sedan':'轿车','offroad':'越野车'}[args.vehicle], topic)
     if args.vehicle=='rover':print('J / L  原地左转、原地右转')
     print('Q / W / E  左转前进、直行、右转前进')
     print('A / S / D  左打方向倒车、直退、右打方向倒车')

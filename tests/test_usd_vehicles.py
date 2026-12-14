@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from fleet.assemble import VEHICLES, vehicle_model
+from fleet.profiles import NEW, LEGS
 from isaac.vehicles import mul, pose, rotate, write_vehicle
 
 
@@ -120,6 +121,13 @@ class VehicleExport(unittest.TestCase):
                     self.assertEqual(attr(j,prefix+'stiffness')==0,name in ('wheel_rl','wheel_rr','left_wheel_joint','right_wheel_joint'))
                     self.assertEqual(attr(j,prefix+'targetVelocity'),0)
                     self.assertEqual(attr(j,prefix+'targetPosition'),0)
+                    if kind in NEW:
+                        self.assertAlmostEqual(attr(j,prefix+'maxForce'),float(joint.findtext('axis/limit/effort')))
+                        self.assertAlmostEqual(attr(j,'physxJoint:maxJointVelocity'),
+                                               math.degrees(float(joint.findtext('axis/limit/velocity'))))
+                    if kind in LEGS:
+                        plugin=next(p for p in m.findall('plugin') if p.findtext('joint_name')==name)
+                        self.assertAlmostEqual(attr(j,prefix+'stiffness'),math.radians(float(plugin.findtext('p_gain'))))
 
     def test_camera_axes_intrinsics_and_lidars(self):
         for k,m in self.models.items():
@@ -164,7 +172,8 @@ if find_spec('pxr') is not None:
                     prims=list(stage.Traverse())
                     self.assertEqual(sum(p.HasAPI(UsdPhysics.RigidBodyAPI) for p in prims),
                                      len(m.findall('link')))
-                    self.assertEqual(sum(p.IsA(UsdGeom.Camera) for p in prims),1)
+                    self.assertEqual(sum(p.IsA(UsdGeom.Camera) for p in prims),
+                                     len(m.findall('.//sensor/camera')))
                     for prim in prims:
                         if prim.IsA(UsdPhysics.Joint):
                             joint=UsdPhysics.Joint(prim)

@@ -10,6 +10,7 @@ import struct
 import xml.etree.ElementTree as ET
 
 from fleet.assemble import SHOWCASE, ROOT, NAME, VEHICLES, vehicle_model, DEFAULT_SCENE, spawn_for, quad_pose_on_car
+from fleet.profiles import NEW
 from .vehicles import _Layer, ident, pose, quat, scalar, vector, linear, write_vehicle
 
 BASE=ROOT/'isaac'
@@ -223,7 +224,7 @@ def write_stage(scene, kind, path, placement=None, config=None, *, dock_start=No
     if kind not in (*VEHICLES,'dock','fleet'):raise ValueError(kind)
     if kind=='fleet':
         if scene!='qinglan' or config or placement:
-            raise ValueError('四款载具展示固定使用全图中心')
+            raise ValueError('八款模型展示固定使用全图中心')
         dz=0.
         members=list(SHOWCASE)
     else:
@@ -254,7 +255,7 @@ def write_stage(scene, kind, path, placement=None, config=None, *, dock_start=No
     for typ,loc in members:
         name=NAME[typ]
         source=ASSETS/(name+'.usda')
-        if typ=='rover' or (typ=='car' and config):
+        if typ=='rover' or (typ in ('car', *NEW) and config):
             model=vehicle_model(typ,config)
             name=model.get('name')
             if name in ('Map','Overview','physicsScene','Sky','Sun','Looks'):
@@ -280,7 +281,7 @@ def generate():
         write_vehicle(vehicle_model(kind),ASSETS/(NAME[kind]+'.usda'))
     demos={}
     for kind,scene in [('rover','bench'),('car','highlands'),('car','cave'),('car','course'),('car','lab'),('quad','aerial'),
-                       ('plane','airport'),('dock','highlands')]:
+                       ('plane','airport'),('dock','highlands'), *((k, DEFAULT_SCENE[k]) for k in NEW)]:
         name='demo_'+kind+'_'+scene
         demos[name]=write_stage(scene,kind,STAGES/(name+'.usda'))
     single_file('highlands',maps['highlands'],BASE/'Qinglan_Highlands.usda')

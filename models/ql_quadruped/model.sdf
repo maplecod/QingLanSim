@@ -1,0 +1,3338 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="ql_quadruped" canonical_link="base_link">
+    <static>false</static>
+    <self_collide>false</self_collide>
+    <link name="base_link">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.008 0 0.009 0 0 0</pose>
+        <mass>9.65</mass>
+        <inertia>
+          <ixx>0.0614552208333</ixx>
+          <iyy>0.320922008333</iyy>
+          <izz>0.333122020833</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="c_shell">
+        <pose>0 0 0.01 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.576 0.202 0.157</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="c_head">
+        <pose>0.318 0 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.115 0.162 0.135</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="c_lidar_seat">
+        <pose>-0.08 0 0.116 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.122 0.121 0.04</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_belly">
+        <pose>0 0 -0.032 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.546 0.184 0.081</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_chassis">
+        <pose>0 0 0.017 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.561 0.196 0.106</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_spine">
+        <pose>-0.015 0 0.071 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.515 0.162 0.074</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_top_plate">
+        <pose>-0.009 0 0.107 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.432 0.114 0.009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.76862745098 0.345098039216 1</ambient>
+          <diffuse>1 0.76862745098 0.345098039216 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_receiver">
+        <pose>-0.08 0 0.123 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.136 0.12 0.026</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_nose">
+        <pose>0.311 0 0.032 0 0.08 0</pose>
+        <geometry>
+          <box>
+            <size>0.131 0.156 0.133</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_nose_cap">
+        <pose>0.311 0 0.089 0 0.16 0</pose>
+        <geometry>
+          <box>
+            <size>0.119 0.144 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.76862745098 0.345098039216 1</ambient>
+          <diffuse>1 0.76862745098 0.345098039216 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_visor">
+        <pose>0.366 0 0.039 0 0.06 0</pose>
+        <geometry>
+          <box>
+            <size>0.038 0.163 0.088</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_jaw">
+        <pose>0.32 0 -0.023 0 -0.27 0</pose>
+        <geometry>
+          <box>
+            <size>0.108 0.143 0.034</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_face_led">
+        <pose>0.387 0 0.012 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.004 0.092 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.349019607843 0.929411764706 0.890196078431 1</ambient>
+          <diffuse>0.349019607843 0.929411764706 0.890196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+          <emissive>0.035 0.46 0.44 1</emissive>
+        </material>
+      </visual>
+      <visual name="v_tail_cap">
+        <pose>-0.277 0 0.017 0 -0.135 0</pose>
+        <geometry>
+          <box>
+            <size>0.071 0.187 0.134</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_charge_panel">
+        <pose>-0.317 0 0.034 0 -0.135 0</pose>
+        <geometry>
+          <box>
+            <size>0.012 0.15 0.078</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_socket">
+        <pose>-0.326 0 0.035 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.025</radius>
+            <length>0.014</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_socket_core">
+        <pose>-0.334 0 0.035 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.018</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.0627450980392 0.0901960784314 0.117647058824 1</ambient>
+          <diffuse>0.0627450980392 0.0901960784314 0.117647058824 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_top_vent_0">
+        <pose>0.042 0 0.113 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.093 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_top_vent_1">
+        <pose>0.064 0 0.113 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.093 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_top_vent_2">
+        <pose>0.086 0 0.113 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.093 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_top_vent_3">
+        <pose>0.108 0 0.113 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.093 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_top_vent_4">
+        <pose>0.13 0 0.113 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.093 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_chamfer">
+        <pose>-0.012 0.085 0.07 0.57 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.527 0.043 0.064</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_panel">
+        <pose>-0.01 0.101 0.004 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.271 0.023 0.092</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_bar">
+        <pose>-0.01 0.115 0.031 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.261 0.01 0.018</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.76862745098 0.345098039216 1</ambient>
+          <diffuse>1 0.76862745098 0.345098039216 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_motor_bus">
+        <pose>0 0.098 -0.053 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.325 0.02 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_id">
+        <pose>0.061 0.114 -0.009 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.081 0.006 0.038</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_led">
+        <pose>0.061 0.119 -0.009 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.059 0.004 0.009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.349019607843 0.929411764706 0.890196078431 1</ambient>
+          <diffuse>0.349019607843 0.929411764706 0.890196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+          <emissive>0.035 0.46 0.44 1</emissive>
+        </material>
+      </visual>
+      <visual name="v_l_brake">
+        <pose>-0.326 0.056 0.035 0 -0.12 0</pose>
+        <geometry>
+          <box>
+            <size>0.006 0.012 0.054</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.988235294118 0.364705882353 0.313725490196 1</ambient>
+          <diffuse>0.988235294118 0.364705882353 0.313725490196 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_brow">
+        <pose>0.355 0.083 0.079 0 0.22 0</pose>
+        <geometry>
+          <box>
+            <size>0.051 0.016 0.039</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_indicator">
+        <pose>0.382 0.081 0.075 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.005 0.013 0.015</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.349019607843 0.929411764706 0.890196078431 1</ambient>
+          <diffuse>0.349019607843 0.929411764706 0.890196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+          <emissive>0.035 0.46 0.44 1</emissive>
+        </material>
+      </visual>
+      <visual name="v_l_intake_0">
+        <pose>-0.109 0.114 -0.01 0 -0.245 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.008 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_intake_1">
+        <pose>-0.084 0.114 -0.01 0 -0.245 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.008 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_intake_2">
+        <pose>-0.059 0.114 -0.01 0 -0.245 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.008 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_intake_3">
+        <pose>-0.034 0.114 -0.01 0 -0.245 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.008 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_handle">
+        <pose>-0.038 0.092 0.125 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.009</radius>
+            <length>0.221</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_foot_0">
+        <pose>-0.147 0.092 0.1 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.012</radius>
+            <length>0.061</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_l_foot_1">
+        <pose>0.071 0.092 0.1 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.012</radius>
+            <length>0.061</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_chamfer">
+        <pose>-0.012 -0.085 0.07 -0.57 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.527 0.043 0.064</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_panel">
+        <pose>-0.01 -0.101 0.004 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.271 0.023 0.092</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_bar">
+        <pose>-0.01 -0.115 0.031 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.261 0.01 0.018</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.76862745098 0.345098039216 1</ambient>
+          <diffuse>1 0.76862745098 0.345098039216 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_motor_bus">
+        <pose>0 -0.098 -0.053 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.325 0.02 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_id">
+        <pose>0.061 -0.114 -0.009 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.081 0.006 0.038</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_led">
+        <pose>0.061 -0.119 -0.009 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.059 0.004 0.009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.349019607843 0.929411764706 0.890196078431 1</ambient>
+          <diffuse>0.349019607843 0.929411764706 0.890196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+          <emissive>0.035 0.46 0.44 1</emissive>
+        </material>
+      </visual>
+      <visual name="v_r_brake">
+        <pose>-0.326 -0.056 0.035 0 -0.12 0</pose>
+        <geometry>
+          <box>
+            <size>0.006 0.012 0.054</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.988235294118 0.364705882353 0.313725490196 1</ambient>
+          <diffuse>0.988235294118 0.364705882353 0.313725490196 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_brow">
+        <pose>0.355 -0.083 0.079 0 0.22 0</pose>
+        <geometry>
+          <box>
+            <size>0.051 0.016 0.039</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_indicator">
+        <pose>0.382 -0.081 0.075 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.005 0.013 0.015</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.349019607843 0.929411764706 0.890196078431 1</ambient>
+          <diffuse>0.349019607843 0.929411764706 0.890196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+          <emissive>0.035 0.46 0.44 1</emissive>
+        </material>
+      </visual>
+      <visual name="v_r_intake_0">
+        <pose>-0.109 -0.114 -0.01 0 -0.245 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.008 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_intake_1">
+        <pose>-0.084 -0.114 -0.01 0 -0.245 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.008 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_intake_2">
+        <pose>-0.059 -0.114 -0.01 0 -0.245 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.008 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_intake_3">
+        <pose>-0.034 -0.114 -0.01 0 -0.245 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.008 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_handle">
+        <pose>-0.038 -0.092 0.125 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.009</radius>
+            <length>0.221</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_foot_0">
+        <pose>-0.147 -0.092 0.1 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.012</radius>
+            <length>0.061</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_r_foot_1">
+        <pose>0.071 -0.092 0.1 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.012</radius>
+            <length>0.061</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_shoe">
+        <pose>-0.08 0 0.141 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.052</radius>
+            <length>0.011</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3176470588 0.3960784314 0.4588235294 1</ambient>
+          <diffuse>0.3176470588 0.3960784314 0.4588235294 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_housing">
+        <pose>-0.08 0 0.169 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.046</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.03137254902 0.4901960784 0.4980392157 1</ambient>
+          <diffuse>0.03137254902 0.4901960784 0.4980392157 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_seal">
+        <pose>-0.08 0 0.192 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.047</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9647058824 0.6745098039 0.1960784314 1</ambient>
+          <diffuse>0.9647058824 0.6745098039 0.1960784314 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_lens_lower">
+        <pose>-0.08 0 0.206 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.044</radius>
+            <length>0.023</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.05490196078 0.1490196078 0.231372549 1</ambient>
+          <diffuse>0.05490196078 0.1490196078 0.231372549 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_lens_upper">
+        <pose>-0.08 0 0.228 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.044</radius>
+            <length>0.011</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.05490196078 0.1490196078 0.231372549 1</ambient>
+          <diffuse>0.05490196078 0.1490196078 0.231372549 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_rim">
+        <pose>-0.08 0 0.235 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.045</radius>
+            <length>0.003</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2823529412 0.7450980392 0.8274509804 1</ambient>
+          <diffuse>0.2823529412 0.7450980392 0.8274509804 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_lid">
+        <pose>-0.08 0 0.24 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.043</radius>
+            <length>0.007</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.1176470588 0.1607843137 0.2 1</ambient>
+          <diffuse>0.1176470588 0.1607843137 0.2 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_label">
+        <pose>-0.08 0 0.244 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.002</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.03137254902 0.4901960784 0.4980392157 1</ambient>
+          <diffuse>0.03137254902 0.4901960784 0.4980392157 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_screw_0">
+        <pose>-0.046 0 0.244 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0024</radius>
+            <length>0.003</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9254901961 0.9411764706 0.9137254902 1</ambient>
+          <diffuse>0.9254901961 0.9411764706 0.9137254902 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_screw_1">
+        <pose>-0.08 0.034 0.244 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0024</radius>
+            <length>0.003</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9254901961 0.9411764706 0.9137254902 1</ambient>
+          <diffuse>0.9254901961 0.9411764706 0.9137254902 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_screw_2">
+        <pose>-0.114 0 0.244 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0024</radius>
+            <length>0.003</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9254901961 0.9411764706 0.9137254902 1</ambient>
+          <diffuse>0.9254901961 0.9411764706 0.9137254902 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_lidar_top_screw_3">
+        <pose>-0.08 -0.034 0.244 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0024</radius>
+            <length>0.003</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9254901961 0.9411764706 0.9137254902 1</ambient>
+          <diffuse>0.9254901961 0.9411764706 0.9137254902 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <sensor name="lidar_top" type="gpu_lidar">
+        <pose>-0.08 0 0.22 0 0 0</pose>
+        <topic>/ql_gz/quadruped/lidar/lidar_top</topic>
+        <gz_frame_id>lidar_top</gz_frame_id>
+        <update_rate>10.0</update_rate>
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159265359</min_angle>
+              <max_angle>3.12413936107</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>16</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.2094395102393</min_angle>
+              <max_angle>0.2094395102393</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.1</min>
+            <max>35.0</max>
+            <resolution>0.005</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0</mean>
+            <stddev>0.008</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+      <visual name="mount_camera_front_frame">
+        <pose>0.3894101907 0 0.0446885008 0 0.1745329252 0</pose>
+        <geometry>
+          <box>
+            <size>0.044 0.144 0.046</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.6274509804 0.7098039216 0.7411764706 1</ambient>
+          <diffuse>0.6274509804 0.7098039216 0.7411764706 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_glass">
+        <pose>0.4110759612 0 0.04086824089 0 0.1745329252 0</pose>
+        <geometry>
+          <box>
+            <size>0.004 0.139 0.04</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.1176470588 0.1607843137 0.2 1</ambient>
+          <diffuse>0.1176470588 0.1607843137 0.2 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_foot">
+        <pose>0.376726661 0 0.02458556383 0 0.1745329252 0</pose>
+        <geometry>
+          <box>
+            <size>0.031 0.058 0.013</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3176470588 0.3960784314 0.4588235294 1</ambient>
+          <diffuse>0.3176470588 0.3960784314 0.4588235294 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_trim_0">
+        <pose>0.4130455767 -0.052 0.04052094453 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.014</radius>
+            <length>0.0026</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.03137254902 0.4901960784 0.4980392157 1</ambient>
+          <diffuse>0.03137254902 0.4901960784 0.4980392157 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_lens_0">
+        <pose>0.4140303845 -0.052 0.04034729636 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.011</radius>
+            <length>0.0018</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.05490196078 0.1490196078 0.231372549 1</ambient>
+          <diffuse>0.05490196078 0.1490196078 0.231372549 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_iris_0">
+        <pose>0.4150151922 -0.052 0.04017364818 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.005</radius>
+            <length>0.0008</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2823529412 0.7450980392 0.8274509804 1</ambient>
+          <diffuse>0.2823529412 0.7450980392 0.8274509804 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_trim_1">
+        <pose>0.4130455767 0 0.04052094453 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.014</radius>
+            <length>0.0026</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.03137254902 0.4901960784 0.4980392157 1</ambient>
+          <diffuse>0.03137254902 0.4901960784 0.4980392157 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_lens_1">
+        <pose>0.4140303845 0 0.04034729636 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.011</radius>
+            <length>0.0018</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.05490196078 0.1490196078 0.231372549 1</ambient>
+          <diffuse>0.05490196078 0.1490196078 0.231372549 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_iris_1">
+        <pose>0.4150151922 0 0.04017364818 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.005</radius>
+            <length>0.0008</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2823529412 0.7450980392 0.8274509804 1</ambient>
+          <diffuse>0.2823529412 0.7450980392 0.8274509804 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_trim_2">
+        <pose>0.4130455767 0.052 0.04052094453 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.014</radius>
+            <length>0.0026</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.03137254902 0.4901960784 0.4980392157 1</ambient>
+          <diffuse>0.03137254902 0.4901960784 0.4980392157 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_lens_2">
+        <pose>0.4140303845 0.052 0.04034729636 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.011</radius>
+            <length>0.0018</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.05490196078 0.1490196078 0.231372549 1</ambient>
+          <diffuse>0.05490196078 0.1490196078 0.231372549 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_iris_2">
+        <pose>0.4150151922 0.052 0.04017364818 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.005</radius>
+            <length>0.0008</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2823529412 0.7450980392 0.8274509804 1</ambient>
+          <diffuse>0.2823529412 0.7450980392 0.8274509804 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <visual name="mount_camera_front_light">
+        <pose>0.4144347622 0.024 0.04839940656 0 1.745329252 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.002</radius>
+            <length>0.002</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9647058824 0.6745098039 0.1960784314 1</ambient>
+          <diffuse>0.9647058824 0.6745098039 0.1960784314 1</diffuse>
+          <specular>0.06 0.06 0.06 1</specular>
+        </material>
+      </visual>
+      <sensor name="camera_front" type="rgbd_camera">
+        <pose>0.416 0 0.04 0 0.1745329251994 0</pose>
+        <topic>/ql_gz/quadruped/depth/camera_front</topic>
+        <gz_frame_id>camera_front_optical</gz_frame_id>
+        <update_rate>20.0</update_rate>
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <camera>
+          <horizontal_fov>1.605702911835</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>10.0</far>
+          </clip>
+          <optical_frame_id>camera_front_optical</optical_frame_id>
+        </camera>
+      </sensor>
+      <sensor name="body_imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>/quadruped/imu</topic>
+        <gz_frame_id>base_link</gz_frame_id>
+        <imu />
+      </sensor>
+    </link>
+    <link name="front_left_hip_roll_link">
+      <pose>0.229 0.097 -0.012 0 0 0</pose>
+      <inertial>
+        <pose>0 0.025 0 0 0 0</pose>
+        <mass>0.665</mass>
+        <inertia>
+          <ixx>0.00113338166667</ixx>
+          <iyy>0.00140741708333</iyy>
+          <izz>0.00129547541667</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_motor">
+        <pose>0 0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.056</radius>
+            <length>0.125</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_housing">
+        <pose>0 0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.055</radius>
+            <length>0.122</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_output">
+        <pose>0 0.043 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.049</radius>
+            <length>0.052</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_end_ring">
+        <pose>0.059 0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.048</radius>
+            <length>0.014</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_end_cap">
+        <pose>0.066 0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.032</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="front_left_hip_roll" type="revolute">
+      <parent>base_link</parent>
+      <child>front_left_hip_roll_link</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.74</lower>
+          <upper>0.74</upper>
+          <effort>40</effort>
+          <velocity>14.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.16</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="front_left_hip_pitch_link">
+      <pose>0.229 0.163 -0.012 0 0 0</pose>
+      <inertial>
+        <pose>-0.037 0 -0.077 0 0 0</pose>
+        <mass>1.09</mass>
+        <inertia>
+          <ixx>0.00502317416667</ixx>
+          <iyy>0.00517795416667</iyy>
+          <izz>0.000922321666667</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_rotor">
+        <pose>0 0 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.06</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_rim">
+        <pose>0 0.037 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0546</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_cap">
+        <pose>0 0.041 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.044399999999999995</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_axle">
+        <pose>0 0.045 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0204</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_0">
+        <pose>0 0.045 -0.0324 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0041400000000000005</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_1">
+        <pose>0 0.045 0.0324 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0041400000000000005</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_leg">
+        <pose>-0.054 0 -0.106 0 -2.67346076971 0</pose>
+        <geometry>
+          <box>
+            <size>0.072 0.057 0.199459269025</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_strut">
+        <pose>-0.0525 0 -0.102 0 -2.66624967142 0</pose>
+        <geometry>
+          <box>
+            <size>0.062 0.052 0.22943626566</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_armour">
+        <pose>-0.0465 0 -0.1045 0 -2.66539340252 0</pose>
+        <geometry>
+          <box>
+            <size>0.069 0.061 0.106892469333</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_stripe">
+        <pose>-0.0365 0.031 -0.1075 0 -2.65667165856 0</pose>
+        <geometry>
+          <box>
+            <size>0.014 0.005 0.105118980208</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.76862745098 0.345098039216 1</ambient>
+          <diffuse>1 0.76862745098 0.345098039216 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_brace">
+        <pose>-0.084 0 -0.098 0 -2.69548710465 0</pose>
+        <geometry>
+          <box>
+            <size>0.016 0.037 0.152970585408</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="front_left_hip_pitch" type="revolute">
+      <parent>front_left_hip_roll_link</parent>
+      <child>front_left_hip_pitch_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.27</lower>
+          <upper>1.33</upper>
+          <effort>54</effort>
+          <velocity>16.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.216</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="front_left_knee_pitch_link">
+      <pose>0.124 0.163 -0.216 0 0 0</pose>
+      <inertial>
+        <pose>0.047 0 -0.094 0 0 0</pose>
+        <mass>0.51</mass>
+        <inertia>
+          <ixx>0.002184925</ixx>
+          <iyy>0.0022284025</iyy>
+          <izz>0.0001863625</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_rotor">
+        <pose>0 0 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.041</radius>
+            <length>0.054</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_rim">
+        <pose>0 0.029 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03731</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_cap">
+        <pose>0 0.033 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.030340000000000002</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_axle">
+        <pose>0 0.037 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.013940000000000001</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_0">
+        <pose>0 0.037 -0.02214 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0028290000000000004</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_1">
+        <pose>0 0.037 0.02214 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0028290000000000004</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_shin">
+        <pose>0.048 0 -0.0935 0 2.65662126296 0</pose>
+        <geometry>
+          <box>
+            <size>0.038 0.035 0.18876705221</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_tibia">
+        <pose>0.0525 0 -0.102 0 2.66624967142 0</pose>
+        <geometry>
+          <box>
+            <size>0.032 0.032 0.22943626566</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_brace">
+        <pose>0.0475 0 -0.0725 0 2.66424727122 0</pose>
+        <geometry>
+          <box>
+            <size>0.024 0.037 0.0979489663039</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_marker">
+        <pose>0.046 0.02 -0.068 0 2.67794504459 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.005 0.06260990337</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_ankle">
+        <pose>0.0875 0 -0.17 0 2.62489751483 0</pose>
+        <geometry>
+          <box>
+            <size>0.043 0.043 0.0506063237155</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_pad">
+        <pose>0.105 0 -0.204 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.04</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <ambient>0.0627450980392 0.0901960784314 0.117647058824 1</ambient>
+          <diffuse>0.0627450980392 0.0901960784314 0.117647058824 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_pad">
+        <pose>0.105 0 -0.204 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.04</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.28</mu>
+              <mu2>1.28</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_trim">
+        <pose>0.105 0 -0.187 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.036</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="front_left_knee_pitch" type="revolute">
+      <parent>front_left_hip_pitch_link</parent>
+      <child>front_left_knee_pitch_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.73</lower>
+          <upper>0.81</upper>
+          <effort>60</effort>
+          <velocity>17.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.24</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rear_left_hip_roll_link">
+      <pose>-0.229 0.097 -0.012 0 0 0</pose>
+      <inertial>
+        <pose>0 0.025 0 0 0 0</pose>
+        <mass>0.665</mass>
+        <inertia>
+          <ixx>0.00113338166667</ixx>
+          <iyy>0.00140741708333</iyy>
+          <izz>0.00129547541667</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_motor">
+        <pose>0 0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.056</radius>
+            <length>0.125</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_housing">
+        <pose>0 0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.055</radius>
+            <length>0.122</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_output">
+        <pose>0 0.043 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.049</radius>
+            <length>0.052</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_end_ring">
+        <pose>0.059 0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.048</radius>
+            <length>0.014</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_end_cap">
+        <pose>0.066 0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.032</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="rear_left_hip_roll" type="revolute">
+      <parent>base_link</parent>
+      <child>rear_left_hip_roll_link</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.74</lower>
+          <upper>0.74</upper>
+          <effort>40</effort>
+          <velocity>14.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.16</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rear_left_hip_pitch_link">
+      <pose>-0.229 0.163 -0.012 0 0 0</pose>
+      <inertial>
+        <pose>-0.037 0 -0.077 0 0 0</pose>
+        <mass>1.09</mass>
+        <inertia>
+          <ixx>0.00502317416667</ixx>
+          <iyy>0.00517795416667</iyy>
+          <izz>0.000922321666667</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_rotor">
+        <pose>0 0 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.06</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_rim">
+        <pose>0 0.037 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0546</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_cap">
+        <pose>0 0.041 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.044399999999999995</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_axle">
+        <pose>0 0.045 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0204</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_0">
+        <pose>0 0.045 -0.0324 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0041400000000000005</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_1">
+        <pose>0 0.045 0.0324 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0041400000000000005</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_leg">
+        <pose>-0.054 0 -0.106 0 -2.67346076971 0</pose>
+        <geometry>
+          <box>
+            <size>0.072 0.057 0.199459269025</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_strut">
+        <pose>-0.0525 0 -0.102 0 -2.66624967142 0</pose>
+        <geometry>
+          <box>
+            <size>0.062 0.052 0.22943626566</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_armour">
+        <pose>-0.0465 0 -0.1045 0 -2.66539340252 0</pose>
+        <geometry>
+          <box>
+            <size>0.069 0.061 0.106892469333</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_stripe">
+        <pose>-0.0365 0.031 -0.1075 0 -2.65667165856 0</pose>
+        <geometry>
+          <box>
+            <size>0.014 0.005 0.105118980208</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.76862745098 0.345098039216 1</ambient>
+          <diffuse>1 0.76862745098 0.345098039216 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_brace">
+        <pose>-0.084 0 -0.098 0 -2.69548710465 0</pose>
+        <geometry>
+          <box>
+            <size>0.016 0.037 0.152970585408</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="rear_left_hip_pitch" type="revolute">
+      <parent>rear_left_hip_roll_link</parent>
+      <child>rear_left_hip_pitch_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.27</lower>
+          <upper>1.33</upper>
+          <effort>54</effort>
+          <velocity>16.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.216</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rear_left_knee_pitch_link">
+      <pose>-0.334 0.163 -0.216 0 0 0</pose>
+      <inertial>
+        <pose>0.047 0 -0.094 0 0 0</pose>
+        <mass>0.51</mass>
+        <inertia>
+          <ixx>0.002184925</ixx>
+          <iyy>0.0022284025</iyy>
+          <izz>0.0001863625</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_rotor">
+        <pose>0 0 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.041</radius>
+            <length>0.054</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_rim">
+        <pose>0 0.029 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03731</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_cap">
+        <pose>0 0.033 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.030340000000000002</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_axle">
+        <pose>0 0.037 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.013940000000000001</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_0">
+        <pose>0 0.037 -0.02214 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0028290000000000004</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_1">
+        <pose>0 0.037 0.02214 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0028290000000000004</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_shin">
+        <pose>0.048 0 -0.0935 0 2.65662126296 0</pose>
+        <geometry>
+          <box>
+            <size>0.038 0.035 0.18876705221</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_tibia">
+        <pose>0.0525 0 -0.102 0 2.66624967142 0</pose>
+        <geometry>
+          <box>
+            <size>0.032 0.032 0.22943626566</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_brace">
+        <pose>0.0475 0 -0.0725 0 2.66424727122 0</pose>
+        <geometry>
+          <box>
+            <size>0.024 0.037 0.0979489663039</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_marker">
+        <pose>0.046 0.02 -0.068 0 2.67794504459 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.005 0.06260990337</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_ankle">
+        <pose>0.0875 0 -0.17 0 2.62489751483 0</pose>
+        <geometry>
+          <box>
+            <size>0.043 0.043 0.0506063237155</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_pad">
+        <pose>0.105 0 -0.204 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.04</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <ambient>0.0627450980392 0.0901960784314 0.117647058824 1</ambient>
+          <diffuse>0.0627450980392 0.0901960784314 0.117647058824 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_pad">
+        <pose>0.105 0 -0.204 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.04</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.28</mu>
+              <mu2>1.28</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_trim">
+        <pose>0.105 0 -0.187 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.036</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="rear_left_knee_pitch" type="revolute">
+      <parent>rear_left_hip_pitch_link</parent>
+      <child>rear_left_knee_pitch_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.73</lower>
+          <upper>0.81</upper>
+          <effort>60</effort>
+          <velocity>17.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.24</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="front_right_hip_roll_link">
+      <pose>0.229 -0.097 -0.012 0 0 0</pose>
+      <inertial>
+        <pose>0 -0.025 0 0 0 0</pose>
+        <mass>0.665</mass>
+        <inertia>
+          <ixx>0.00113338166667</ixx>
+          <iyy>0.00140741708333</iyy>
+          <izz>0.00129547541667</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_motor">
+        <pose>0 -0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.056</radius>
+            <length>0.125</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_housing">
+        <pose>0 -0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.055</radius>
+            <length>0.122</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_output">
+        <pose>0 -0.043 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.049</radius>
+            <length>0.052</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_end_ring">
+        <pose>0.059 -0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.048</radius>
+            <length>0.014</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_end_cap">
+        <pose>0.066 -0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.032</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="front_right_hip_roll" type="revolute">
+      <parent>base_link</parent>
+      <child>front_right_hip_roll_link</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.74</lower>
+          <upper>0.74</upper>
+          <effort>40</effort>
+          <velocity>14.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.16</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="front_right_hip_pitch_link">
+      <pose>0.229 -0.163 -0.012 0 0 0</pose>
+      <inertial>
+        <pose>-0.037 0 -0.077 0 0 0</pose>
+        <mass>1.09</mass>
+        <inertia>
+          <ixx>0.00502317416667</ixx>
+          <iyy>0.00517795416667</iyy>
+          <izz>0.000922321666667</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_rotor">
+        <pose>0 0 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.06</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_rim">
+        <pose>0 -0.037 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0546</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_cap">
+        <pose>0 -0.041 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.044399999999999995</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_axle">
+        <pose>0 -0.045 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0204</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_0">
+        <pose>0 -0.045 -0.0324 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0041400000000000005</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_1">
+        <pose>0 -0.045 0.0324 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0041400000000000005</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_leg">
+        <pose>-0.054 0 -0.106 0 -2.67346076971 0</pose>
+        <geometry>
+          <box>
+            <size>0.072 0.057 0.199459269025</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_strut">
+        <pose>-0.0525 0 -0.102 0 -2.66624967142 0</pose>
+        <geometry>
+          <box>
+            <size>0.062 0.052 0.22943626566</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_armour">
+        <pose>-0.0465 0 -0.1045 0 -2.66539340252 0</pose>
+        <geometry>
+          <box>
+            <size>0.069 0.061 0.106892469333</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_stripe">
+        <pose>-0.0365 -0.031 -0.1075 0 -2.65667165856 0</pose>
+        <geometry>
+          <box>
+            <size>0.014 0.005 0.105118980208</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.76862745098 0.345098039216 1</ambient>
+          <diffuse>1 0.76862745098 0.345098039216 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_brace">
+        <pose>-0.084 0 -0.098 0 -2.69548710465 0</pose>
+        <geometry>
+          <box>
+            <size>0.016 0.037 0.152970585408</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="front_right_hip_pitch" type="revolute">
+      <parent>front_right_hip_roll_link</parent>
+      <child>front_right_hip_pitch_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.27</lower>
+          <upper>1.33</upper>
+          <effort>54</effort>
+          <velocity>16.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.216</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="front_right_knee_pitch_link">
+      <pose>0.124 -0.163 -0.216 0 0 0</pose>
+      <inertial>
+        <pose>0.047 0 -0.094 0 0 0</pose>
+        <mass>0.51</mass>
+        <inertia>
+          <ixx>0.002184925</ixx>
+          <iyy>0.0022284025</iyy>
+          <izz>0.0001863625</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_rotor">
+        <pose>0 0 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.041</radius>
+            <length>0.054</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_rim">
+        <pose>0 -0.029 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03731</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_cap">
+        <pose>0 -0.033 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.030340000000000002</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_axle">
+        <pose>0 -0.037 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.013940000000000001</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_0">
+        <pose>0 -0.037 -0.02214 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0028290000000000004</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_1">
+        <pose>0 -0.037 0.02214 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0028290000000000004</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_shin">
+        <pose>0.048 0 -0.0935 0 2.65662126296 0</pose>
+        <geometry>
+          <box>
+            <size>0.038 0.035 0.18876705221</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_tibia">
+        <pose>0.0525 0 -0.102 0 2.66624967142 0</pose>
+        <geometry>
+          <box>
+            <size>0.032 0.032 0.22943626566</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_brace">
+        <pose>0.0475 0 -0.0725 0 2.66424727122 0</pose>
+        <geometry>
+          <box>
+            <size>0.024 0.037 0.0979489663039</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_marker">
+        <pose>0.046 -0.02 -0.068 0 2.67794504459 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.005 0.06260990337</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_ankle">
+        <pose>0.0875 0 -0.17 0 2.62489751483 0</pose>
+        <geometry>
+          <box>
+            <size>0.043 0.043 0.0506063237155</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_pad">
+        <pose>0.105 0 -0.204 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.04</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <ambient>0.0627450980392 0.0901960784314 0.117647058824 1</ambient>
+          <diffuse>0.0627450980392 0.0901960784314 0.117647058824 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_pad">
+        <pose>0.105 0 -0.204 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.04</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.28</mu>
+              <mu2>1.28</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_trim">
+        <pose>0.105 0 -0.187 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.036</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="front_right_knee_pitch" type="revolute">
+      <parent>front_right_hip_pitch_link</parent>
+      <child>front_right_knee_pitch_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.73</lower>
+          <upper>0.81</upper>
+          <effort>60</effort>
+          <velocity>17.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.24</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rear_right_hip_roll_link">
+      <pose>-0.229 -0.097 -0.012 0 0 0</pose>
+      <inertial>
+        <pose>0 -0.025 0 0 0 0</pose>
+        <mass>0.665</mass>
+        <inertia>
+          <ixx>0.00113338166667</ixx>
+          <iyy>0.00140741708333</iyy>
+          <izz>0.00129547541667</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_motor">
+        <pose>0 -0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.056</radius>
+            <length>0.125</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_housing">
+        <pose>0 -0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.055</radius>
+            <length>0.122</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_output">
+        <pose>0 -0.043 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.049</radius>
+            <length>0.052</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_end_ring">
+        <pose>0.059 -0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.048</radius>
+            <length>0.014</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_end_cap">
+        <pose>0.066 -0.012 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.032</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="rear_right_hip_roll" type="revolute">
+      <parent>base_link</parent>
+      <child>rear_right_hip_roll_link</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.74</lower>
+          <upper>0.74</upper>
+          <effort>40</effort>
+          <velocity>14.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.16</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rear_right_hip_pitch_link">
+      <pose>-0.229 -0.163 -0.012 0 0 0</pose>
+      <inertial>
+        <pose>-0.037 0 -0.077 0 0 0</pose>
+        <mass>1.09</mass>
+        <inertia>
+          <ixx>0.00502317416667</ixx>
+          <iyy>0.00517795416667</iyy>
+          <izz>0.000922321666667</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_rotor">
+        <pose>0 0 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.06</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_rim">
+        <pose>0 -0.037 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0546</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_cap">
+        <pose>0 -0.041 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.044399999999999995</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_axle">
+        <pose>0 -0.045 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0204</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_0">
+        <pose>0 -0.045 -0.0324 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0041400000000000005</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_1">
+        <pose>0 -0.045 0.0324 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0041400000000000005</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_leg">
+        <pose>-0.054 0 -0.106 0 -2.67346076971 0</pose>
+        <geometry>
+          <box>
+            <size>0.072 0.057 0.199459269025</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_strut">
+        <pose>-0.0525 0 -0.102 0 -2.66624967142 0</pose>
+        <geometry>
+          <box>
+            <size>0.062 0.052 0.22943626566</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_armour">
+        <pose>-0.0465 0 -0.1045 0 -2.66539340252 0</pose>
+        <geometry>
+          <box>
+            <size>0.069 0.061 0.106892469333</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_stripe">
+        <pose>-0.0365 -0.031 -0.1075 0 -2.65667165856 0</pose>
+        <geometry>
+          <box>
+            <size>0.014 0.005 0.105118980208</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.76862745098 0.345098039216 1</ambient>
+          <diffuse>1 0.76862745098 0.345098039216 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_brace">
+        <pose>-0.084 0 -0.098 0 -2.69548710465 0</pose>
+        <geometry>
+          <box>
+            <size>0.016 0.037 0.152970585408</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="rear_right_hip_pitch" type="revolute">
+      <parent>rear_right_hip_roll_link</parent>
+      <child>rear_right_hip_pitch_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.27</lower>
+          <upper>1.33</upper>
+          <effort>54</effort>
+          <velocity>16.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.216</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rear_right_knee_pitch_link">
+      <pose>-0.334 -0.163 -0.216 0 0 0</pose>
+      <inertial>
+        <pose>0.047 0 -0.094 0 0 0</pose>
+        <mass>0.51</mass>
+        <inertia>
+          <ixx>0.002184925</ixx>
+          <iyy>0.0022284025</iyy>
+          <izz>0.0001863625</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="v_rotor">
+        <pose>0 0 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.041</radius>
+            <length>0.054</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_rim">
+        <pose>0 -0.029 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03731</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_cap">
+        <pose>0 -0.033 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.030340000000000002</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_axle">
+        <pose>0 -0.037 0 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.013940000000000001</radius>
+            <length>0.005</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.0666666666667 0.137254901961 0.196078431373 1</ambient>
+          <diffuse>0.0666666666667 0.137254901961 0.196078431373 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_0">
+        <pose>0 -0.037 -0.02214 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0028290000000000004</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_bolt_1">
+        <pose>0 -0.037 0.02214 -1.57079632679 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0028290000000000004</radius>
+            <length>0.004</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_shin">
+        <pose>0.048 0 -0.0935 0 2.65662126296 0</pose>
+        <geometry>
+          <box>
+            <size>0.038 0.035 0.18876705221</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.75</mu>
+              <mu2>0.75</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_tibia">
+        <pose>0.0525 0 -0.102 0 2.66624967142 0</pose>
+        <geometry>
+          <box>
+            <size>0.032 0.032 0.22943626566</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.129411764706 0.21568627451 0.290196078431 1</ambient>
+          <diffuse>0.129411764706 0.21568627451 0.290196078431 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_brace">
+        <pose>0.0475 0 -0.0725 0 2.66424727122 0</pose>
+        <geometry>
+          <box>
+            <size>0.024 0.037 0.0979489663039</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.725490196078 0.796078431373 0.83137254902 1</ambient>
+          <diffuse>0.725490196078 0.796078431373 0.83137254902 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_marker">
+        <pose>0.046 -0.02 -0.068 0 2.67794504459 0</pose>
+        <geometry>
+          <box>
+            <size>0.011 0.005 0.06260990337</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_ankle">
+        <pose>0.0875 0 -0.17 0 2.62489751483 0</pose>
+        <geometry>
+          <box>
+            <size>0.043 0.043 0.0506063237155</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.407843137255 0.501960784314 0.572549019608 1</ambient>
+          <diffuse>0.407843137255 0.501960784314 0.572549019608 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <visual name="v_pad">
+        <pose>0.105 0 -0.204 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.04</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <ambient>0.0627450980392 0.0901960784314 0.117647058824 1</ambient>
+          <diffuse>0.0627450980392 0.0901960784314 0.117647058824 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+      <collision name="c_pad">
+        <pose>0.105 0 -0.204 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.04</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.28</mu>
+              <mu2>1.28</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="v_trim">
+        <pose>0.105 0 -0.187 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.036</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.956862745098 0.564705882353 0.149019607843 1</ambient>
+          <diffuse>0.956862745098 0.564705882353 0.149019607843 1</diffuse>
+          <specular>0.10 0.12 0.14 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="rear_right_knee_pitch" type="revolute">
+      <parent>rear_right_hip_pitch_link</parent>
+      <child>rear_right_knee_pitch_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.73</lower>
+          <upper>0.81</upper>
+          <effort>60</effort>
+          <velocity>17.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.24</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_left_hip_roll</joint_name>
+      <topic>/quadruped/actuator/front_left_hip_roll</topic>
+      <p_gain>320.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>7.6</d_gain>
+      <cmd_min>-40.0</cmd_min>
+      <cmd_max>40.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_left_hip_pitch</joint_name>
+      <topic>/quadruped/actuator/front_left_hip_pitch</topic>
+      <p_gain>432.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>10.26</d_gain>
+      <cmd_min>-54.0</cmd_min>
+      <cmd_max>54.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_left_knee_pitch</joint_name>
+      <topic>/quadruped/actuator/front_left_knee_pitch</topic>
+      <p_gain>480.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>11.4</d_gain>
+      <cmd_min>-60.0</cmd_min>
+      <cmd_max>60.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_left_hip_roll</joint_name>
+      <topic>/quadruped/actuator/rear_left_hip_roll</topic>
+      <p_gain>320.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>7.6</d_gain>
+      <cmd_min>-40.0</cmd_min>
+      <cmd_max>40.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_left_hip_pitch</joint_name>
+      <topic>/quadruped/actuator/rear_left_hip_pitch</topic>
+      <p_gain>432.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>10.26</d_gain>
+      <cmd_min>-54.0</cmd_min>
+      <cmd_max>54.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_left_knee_pitch</joint_name>
+      <topic>/quadruped/actuator/rear_left_knee_pitch</topic>
+      <p_gain>480.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>11.4</d_gain>
+      <cmd_min>-60.0</cmd_min>
+      <cmd_max>60.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_right_hip_roll</joint_name>
+      <topic>/quadruped/actuator/front_right_hip_roll</topic>
+      <p_gain>320.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>7.6</d_gain>
+      <cmd_min>-40.0</cmd_min>
+      <cmd_max>40.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_right_hip_pitch</joint_name>
+      <topic>/quadruped/actuator/front_right_hip_pitch</topic>
+      <p_gain>432.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>10.26</d_gain>
+      <cmd_min>-54.0</cmd_min>
+      <cmd_max>54.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_right_knee_pitch</joint_name>
+      <topic>/quadruped/actuator/front_right_knee_pitch</topic>
+      <p_gain>480.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>11.4</d_gain>
+      <cmd_min>-60.0</cmd_min>
+      <cmd_max>60.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_right_hip_roll</joint_name>
+      <topic>/quadruped/actuator/rear_right_hip_roll</topic>
+      <p_gain>320.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>7.6</d_gain>
+      <cmd_min>-40.0</cmd_min>
+      <cmd_max>40.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_right_hip_pitch</joint_name>
+      <topic>/quadruped/actuator/rear_right_hip_pitch</topic>
+      <p_gain>432.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>10.26</d_gain>
+      <cmd_min>-54.0</cmd_min>
+      <cmd_max>54.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_right_knee_pitch</joint_name>
+      <topic>/quadruped/actuator/rear_right_knee_pitch</topic>
+      <p_gain>480.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>11.4</d_gain>
+      <cmd_min>-60.0</cmd_min>
+      <cmd_max>60.0</cmd_max>
+      <initial_position>0.0</initial_position>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/quadruped/joint_states</topic>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <odom_topic>/quadruped/odom</odom_topic>
+      <tf_topic>/quadruped/tf</tf_topic>
+      <dimensions>3</dimensions>
+    </plugin>
+  </model>
+</sdf>

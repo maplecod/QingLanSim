@@ -1,23 +1,31 @@
 # 青岚 · Gazebo 与 Isaac Sim 双平台仿真
 
-> **ROS 1 Noetic / Gazebo 11 Classic** 请先看[原生启动和使用方法](ROS1.md)。使用 `python3 run.py rover --ros1` 等命令。下文原有的 ROS 2 命令适用于 Harmonic 或 Isaac Sim。
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+>
+> 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
 [工作空间首页](../README.md) · [离线总览](../青岚仿真指南.html) ·　[双平台运行指南](DUAL_SIM.md) · [越野与洞穴交互地图](previews/Terrain_3D.html) · [单文件 USD 试验区](../isaac/Qinglan_Highlands.usda)
 
 ![越野区实景几何、洞穴入口和洞内剖面](images/Terrain_View.jpg)
 
-现在可在两个平台使用相同的地图、模型尺寸、传感器外参、四轮控制算法和 ROS 2 话题。Isaac Sim 入口为 `run_isaac.py`。双轮与四轮车采用 PhysX，飞行器由 Gazebo 和 PX4 解算后同步到 Isaac Sim。下面原有的 `run.py` 命令用于 Gazebo。
+现在可在两个平台使用相同的地图、模型尺寸、传感器外参、四轮控制算法和 ROS 2 话题。Isaac Sim 入口为 `run_isaac.py`。六款地面模型采用 PhysX，飞行器由 Gazebo 和 PX4 解算后同步到 Isaac Sim。下面原有的 `run.py` 命令用于 Gazebo。
 
 ## 已有载具
 
-![四款载具的 SDF 外观与传感器](images/Fleet_All.jpg)
+![八款模型的 SDF 外观与传感器](images/Fleet_Eight.jpg)
 
-统一入口 `run.py` 负责装配四款载具。可使用单车、单机和车机联合场景，切换前先退出上一个实例。`python3 run.py fleet` 在完整地图中央静态陈列全部四款载具，便于比较真实尺寸。**双击 [Fleet_3D.html](previews/Fleet_3D.html)** 可在本地浏览器检查外观、刚体、碰撞体和传感器位置。网页不运行飞控或物理引擎。
+[轿车、越野车、人形机器人和机器狗的配置与使用方法](EMBODIED.md)包含 ROS 1、ROS 2、关节限位和姿态示例。
+
+统一入口 `run.py` 负责装配八款模型。可使用单车、单机和车机联合场景，切换前先退出上一个实例。`python3 run.py fleet` 在完整地图中央静态陈列全部八款模型，便于比较真实尺寸。**双击 [Fleet_3D.html](previews/Fleet_3D.html)** 可在本地浏览器检查外观、刚体、碰撞体和传感器位置。网页不运行飞控或物理引擎。
 
 | 入口 | 模型 | 控制方式 | 默认地图和位置，单位 m |
 |---|---|---|---|
 | `rover` | [qinglan_rover](../models/qinglan_rover/model.sdf) | [双轮差速驱动](ROVER.md)，接收 `/rover/cmd_vel` | `bench` 标定场，(0, 0, 0.015) |
 | `car` | [ql_car](../models/ql_car/model.sdf) | 自编 ROS 2 阿克曼控制器，前轮转向，双后轮独立驱动 | `lab` 试验场，(20, 78, 0.015) |
+| `sedan` | [ql_sedan](../models/ql_sedan/model.sdf) | 后轮驱动，阿克曼转向 | `starter`，(0, 0, 0.015) |
+| `offroad` | [ql_offroad](../models/ql_offroad/model.sdf) | 高底盘，阿克曼转向 | `starter`，(0, 0, 0.015) |
+| `humanoid` | [ql_humanoid](../models/ql_humanoid/model.sdf) | 26 关节位置伺服 | `starter`，(0, 0, 0.895) |
+| `quadruped` | [ql_quadruped](../models/ql_quadruped/model.sdf) | 12 关节位置伺服 | `starter`，(0, 0, 0.475) |
 | `quad` | [ql_quad](../models/ql_quad/model.sdf) | PX4 SITL，4001，X500 配置 | `aerial` 穿越场 H 点，(24, 72, 0.312) |
 | `plane` | [ql_plane](../models/ql_plane/model.sdf) | PX4 SITL，4003，RC Cessna 配置 | `airport` 跑道中心线，(−480, 0, 0.197) |
 
@@ -95,7 +103,7 @@ gz topic -e -t /plane/gimbal/joint_states -n 1
 
 ## 1　第一次运行
 
-使用 Ubuntu 24.04、系统 Python 3.12、Gazebo Harmonic（gz-sim 8）。两款地面车辆还使用 ROS 2 Jazzy。飞行器使用本机编译的 PX4 SITL，按 PX4 v1.16 的 Gazebo 机型编号配置。另需本机有图形环境或可用的离屏渲染驱动。下方命令均在工程根目录执行。
+使用 Ubuntu 24.04、系统 Python 3.12、Gazebo Harmonic（gz-sim 8）。六款地面模型默认接入 ROS 2 Jazzy。飞行器使用本机编译的 PX4 SITL，按 PX4 v1.16 的 Gazebo 机型编号配置。另需本机有图形环境或可用的离屏渲染驱动。下方命令均在工程根目录执行。
 
 ### 双轮差速车
 
@@ -106,7 +114,7 @@ gz topic -e -t /plane/gimbal/joint_states -n 1
 已配置 ROS 2 Jazzy 软件源的系统可用以下命令补齐运行依赖。若已有相应软件包可直接加载 ROS 环境。
 
 ```bash
-sudo apt install ros-jazzy-ros-gz ros-jazzy-tf2-ros ros-jazzy-rclpy python3-numpy
+sudo apt install ros-jazzy-ros-gz ros-jazzy-tf2-ros ros-jazzy-tf2-ros-py ros-jazzy-rclpy python3-numpy
 source /opt/ros/jazzy/setup.bash
 python3 run.py car
 ```
@@ -235,7 +243,7 @@ python3 run.py plane --generate-only output/plane
 
 `--headless` 使用无 GUI 的 EGL 渲染。只运行模型可用 `--gazebo-only`。全图磁盘和显卡负荷较高，可增加 `--timeout 180` 延长飞行器启动等待时间。导出目录中的 `sim.sdf` 使用本机绝对网格路径，迁移电脑时请携带完整工程，并在目标机重新导出。预先生成的 `worlds/demo_*.sdf` 使用相对路径。
 
-Gazebo 启动器会根据配置临时装配世界。以下命令从根目录重建并核对地图和四款载具。离线检查需要 Python 3.11 或更高版本和 NumPy。
+Gazebo 启动器会根据配置临时装配世界。以下命令从根目录重建并核对地图和八款模型。离线检查需要 Python 3.11 或更高版本和 NumPy。
 
 ```bash
 python3 workspace.py build

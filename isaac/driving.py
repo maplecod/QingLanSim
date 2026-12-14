@@ -1,4 +1,4 @@
-"""Isaac Sim 车辆适配。阿克曼车、差速车共用位姿反馈和 ROS 2 里程计。"""
+"""Isaac Sim 地面平台。由 PhysX 实际刚体位姿计算里程计、关节状态与 TF。"""
 import math
 import time
 from fleet.controller import Controller, CHANNELS
@@ -37,98 +37,200 @@ def wheel_rates(linear,angular):
     return (linear-delta)/RADIUS,(linear+delta)/RADIUS
 
 
-class Driver:
-    def __init__(self,stage,config,node,*,rover=False):
-        from pxr import UsdPhysics
-        self.rover=rover
-        vehicle=config['vehicle']
-        if rover:
-            self.ctrl=RoverController(vehicle)
-            namespace='/rover'
-            name=vehicle['name']
-            joints=('left_wheel_joint','right_wheel_joint')
-        else:
-            self.ctrl=Controller(vehicle)
-            namespace='/car'
-            name='ql_car'
-            joints=CHANNELS
-        base='/World/'+name+'/'
-        self.body=stage.GetPrimAtPath(base+'base_link')
-        if not self.body:raise RuntimeError('缺少底盘刚体 '+base+'base_link')
-        self.prev=None
-        self.origin=None
-        self.node=node
-        self.act=[]
-        for i,name in enumerate(joints):
-            prim=stage.GetPrimAtPath(base+'Joints/'+name)
-            drive=UsdPhysics.DriveAPI.Get(prim,'angular')
-            if not drive:raise RuntimeError('缺少关节驱动 '+name)
-            self.act.append(drive.GetTargetPositionAttr() if not rover and i<2 else drive.GetTargetVelocityAttr())
-        if node is None:return
-        from geometry_msgs.msg import Twist
-        from nav_msgs.msg import Odometry
-        from std_msgs.msg import Float64
-        from tf2_msgs.msg import TFMessage
-        self.sub=node.create_subscription(Twist,velocity('rover' if rover else 'car').topic,self.command,1)
-        self.odom=node.create_publisher(Odometry,namespace+'/odom',8)
-        self.tf=node.create_publisher(TFMessage,'/tf',10)
-        self.targets=[] if rover else [node.create_publisher(Float64,'/car/actuator/'+n,1) for n in CHANNELS]
+def body_pose(cache, prim):
+    matrix = cache.GetLocalToWorldTransform(prim)
+    rotation = matrix.ExtractRotationQuat().GetNormalized()
+    return tuple(matrix.ExtractTranslation()), (rotation.GetReal(), *rotation.GetImaginary())
 
-    def command(self,msg):
-        self.ctrl.command(msg.linear.x,msg.angular.z,time.monotonic())
+
+def angular_drive(stage, base, name):
+    from pxr import UsdPhysics
+    prim = stage.GetPrimAtPath(base + "Joints/" + name)
+    drive = UsdPhysics.DriveAPI.Get(prim, "angular") if prim else None
+    if not drive:
+        raise RuntimeError("缺少关节驱动 " + name)
+    return drive
+
+
+class _GroundBody:
+    def __init__(self, stage, name, kind, node):
+        self.kind = kind
+        self.base = "/World/" + name + "/"
+        self.body = stage.GetPrimAtPath(self.base + "base_link")
+        if not self.body:
+            raise RuntimeError("缺少根刚体 " + self.base + "base_link")
+        self.prev = self.origin = None
+        self.node = node
+        if node is not None:
+            from nav_msgs.msg import Odometry
+            from tf2_msgs.msg import TFMessage
+            self.odom = node.create_publisher(Odometry, "/" + kind + "/odom", 8)
+            self.tf = node.create_publisher(TFMessage, "/tf", 10)
+
+    def sample(self, cache, sim):
+        pos, q = body_pose(cache, self.body)
+        current = sim, pos, q
+        if self.origin is None or (self.prev and self.prev[0] > sim):
+            self.origin = pos, q
+        lin, ang = feedback(self.prev, current)
+        self.prev = current
+        return pos, q, lin, ang
+
+    def publish(self, sim, pos, q, lin, ang, map_publisher, transforms=()):
+        """同一次物理采样同时生成地图位姿、里程计和 TF。内部 wxyz，ROS 为 xyzw。"""
+        from nav_msgs.msg import Odometry
+        from tf2_msgs.msg import TFMessage
+        from .sensing import _tf, _stamp
+        body, rot = relative_pose(self.origin, pos, q) if self.kind == "rover" else (pos, q)
+        stamp = _stamp(round(sim*1e9))
+        tf = _tf("odom", "base_link", body, (*rot[1:], rot[0]), stamp)
+        msg = Odometry()
+        msg.header = tf.header
+        msg.child_frame_id = "base_link"
+        msg.pose.pose.position.x, msg.pose.pose.position.y, msg.pose.pose.position.z = map(float, body)
+        msg.pose.pose.orientation = tf.transform.rotation
+        for attr, values in ((msg.twist.twist.linear, lin), (msg.twist.twist.angular, ang)):
+            attr.x, attr.y, attr.z = map(float, values)
+        self.odom.publish(msg)
+        self.tf.publish(TFMessage(transforms=[tf, *transforms]))
+        if map_publisher is not None:
+            world_pose = (*pos, *q[1:], q[0])
+            odom_pose = (*body, *rot[1:], rot[0])
+            map_publisher.publish_world(self.kind, stamp, world_pose, odom_pose)
+        return stamp
+
+
+class Driver(_GroundBody):
+    """差速车与三款阿克曼车辆的关节驱动。"""
+    def __init__(self, stage, config, node, *, rover=False):
+        self.rover = rover
+        vehicle = config["vehicle"]
+        kind = "rover" if rover else vehicle.get("kind", "car")
+        super().__init__(stage, vehicle.get("name", "ql_" + kind), kind, node)
+        self.ctrl = RoverController(vehicle) if rover else Controller(vehicle)
+        self.act = []
+        joints = ("left_wheel_joint", "right_wheel_joint") if rover else CHANNELS
+        for i, name in enumerate(joints):
+            drive = angular_drive(stage, self.base, name)
+            self.act.append(drive.GetTargetPositionAttr() if not rover and i < 2 else drive.GetTargetVelocityAttr())
+        if node is None:
+            return
+        from geometry_msgs.msg import Twist
+        from std_msgs.msg import Float64
+        self.sub = node.create_subscription(Twist, velocity(kind).topic, self.command, 1)
+        self.targets = [] if rover else [node.create_publisher(Float64, f"/{kind}/actuator/{n}", 1)
+                                         for n in CHANNELS]
+
+    def command(self, msg):
+        self.ctrl.command(msg.linear.x, msg.angular.z, time.monotonic())
 
     def hold(self):
         self.ctrl.reset()
-        self.prev=None
-        for a in self.act:a.Set(0.)
+        self.prev = None
+        for attr in self.act:
+            attr.Set(0.)
 
-    def tick(self,sim,vtest=None,*,map_publisher=None):
+    def tick(self, sim, vtest=None, *, map_publisher=None):
         from pxr import UsdGeom
-        m=UsdGeom.XformCache().GetLocalToWorldTransform(self.body)
-        rot=m.ExtractRotationQuat().GetNormalized()
-        pos=tuple(m.ExtractTranslation())
-        q=(rot.GetReal(),*rot.GetImaginary())
-        sample=sim,pos,q
-        if self.origin is None or (self.prev and self.prev[0]>sim):
-            self.origin=(pos,q)
-        lin,ang=feedback(self.prev,sample)
-        self.prev=sample
-        wall=time.monotonic()
+        pos, q, lin, ang = self.sample(UsdGeom.XformCache(), sim)
+        wall = time.monotonic()
         if self.rover:
-            # 与 Gazebo 共用速度限幅和稳态时钟看门狗。自检只使用低速直行指令。
-            v,w=self.ctrl.sample(wall)
-            if vtest is not None:v,w=min(vtest,self.ctrl.cfg['max_linear']),0.
-            outputs=wheel_rates(v,w)
+            v, w = self.ctrl.sample(wall)
+            if vtest is not None:
+                v, w = min(vtest, self.ctrl.cfg["max_linear"]), 0.
+            outputs = wheel_rates(v, w)
         else:
-            if vtest is not None:self.ctrl.command(vtest,0.,wall)
-            outputs=self.ctrl.feedback(lin[0],ang[2],sim,wall).outputs()
-        # SDF 和控制器使用 rad，USD 关节按度及度每秒操作。
-        for attr,val in zip(self.act,outputs,strict=True):
+            if vtest is not None:
+                self.ctrl.command(vtest, 0., wall)
+            outputs = self.ctrl.feedback(lin[0], ang[2], sim, wall).outputs()
+        # SDF、ROS 控制器使用 rad，USD 使用度和度每秒。
+        for attr, val in zip(self.act, outputs, strict=True):
             attr.Set(math.degrees(val))
         if self.node is not None:
-            body,rot=relative_pose(self.origin,pos,q) if self.rover else (pos,q)
-            stamp=self.publish(sim,body,rot,lin,ang,outputs)
-            if map_publisher is not None:
-                # 世界位姿与里程计使用同一帧 USD 数据。驱动内部 wxyz，ROS 为 xyzw。
-                world_pose=(*pos,*q[1:],q[0])
-                odom_pose=(*body,*rot[1:],rot[0])
-                map_publisher.publish_world('rover' if self.rover else 'car',stamp,world_pose,odom_pose)
+            from std_msgs.msg import Float64
+            self.publish(sim, pos, q, lin, ang, map_publisher)
+            for pub, v in zip(self.targets, outputs):
+                pub.publish(Float64(data=float(v)))
         return pos
 
-    def publish(self,sim,pos,q,lin,ang,outputs):
-        from nav_msgs.msg import Odometry
-        from tf2_msgs.msg import TFMessage
-        from std_msgs.msg import Float64
-        from .sensing import _tf,_stamp
-        tf=_tf('odom','base_link',pos,(*q[1:],q[0]),_stamp(round(sim*1e9)))
-        msg=Odometry()
-        msg.header=tf.header
-        msg.child_frame_id='base_link'
-        msg.pose.pose.position.x,msg.pose.pose.position.y,msg.pose.pose.position.z=map(float,pos)
-        msg.pose.pose.orientation=tf.transform.rotation
-        for attr,values in ((msg.twist.twist.linear,lin),(msg.twist.twist.angular,ang)):
-            attr.x,attr.y,attr.z=map(float,values)
-        self.odom.publish(msg)
-        self.tf.publish(TFMessage(transforms=[tf]))
-        for pub,v in zip(self.targets,outputs):pub.publish(Float64(data=float(v)))
-        return tf.header.stamp
+
+def joint_angle(rotation, axis):
+    """零位父子轴对齐。取相对四元数在关节轴上的转角，消除四元数符号跳变。"""
+    dot = sum(v * a for v, a in zip(rotation[1:], axis, strict=True))
+    return math.remainder(2 * math.atan2(dot, rotation[0]), math.tau)
+
+
+class LeggedDriver(_GroundBody):
+    """足式平台的物理位置伺服。基座自由运动，关节反馈来自实际姿态。"""
+    def __init__(self, stage, kind, node):
+        from fleet.articulation import joint_table
+        super().__init__(stage, "ql_" + kind, kind, node)
+        self.table = joint_table(kind)
+        self.links = {}
+        self.drives = {}
+        for j in self.table:
+            name = j["name"]
+            child = j["child"]
+            prim = stage.GetPrimAtPath(self.base + child)
+            if not prim:
+                raise RuntimeError("缺少关节子刚体 " + child)
+            self.links[child] = prim
+            self.drives[name] = angular_drive(stage, self.base, name).GetTargetPositionAttr()
+        self.hold()
+        if node is not None:
+            from sensor_msgs.msg import JointState
+            self.sub = node.create_subscription(JointState, f"/{kind}/joint_targets", self.command, 1)
+            self.states = node.create_publisher(JointState, f"/{kind}/joint_states", 5)
+
+    def command(self, msg):
+        from fleet.articulation import update_targets
+        try:
+            self.targets = update_targets(self.table, self.targets, msg.name, msg.position)
+        except ValueError as error:
+            self.node.get_logger().warning(str(error), throttle_duration_sec=2.)
+
+    def hold(self):
+        self.prev = self.previous_angles = None
+        self.targets = dict.fromkeys(self.drives, 0.)
+        self.request = self.targets.copy()
+        for attr in self.drives.values():
+            attr.Set(0.)
+
+    def tick(self, sim, vtest=None, *, map_publisher=None):
+        from pxr import UsdGeom
+        if self.prev and sim < self.prev[0]:
+            self.hold()
+        dt = sim - self.prev[0] if self.prev else 0.
+        cache = UsdGeom.XformCache()
+        pos, q, lin, ang = self.sample(cache, sim)
+        for j in self.table:
+            name = j["name"]
+            step = j["velocity"] * min(.1, max(0., dt))
+            error = self.targets[name] - self.request[name]
+            if error == 0. or step == 0.:
+                continue
+            self.request[name] += max(-step, min(step, error))
+            self.drives[name].Set(math.degrees(self.request[name]))
+        if self.node is None:
+            return pos
+        from sensor_msgs.msg import JointState
+        from .sensing import _tf, _stamp
+        poses = {name: body_pose(cache, prim) for name, prim in self.links.items()}
+        poses["base_link"] = pos, q
+        stamp = _stamp(round(sim*1e9))
+        transforms, angles = [], []
+        for j in self.table:
+            parent, child = j["parent"], j["child"]
+            xyz, rot = relative_pose(poses[parent], *poses[child])
+            transforms.append(_tf(parent, child, xyz, (*rot[1:], rot[0]), stamp))
+            angles.append(joint_angle(rot, j["axis"]))
+        msg = JointState()
+        msg.header.stamp = self.publish(sim, pos, q, lin, ang, map_publisher, transforms)
+        msg.name = [j["name"] for j in self.table]
+        msg.position = angles
+        if self.previous_angles is not None and 0. < dt <= .4:
+            msg.velocity = [math.remainder(a-b, math.tau)/dt
+                            for a, b in zip(angles, self.previous_angles, strict=True)]
+        self.previous_angles = angles
+        self.states.publish(msg)
+        return pos

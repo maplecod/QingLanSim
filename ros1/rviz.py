@@ -1,10 +1,11 @@
 """由装配时的真实设备清单生成 RViz 1 配置。JSON 也是合法 YAML。"""
 from qinglan_io.channels import aircraft
 from qinglan_io.compat import manifest
+from . import GROUND, NEW
 
 
 def layout(members, cfg, fixed, no_map_tf):
-    ground = next((k for k, _ in members if k in ("rover", "car")), None)
+    ground = next((k for k, _ in members if k in GROUND), None)
     base = "base_link" if ground and not fixed else "world"
     ds = [{"Class": "rviz/Grid", "Name": "Grid", "Enabled": True, "Cell Size": 1.0},
           {"Class": "rviz/TF", "Name": "TF", "Enabled": True, "Show Names": True}]
@@ -18,7 +19,7 @@ def layout(members, cfg, fixed, no_map_tf):
             ports = channels(cfg)
         else:
             from fleet.bridge import channels
-            ports = channels(cfg)
+            ports = channels(cfg, kind)
         for row in manifest(ports, sensors=True):
             name = row["topic"]
             msg = row["ros1_type"].split("/")[-1]
@@ -32,7 +33,8 @@ def layout(members, cfg, fixed, no_map_tf):
             else:
                 options["Topic"] = name
                 if msg == "PointCloud2":
-                    options["Enabled"] = name.endswith("/detections") or kind in ("quad", "plane")
+                    options["Enabled"] = (name.endswith("/detections") or kind in ("quad", "plane") or
+                                          (kind in NEW and "/lidar/" in name))
                 if msg == "PoseStamped":
                     options["Enabled"] = not no_map_tf
             ds.append(options)

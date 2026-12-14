@@ -9,6 +9,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from fleet.assemble import ROOT, NAME, VEHICLES, build_world, vehicle_model
+from fleet.profiles import NEW
 from isaac.export import ASSETS, STAGES, BASE, WORLDS, write_stage
 from isaac.vehicles import quat, write_vehicle
 from isaac.driving import feedback
@@ -131,6 +132,10 @@ class Dual(unittest.TestCase):
         self.assertEqual(feedback(now,start),((0.,)*3,(0.,)*3))
 
     def test_example_pose(self):
+        for kind in NEW:
+            demo='demo_'+kind+'_starter'
+            self.assertEqual([m[0] for m in self.meta['demos'][demo]],[kind])
+            self.assertIn(f'@../assets/{NAME[kind]}.usda@',(STAGES/(demo+'.usda')).read_text('utf8'))
         for label,members in self.meta['demos'].items():
             for k,pose in members:
                 if label=='demo_dock_highlands' and k=='quad':continue

@@ -16,6 +16,7 @@ from math import cos, degrees, isfinite, pi, sin, sqrt, tan
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
+from fleet.profiles import LEGS, ROAD
 
 
 # USD Camera 的本地 X、Y、Z 分别指向 FLU 的 -Y、+Z、-X。
@@ -241,10 +242,26 @@ class _Layer:
 
     def drive(self, j, command):
         name = j.get('name')
+        platform = self.root.removeprefix('/ql_')
         # 初始化增益只用于物理调试。轮速与位置驱动独立，绝不驱动自由滚轮或桨叶。
         if command.get('name').endswith('::DiffDrive'):
             # QL-02 两个关节均绕 +Y，分别接受差速解算后的角速度。
             mode, k, d, maximum = 'velocity', 0., .12, 6.
+        elif platform in ROAD or platform in LEGS:
+            maximum = float(j.findtext('axis/limit/effort'))
+            if maximum <= 0:
+                raise ValueError('缺少驱动力矩限制 ' + name)
+            # USD 的增益按度和度每秒计。足式机器人继承 SDF 的位置、阻尼及力矩限制。
+            if platform in LEGS:
+                mode = 'position'
+                k = float(command.findtext('p_gain')) * pi/180
+                damping = float(j.findtext('axis/dynamics/damping', '0'))
+                d = (float(command.findtext('d_gain')) + damping) * pi/180
+            elif name.startswith('steer_'):
+                # 转向误差 6° 或驱动轮转速误差 2 rad/s 时达到额定力矩。
+                mode, k, d = 'position', maximum/6., maximum*pi/360
+            else:
+                mode, k, d = 'velocity', 0., maximum*pi/360
         elif command.get('name').endswith('::JointController'):
             mode, k, d, maximum = 'velocity', 0., .30, 22.
         elif name.startswith('steer_'):

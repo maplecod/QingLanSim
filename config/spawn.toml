@@ -11,6 +11,23 @@ pose_map = [-280, 78, 0.015, 0]
 world = "cave"
 pose_map = [1500, 18, 0.015, 90]
 
+# 全尺寸车辆使用 2.4 m 门道。人形和四足的 Z 已计入基座至足底的距离。
+[sedan]
+world = "lab"
+pose_map = [-280, 100, 0.015, 0]
+
+[offroad]
+world = "lab"
+pose_map = [-280, 100, 0.015, 0]
+
+[humanoid]
+world = "lab"
+pose_map = [-280, 78, 0.895, 0]
+
+[quadruped]
+world = "lab"
+pose_map = [-280, 78, 0.475, 0]
+
 [quad]
 world = "aerial"
 pose_map = [-876, 72, 0.312, 0]

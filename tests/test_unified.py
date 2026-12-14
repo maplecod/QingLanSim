@@ -22,7 +22,7 @@ class TestUnified(unittest.TestCase):
         self.assertEqual(len(maps),17)
         self.assertEqual(maps,set(meta['maps']))
         self.assertEqual(set(NAME),set(VEHICLES))
-        self.assertEqual(set(VEHICLES),{'rover','car','quad','plane'})
+        self.assertEqual(set(VEHICLES),{'rover','car','quad','plane','sedan','offroad','humanoid','quadruped'})
         self.assertEqual({p.parent.name for p in (ROOT/'models').glob('*/model.sdf')},set(NAME.values()))
         for kind in (*VEHICLES,'map','dock','fleet'):
             self.assertEqual(run_isaac.options([kind]).world,DEFAULT_SCENE[kind])
@@ -51,7 +51,7 @@ class TestUnified(unittest.TestCase):
             self.assertEqual(world,'qinglan')
             self.assertEqual(members,list(SHOWCASE))
             text=stage.read_text('utf8')
-            self.assertEqual(text.count('over "Joints" (active = false)'),4)
+            self.assertEqual(text.count('over "Joints" (active = false)'),len(VEHICLES))
             doc=ET.parse(sdf)
             right=-math.inf
             for kind,(x,y,z,deg) in members:

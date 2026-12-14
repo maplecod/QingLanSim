@@ -1,0 +1,30 @@
+# 机体系 X 前、Y 左、Z 上。坐标单位 m，安装角度单位 °。IMU 固定于 base_link。
+platform = "humanoid"
+
+[[sensors]]
+kind = "lidar"
+name = "lidar_top"
+topic = "/humanoid/lidar/top"
+xyz = [-0.13, 0.0, 0.89]
+rpy_deg = [0.0, 0.0, 0.0]
+rate = 10.0
+horizontal_samples = 360
+horizontal_fov_deg = 360.0
+vertical_samples = 16
+vertical_fov_deg = 24.0
+min_range = 0.1
+max_range = 35.0
+noise_std = 0.008
+
+[[sensors]]
+kind = "depth"
+name = "camera_front"
+topic = "/humanoid/camera/front"
+xyz = [0.144, 0.0, 0.395]
+rpy_deg = [0.0, 8.0, 0.0]
+width = 640
+height = 480
+rate = 20.0
+horizontal_fov_deg = 92.0
+min_range = 0.1
+max_range = 10.0

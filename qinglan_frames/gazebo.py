@@ -20,8 +20,8 @@ def prepare(folder,scene,members,*,fixed=False,broadcast_tf=True,rover_name='qin
     doc=ET.parse(path)
     channels=[]
     for kind,_ in members:
-        if kind=='car':
-            # 四轮车自带三维世界里程计，避免重复发布。
+        if kind not in ('rover','quad','plane'):
+            # 阿克曼车辆和腿式平台自带三维世界里程计，避免重复发布。
             continue
         name=rover_name if kind=='rover' else 'ql_'+kind
         model=doc.find(f"world/model[@name='{name}']")
@@ -111,7 +111,7 @@ class GazeboFrames:
             return
         self.sync=None
         for kind in data['agents']:
-            topic='/car/odom' if kind=='car' else f'/{kind}/sim_odom'
+            topic=f'/{kind}/sim_odom' if kind in ('rover','quad','plane') else f'/{kind}/odom'
             self.subs.append(node.create_subscription(Odometry,topic,
                 lambda m,k=kind:self.on_state(k,m),qos_profile_sensor_data))
         if 'rover' in data['agents'] and data['broadcast_tf']:
@@ -135,7 +135,7 @@ class GazeboFrames:
             if kind=='wheel':
                 self.sync.push('odom',stamp,p)
                 return
-            self.pub.publish_world(kind,stamp,p,p if kind=='car' else None)
+            self.pub.publish_world(kind,stamp,p,p if kind not in ('rover','quad','plane') else None)
             if self.sync is not None and kind=='rover':
                 self.sync.push('truth',stamp,p)
         except ValueError as exc:

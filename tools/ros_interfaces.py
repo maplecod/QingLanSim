@@ -11,14 +11,18 @@ if not __package__:
     sys.dont_write_bytecode = True
 
 from qinglan_io.channels import aircraft, pad_results
+from fleet.profiles import NEW, load
 from qinglan_io.compat import manifest
 
 
 def ports_for(kind, config=None, pad=False):
     if kind in ("quad", "plane"):
         if config is not None:
-            raise ValueError("--config 仅用于两款车")
+            raise ValueError("--config 仅用于地面平台")
         ports = aircraft(kind)
+    elif kind in NEW:
+        from fleet.bridge import channels
+        ports = channels(load(kind, config), kind)
     elif kind in ("rover", "car"):
         if kind == "rover":
             from qinglan_rover.build import channels
@@ -38,12 +42,12 @@ def ports_for(kind, config=None, pad=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("rover", "car", "quad", "plane"))
-    parser.add_argument("--config", type=Path, help="与仿真一致的车辆 TOML")
+    parser.add_argument("kind", choices=("rover", "car", "quad", "plane", *NEW))
+    parser.add_argument("--config", type=Path, help="与仿真一致的地面平台 TOML")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--sensors", action="store_true", help="列出所有公开感知话题")
     selection.add_argument("--topic", action="append", default=[], help="只增加指定感知话题，可重复")
-    parser.add_argument("--control", action="store_true", help="加入车速或固定翼云台输入，不含飞控")
+    parser.add_argument("--control", action="store_true", help="加入车速、机器人关节或固定翼云台输入，不含飞控")
     parser.add_argument("--pad", action="store_true", help="加入四旋翼降落板识别器的输出")
     parser.add_argument("--json", action="store_true", help="输出 JSON 接口清单，不能直接用作桥配置")
     opts = parser.parse_args(argv)

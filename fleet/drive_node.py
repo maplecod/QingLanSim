@@ -16,7 +16,8 @@ def main():
     rclpy.init(args=['--ros-args','-p','use_sim_time:=true'])
     node=rclpy.create_node('ql_car_controller')
     ctrl=Controller(cfg['vehicle'])
-    pubs=[node.create_publisher(Float64,'/car/actuator/'+n,1) for n in CHANNELS]
+    prefix='/'+cfg['vehicle'].get('kind','car')
+    pubs=[node.create_publisher(Float64,prefix+'/actuator/'+n,1) for n in CHANNELS]
     def publish(goal):
         for endpoint,val in zip(pubs,goal.outputs()):endpoint.publish(Float64(data=float(val)))
     def on_cmd(m):
@@ -27,13 +28,13 @@ def main():
         v=m.twist.twist
         out=ctrl.feedback(v.linear.x,v.angular.z,t.sec+t.nanosec*1e-9,time.monotonic())
         publish(out)
-    node.create_subscription(Twist,velocity('car').topic,on_cmd,1)
-    node.create_subscription(Odometry,'/car/odom',on_odom,qos_profile_sensor_data)
+    node.create_subscription(Twist,velocity(prefix[1:]).topic,on_cmd,1)
+    node.create_subscription(Odometry,prefix+'/odom',on_odom,qos_profile_sensor_data)
     def watchdog():
         now=time.monotonic()
         if ctrl.stale(now):publish(ctrl.tick(now))
     node.create_timer(.025,watchdog,clock=Clock(clock_type=ClockType.STEADY_TIME))
-    node.get_logger().info('四轮车控制器已启动，等待 /car/odom 与 /car/cmd_vel')
+    node.get_logger().info(f'阿克曼控制器已启动，等待 {prefix}/odom 与 {prefix}/cmd_vel')
     try:rclpy.spin(node)
     except (KeyboardInterrupt,ExternalShutdownException):pass
     finally:

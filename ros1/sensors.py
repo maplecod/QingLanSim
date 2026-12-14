@@ -1,5 +1,6 @@
 """将青岚载具的感知设备转换为 Gazebo Classic 11 / ROS Noetic 插件。"""
 import xml.etree.ElementTree as ET
+from . import GROUND, NEW
 
 
 def _plugin(sensor, library, **options):
@@ -58,16 +59,24 @@ def _camera(sensor, topic, frame, kind, depth):
 
 def convert_sensors(model, kind, cfg=None):
     """仅处理本机感知载荷。PX4 自身的 IMU、定位、空速等设备由 PX4 适配器管理。"""
-    if kind not in ("rover", "car", "quad", "plane"):
+    if kind not in GROUND and kind not in ("quad", "plane"):
         raise ValueError("未知载具 " + kind)
-    if kind in ("rover", "car") and cfg is None:
+    if kind in GROUND and cfg is None:
         raise ValueError("车辆传感器转换需要解析后的配置")
     devices = {s["name"]: s for s in cfg["sensors"]} if cfg is not None else {}
     for sensor in model.findall("link/sensor"):
         name, original = sensor.attrib["name"], sensor.attrib["type"]
+        if kind in NEW and name == "body_imu" and original == "imu":
+            # Noetic 插件每个物理步都回调，按传感器采样率限制发布，避免重复发送同一帧。
+            _remove(sensor, "topic", "gz_frame_id")
+            _plugin(sensor, "gazebo_ros_imu_sensor", robotNamespace="/" + kind,
+                    topicName="/" + kind + "/imu", frameName="base_link",
+                    updateRateHZ=sensor.findtext("update_rate", "100"), gaussianNoise=0,
+                    initialOrientationAsReference="false")
+            continue
         if original not in ("gpu_lidar", "rgbd_camera", "camera"):
             continue
-        if kind in ("rover", "car"):
+        if kind in GROUND:
             if name not in devices:
                 continue
             spec = devices[name]

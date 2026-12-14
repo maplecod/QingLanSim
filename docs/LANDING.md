@@ -1,5 +1,7 @@
 # 车顶精准降落 · 双尺度标记和相对位姿
 
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+
 [工程首页](../README.md) · [规划器接入](PLANNING.md) · [整板俯视](previews/Fleet_3D.html#pad) · [放大内码](previews/Fleet_3D.html#pad-inner) · [基准 PNG](images/QL-PAD-01.png)
 
 四轮车的车顶平台采用 **同心双尺度 ArUco**。下视相机远处看大码，接近平台后可用中心小码继续估计同一目标。识别节点输出观测，不进行自动解锁、下降、着陆或 PX4 模式切换。

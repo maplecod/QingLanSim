@@ -7,6 +7,7 @@ from types import SimpleNamespace as NS
 import unittest
 
 from fleet.assemble import vehicle_model
+from fleet.profiles import NEW
 from isaac import flight_link as link
 
 
@@ -24,6 +25,11 @@ def sample(names):
 
 
 class TestFlightLink(unittest.TestCase):
+    def test_ground_models_are_not_mirrored(self):
+        for kind in NEW:
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                link.model_names(kind)
+
     def test_pose_publisher_modules(self):
         for kind in ('quad','plane'):
             m=vehicle_model(kind)

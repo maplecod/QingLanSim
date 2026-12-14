@@ -59,22 +59,26 @@ def velocity(kind):
     return Channel(f"/{kind}/cmd_vel", TWIST, "command")
 
 
-def ground(kind, cfg, *, merged=None):
-    """两台车共用传感器定义。合并雷达的启用条件由四轮车自身判断。"""
-    if kind not in ("rover", "car"):
+def ground(kind, cfg, *, merged=None, joints=()):
+    """地面平台共用传感器，关节和底盘指令互斥。"""
+    if kind not in ("rover", "car", "sedan", "offroad", "humanoid", "quadruped"):
         raise ValueError("未知地面载具")
+    if bool(joints) != (kind in ("humanoid", "quadruped")):
+        raise ValueError("关节清单和平台类型不一致")
     base = "/" + kind
     ports = [CLOCK]
     if kind == "rover":
         ports.append(Channel("/rover/drive", TWIST, "actuator", gz_topic="/rover/drive"))
     else:
-        for name in ("steer_left", "steer_right", "wheel_rl", "wheel_rr"):
-            topic = "/car/actuator/" + name
+        for name in joints or ("steer_left", "steer_right", "wheel_rl", "wheel_rr"):
+            topic = base + "/actuator/" + name
             ports.append(Channel(topic, SCALAR, "actuator", gz_topic=topic))
     ports.extend([
         Channel(base + "/odom", "nav_msgs/Odometry", "odom", "odom", base + "/odom"),
         Channel("/tf", TF, "tf", gz_topic=base + "/tf"),
     ])
+    if kind not in ("rover", "car"):
+        ports.append(Channel(base + "/imu", "sensor_msgs/Imu", "sensor", "base_link", base + "/imu"))
     for device in cfg["sensors"]:
         topic, gz, frame = device["topic"], device["gz"], device["frame"]
         if device["kind"] == "lidar":
@@ -97,7 +101,13 @@ def ground(kind, cfg, *, merged=None):
                       Channel(prefix + "/points", CLOUD, "sensor", frame)])
     if cfg["sensors"]:
         ports.append(Channel("/tf_static", TF, "static_tf"))
-    ports.extend([map_pose(kind), velocity(kind)])
+    ports.append(map_pose(kind))
+    if joints:
+        ports.append(Channel(base + "/joint_states", "sensor_msgs/JointState", "joint",
+                             gz_topic=base + "/joint_states"))
+        ports.append(Channel(base + "/joint_targets", "sensor_msgs/JointState", "command"))
+    else:
+        ports.append(velocity(kind))
     return unique(ports)
 
 

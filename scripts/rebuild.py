@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从同一套地图源码和四款载具定义更新生成文件，兼容旧版参数。"""
+"""从同一套地图源码和八款模型定义更新生成文件，兼容旧版参数。"""
 import argparse
 from pathlib import Path
 import sys
@@ -34,7 +34,7 @@ def export_assets(gazebo_only=False, preview=True):
         make_usd()
     if preview:
         import subprocess
-        for script in ('tools/preview.py','tools/rover_preview.py','terrain/view.py'):
+        for script in ('tools/preview.py','tools/rover_preview.py','terrain/view.py','tools/ros_manual.py'):
             subprocess.run([sys.executable,'-B',str(ROOT/script)],cwd=ROOT,check=True)
 
 

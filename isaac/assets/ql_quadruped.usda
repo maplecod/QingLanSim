@@ -1,0 +1,3320 @@
+#usda 1.0
+(
+    defaultPrim = "ql_quadruped"
+    metersPerUnit = 1
+    kilogramsPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "ql_quadruped"
+{
+    def Xform "base_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physxArticulation:enabledSelfCollisions = false
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 9.65
+        point3f physics:centerOfMass = (0.008, 0, 0.009)
+        float3 physics:diagonalInertia = (0.0614552208333, 0.320922008333, 0.333122020833)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cube "g0000_v_belly" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 0, -0.032)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.546, 0.184, 0.081)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0001_v_chassis" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 0, 0.017)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.561, 0.196, 0.106)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0002_v_spine" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.015, 0, 0.071)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.515, 0.162, 0.074)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0003_v_top_plate" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.009, 0, 0.107)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.432, 0.114, 0.009)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(1, 0.552011401511, 0.097587347142)]
+                rel material:binding = </ql_quadruped/Looks/Paint_3>
+            }
+            def Cube "g0004_v_receiver" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.08, 0, 0.123)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.136, 0.12, 0.026)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0005_v_nose" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.311, 0, 0.032)
+                quatf xformOp:orient = (0.999200106661, 0, 0.0399893341866, 0)
+                double3 xformOp:scale = (0.131, 0.156, 0.133)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0006_v_nose_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.311, 0, 0.089)
+                quatf xformOp:orient = (0.996801706303, 0, 0.0799146939692, 0)
+                double3 xformOp:scale = (0.119, 0.144, 0.037)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(1, 0.552011401511, 0.097587347142)]
+                rel material:binding = </ql_quadruped/Looks/Paint_3>
+            }
+            def Cube "g0007_v_visor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.366, 0, 0.039)
+                quatf xformOp:orient = (0.999550033749, 0, 0.0299955002025, 0)
+                double3 xformOp:scale = (0.038, 0.163, 0.088)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0008_v_jaw" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.32, 0, -0.023)
+                quatf xformOp:orient = (0.990901331205, 0, -0.134590311007, 0)
+                double3 xformOp:scale = (0.108, 0.143, 0.034)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0009_v_face_led" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.387, 0, 0.012)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.004, 0.092, 0.006)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.099898728247, 0.84687323151, 0.768151147247)]
+                rel material:binding = </ql_quadruped/Looks/Paint_4>
+            }
+            def Cube "g0010_v_tail_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.277, 0, 0.017)
+                quatf xformOp:orient = (0.997722739844, 0, -0.0674487538634, 0)
+                double3 xformOp:scale = (0.071, 0.187, 0.134)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0011_v_charge_panel" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.317, 0, 0.034)
+                quatf xformOp:orient = (0.997722739844, 0, -0.0674487538634, 0)
+                double3 xformOp:scale = (0.012, 0.15, 0.078)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0012_v_socket" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.025
+                uniform token axis = "Z"
+                double height = 0.014
+                double3 xformOp:translate = (-0.326, 0, 0.035)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0013_v_socket_core" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.018
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (-0.334, 0, 0.035)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00518151670234, 0.00856812561807, 0.0129830323423)]
+                rel material:binding = </ql_quadruped/Looks/Paint_6>
+            }
+            def Cube "g0014_v_top_vent_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.042, 0, 0.113)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.011, 0.093, 0.006)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0015_v_top_vent_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.064, 0, 0.113)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.011, 0.093, 0.006)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0016_v_top_vent_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.086, 0, 0.113)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.011, 0.093, 0.006)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0017_v_top_vent_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.108, 0, 0.113)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.011, 0.093, 0.006)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0018_v_top_vent_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.13, 0, 0.113)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.011, 0.093, 0.006)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0019_v_l_chamfer" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.012, 0.085, 0.07)
+                quatf xformOp:orient = (0.959661652657, 0.281157451295, 0, 0)
+                double3 xformOp:scale = (0.527, 0.043, 0.064)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0020_v_l_panel" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.01, 0.101, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.271, 0.023, 0.092)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0021_v_l_bar" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.01, 0.115, 0.031)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.261, 0.01, 0.018)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(1, 0.552011401511, 0.097587347142)]
+                rel material:binding = </ql_quadruped/Looks/Paint_3>
+            }
+            def Cube "g0022_v_l_motor_bus" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 0.098, -0.053)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.325, 0.02, 0.024)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cube "g0023_v_l_id" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.061, 0.114, -0.009)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.081, 0.006, 0.038)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0024_v_l_led" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.061, 0.119, -0.009)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.059, 0.004, 0.009)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.099898728247, 0.84687323151, 0.768151147247)]
+                rel material:binding = </ql_quadruped/Looks/Paint_4>
+            }
+            def Cube "g0025_v_l_brake" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.326, 0.056, 0.035)
+                quatf xformOp:orient = (0.998200539935, 0, -0.0599640064794, 0)
+                double3 xformOp:scale = (0.006, 0.012, 0.054)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.973445290399, 0.109461710778, 0.0802198203144)]
+                rel material:binding = </ql_quadruped/Looks/Paint_7>
+            }
+            def Cube "g0026_v_l_brow" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.355, 0.083, 0.079)
+                quatf xformOp:orient = (0.993956097957, 0, 0.109778300837, 0)
+                double3 xformOp:scale = (0.051, 0.016, 0.039)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0027_v_l_indicator" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.382, 0.081, 0.075)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.005, 0.013, 0.015)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.099898728247, 0.84687323151, 0.768151147247)]
+                rel material:binding = </ql_quadruped/Looks/Paint_4>
+            }
+            def Cube "g0028_v_l_intake_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.109, 0.114, -0.01)
+                quatf xformOp:orient = (0.992506253122, 0, -0.122193852193, 0)
+                double3 xformOp:scale = (0.011, 0.008, 0.037)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0029_v_l_intake_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.084, 0.114, -0.01)
+                quatf xformOp:orient = (0.992506253122, 0, -0.122193852193, 0)
+                double3 xformOp:scale = (0.011, 0.008, 0.037)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0030_v_l_intake_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.059, 0.114, -0.01)
+                quatf xformOp:orient = (0.992506253122, 0, -0.122193852193, 0)
+                double3 xformOp:scale = (0.011, 0.008, 0.037)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0031_v_l_intake_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.034, 0.114, -0.01)
+                quatf xformOp:orient = (0.992506253122, 0, -0.122193852193, 0)
+                double3 xformOp:scale = (0.011, 0.008, 0.037)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0032_v_l_handle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.009
+                uniform token axis = "Z"
+                double height = 0.221
+                double3 xformOp:translate = (-0.038, 0.092, 0.125)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0033_v_l_foot_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.012
+                uniform token axis = "Z"
+                double height = 0.061
+                double3 xformOp:translate = (-0.147, 0.092, 0.1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0034_v_l_foot_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.012
+                uniform token axis = "Z"
+                double height = 0.061
+                double3 xformOp:translate = (0.071, 0.092, 0.1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0035_v_r_chamfer" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.012, -0.085, 0.07)
+                quatf xformOp:orient = (0.959661652657, -0.281157451295, 0, 0)
+                double3 xformOp:scale = (0.527, 0.043, 0.064)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0036_v_r_panel" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.01, -0.101, 0.004)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.271, 0.023, 0.092)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0037_v_r_bar" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.01, -0.115, 0.031)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.261, 0.01, 0.018)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(1, 0.552011401511, 0.097587347142)]
+                rel material:binding = </ql_quadruped/Looks/Paint_3>
+            }
+            def Cube "g0038_v_r_motor_bus" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, -0.098, -0.053)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.325, 0.02, 0.024)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cube "g0039_v_r_id" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.061, -0.114, -0.009)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.081, 0.006, 0.038)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0040_v_r_led" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.061, -0.119, -0.009)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.059, 0.004, 0.009)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.099898728247, 0.84687323151, 0.768151147247)]
+                rel material:binding = </ql_quadruped/Looks/Paint_4>
+            }
+            def Cube "g0041_v_r_brake" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.326, -0.056, 0.035)
+                quatf xformOp:orient = (0.998200539935, 0, -0.0599640064794, 0)
+                double3 xformOp:scale = (0.006, 0.012, 0.054)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.973445290399, 0.109461710778, 0.0802198203144)]
+                rel material:binding = </ql_quadruped/Looks/Paint_7>
+            }
+            def Cube "g0042_v_r_brow" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.355, -0.083, 0.079)
+                quatf xformOp:orient = (0.993956097957, 0, 0.109778300837, 0)
+                double3 xformOp:scale = (0.051, 0.016, 0.039)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0043_v_r_indicator" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.382, -0.081, 0.075)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.005, 0.013, 0.015)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.099898728247, 0.84687323151, 0.768151147247)]
+                rel material:binding = </ql_quadruped/Looks/Paint_4>
+            }
+            def Cube "g0044_v_r_intake_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.109, -0.114, -0.01)
+                quatf xformOp:orient = (0.992506253122, 0, -0.122193852193, 0)
+                double3 xformOp:scale = (0.011, 0.008, 0.037)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0045_v_r_intake_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.084, -0.114, -0.01)
+                quatf xformOp:orient = (0.992506253122, 0, -0.122193852193, 0)
+                double3 xformOp:scale = (0.011, 0.008, 0.037)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0046_v_r_intake_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.059, -0.114, -0.01)
+                quatf xformOp:orient = (0.992506253122, 0, -0.122193852193, 0)
+                double3 xformOp:scale = (0.011, 0.008, 0.037)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cube "g0047_v_r_intake_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.034, -0.114, -0.01)
+                quatf xformOp:orient = (0.992506253122, 0, -0.122193852193, 0)
+                double3 xformOp:scale = (0.011, 0.008, 0.037)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0048_v_r_handle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.009
+                uniform token axis = "Z"
+                double height = 0.221
+                double3 xformOp:translate = (-0.038, -0.092, 0.125)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0049_v_r_foot_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.012
+                uniform token axis = "Z"
+                double height = 0.061
+                double3 xformOp:translate = (-0.147, -0.092, 0.1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0050_v_r_foot_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.012
+                uniform token axis = "Z"
+                double height = 0.061
+                double3 xformOp:translate = (0.071, -0.092, 0.1)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0051_mount_lidar_top_shoe" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.052
+                uniform token axis = "Z"
+                double height = 0.011
+                double3 xformOp:translate = (-0.08, 0, 0.141)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0822827071173, 0.130136476709, 0.177888415974)]
+                rel material:binding = </ql_quadruped/Looks/Paint_8>
+            }
+            def Cylinder "g0052_mount_lidar_top_housing" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.046
+                uniform token axis = "Z"
+                double height = 0.046
+                double3 xformOp:translate = (-0.08, 0, 0.169)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00242821586842, 0.205078736362, 0.212230757427)]
+                rel material:binding = </ql_quadruped/Looks/Paint_9>
+            }
+            def Cylinder "g0053_mount_lidar_top_seal" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.047
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (-0.08, 0, 0.192)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.921581856379, 0.412542613455, 0.0318960330814)]
+                rel material:binding = </ql_quadruped/Looks/Paint_10>
+            }
+            def Cylinder "g0054_mount_lidar_top_lens_lower" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.044
+                uniform token axis = "Z"
+                double height = 0.023
+                double3 xformOp:translate = (-0.08, 0, 0.206)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.004391442037, 0.0193823609471, 0.0437350292498)]
+                rel material:binding = </ql_quadruped/Looks/Paint_11>
+            }
+            def Cylinder "g0055_mount_lidar_top_lens_upper" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.044
+                uniform token axis = "Z"
+                double height = 0.011
+                double3 xformOp:translate = (-0.08, 0, 0.228)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.004391442037, 0.0193823609471, 0.0437350292498)]
+                rel material:binding = </ql_quadruped/Looks/Paint_11>
+            }
+            def Cylinder "g0056_mount_lidar_top_rim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.045
+                uniform token axis = "Z"
+                double height = 0.003
+                double3 xformOp:translate = (-0.08, 0, 0.235)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0648032667038, 0.514917665352, 0.651405637434)]
+                rel material:binding = </ql_quadruped/Looks/Paint_12>
+            }
+            def Cylinder "g0057_mount_lidar_top_lid" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.043
+                uniform token axis = "Z"
+                double height = 0.007
+                double3 xformOp:translate = (-0.08, 0, 0.24)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0129830323379, 0.0221738847871, 0.0331047665709)]
+                rel material:binding = </ql_quadruped/Looks/Paint_13>
+            }
+            def Cylinder "g0058_mount_lidar_top_label" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.023
+                uniform token axis = "Z"
+                double height = 0.002
+                double3 xformOp:translate = (-0.08, 0, 0.244)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00242821586842, 0.205078736362, 0.212230757427)]
+                rel material:binding = </ql_quadruped/Looks/Paint_9>
+            }
+            def Cylinder "g0059_mount_lidar_top_screw_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0024
+                uniform token axis = "Z"
+                double height = 0.003
+                double3 xformOp:translate = (-0.046, 0, 0.244)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.838799011785, 0.871367119223, 0.814846572224)]
+                rel material:binding = </ql_quadruped/Looks/Paint_14>
+            }
+            def Cylinder "g0060_mount_lidar_top_screw_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0024
+                uniform token axis = "Z"
+                double height = 0.003
+                double3 xformOp:translate = (-0.08, 0.034, 0.244)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.838799011785, 0.871367119223, 0.814846572224)]
+                rel material:binding = </ql_quadruped/Looks/Paint_14>
+            }
+            def Cylinder "g0061_mount_lidar_top_screw_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0024
+                uniform token axis = "Z"
+                double height = 0.003
+                double3 xformOp:translate = (-0.114, 0, 0.244)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.838799011785, 0.871367119223, 0.814846572224)]
+                rel material:binding = </ql_quadruped/Looks/Paint_14>
+            }
+            def Cylinder "g0062_mount_lidar_top_screw_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0024
+                uniform token axis = "Z"
+                double height = 0.003
+                double3 xformOp:translate = (-0.08, -0.034, 0.244)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.838799011785, 0.871367119223, 0.814846572224)]
+                rel material:binding = </ql_quadruped/Looks/Paint_14>
+            }
+            def Cube "g0063_mount_camera_front_frame" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.3894101907, 0, 0.0446885008)
+                quatf xformOp:orient = (0.996194698092, 0, 0.0871557427479, 0)
+                double3 xformOp:scale = (0.044, 0.144, 0.046)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.35153259951, 0.4620769997, 0.508881320873)]
+                rel material:binding = </ql_quadruped/Looks/Paint_15>
+            }
+            def Cube "g0064_mount_camera_front_glass" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.4110759612, 0, 0.04086824089)
+                quatf xformOp:orient = (0.996194698092, 0, 0.0871557427479, 0)
+                double3 xformOp:scale = (0.004, 0.139, 0.04)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0129830323379, 0.0221738847871, 0.0331047665709)]
+                rel material:binding = </ql_quadruped/Looks/Paint_13>
+            }
+            def Cube "g0065_mount_camera_front_foot" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.376726661, 0, 0.02458556383)
+                quatf xformOp:orient = (0.996194698092, 0, 0.0871557427479, 0)
+                double3 xformOp:scale = (0.031, 0.058, 0.013)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0822827071173, 0.130136476709, 0.177888415974)]
+                rel material:binding = </ql_quadruped/Looks/Paint_8>
+            }
+            def Cylinder "g0066_mount_camera_front_trim_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.014
+                uniform token axis = "Z"
+                double height = 0.0026
+                double3 xformOp:translate = (0.4130455767, -0.052, 0.04052094453)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00242821586842, 0.205078736362, 0.212230757427)]
+                rel material:binding = </ql_quadruped/Looks/Paint_9>
+            }
+            def Cylinder "g0067_mount_camera_front_lens_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.011
+                uniform token axis = "Z"
+                double height = 0.0018
+                double3 xformOp:translate = (0.4140303845, -0.052, 0.04034729636)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.004391442037, 0.0193823609471, 0.0437350292498)]
+                rel material:binding = </ql_quadruped/Looks/Paint_11>
+            }
+            def Cylinder "g0068_mount_camera_front_iris_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.005
+                uniform token axis = "Z"
+                double height = 0.0008
+                double3 xformOp:translate = (0.4150151922, -0.052, 0.04017364818)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0648032667038, 0.514917665352, 0.651405637434)]
+                rel material:binding = </ql_quadruped/Looks/Paint_12>
+            }
+            def Cylinder "g0069_mount_camera_front_trim_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.014
+                uniform token axis = "Z"
+                double height = 0.0026
+                double3 xformOp:translate = (0.4130455767, 0, 0.04052094453)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00242821586842, 0.205078736362, 0.212230757427)]
+                rel material:binding = </ql_quadruped/Looks/Paint_9>
+            }
+            def Cylinder "g0070_mount_camera_front_lens_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.011
+                uniform token axis = "Z"
+                double height = 0.0018
+                double3 xformOp:translate = (0.4140303845, 0, 0.04034729636)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.004391442037, 0.0193823609471, 0.0437350292498)]
+                rel material:binding = </ql_quadruped/Looks/Paint_11>
+            }
+            def Cylinder "g0071_mount_camera_front_iris_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.005
+                uniform token axis = "Z"
+                double height = 0.0008
+                double3 xformOp:translate = (0.4150151922, 0, 0.04017364818)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0648032667038, 0.514917665352, 0.651405637434)]
+                rel material:binding = </ql_quadruped/Looks/Paint_12>
+            }
+            def Cylinder "g0072_mount_camera_front_trim_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.014
+                uniform token axis = "Z"
+                double height = 0.0026
+                double3 xformOp:translate = (0.4130455767, 0.052, 0.04052094453)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00242821586842, 0.205078736362, 0.212230757427)]
+                rel material:binding = </ql_quadruped/Looks/Paint_9>
+            }
+            def Cylinder "g0073_mount_camera_front_lens_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.011
+                uniform token axis = "Z"
+                double height = 0.0018
+                double3 xformOp:translate = (0.4140303845, 0.052, 0.04034729636)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.004391442037, 0.0193823609471, 0.0437350292498)]
+                rel material:binding = </ql_quadruped/Looks/Paint_11>
+            }
+            def Cylinder "g0074_mount_camera_front_iris_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.005
+                uniform token axis = "Z"
+                double height = 0.0008
+                double3 xformOp:translate = (0.4150151922, 0.052, 0.04017364818)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0648032667038, 0.514917665352, 0.651405637434)]
+                rel material:binding = </ql_quadruped/Looks/Paint_12>
+            }
+            def Cylinder "g0075_mount_camera_front_light" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.002
+                uniform token axis = "Z"
+                double height = 0.002
+                double3 xformOp:translate = (0.4144347622, 0.024, 0.04839940656)
+                quatf xformOp:orient = (0.642787609684, 0, 0.766044443121, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.921581856379, 0.412542613455, 0.0318960330814)]
+                rel material:binding = </ql_quadruped/Looks/Paint_10>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_c_shell" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0, 0, 0.01)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.576, 0.202, 0.157)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+            def Cube "g0001_c_head" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.318, 0, 0.037)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.115, 0.162, 0.135)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+            def Cube "g0002_c_lidar_seat" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.08, 0, 0.116)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (0.122, 0.121, 0.04)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+        }
+        def Xform "lidar_top"
+        {
+            double3 xformOp:translate = (-0.08, 0, 0.22)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            custom string ql:sensorType = "gpu_lidar"
+            custom string ql:topic = "/ql_gz/quadruped/lidar/lidar_top"
+            custom string ql:frameId = "lidar_top"
+            custom float ql:updateRate = 10
+            custom float2 ql:horizontalAngles = (-3.14159265359, 3.12413936107)
+            custom float2 ql:verticalAngles = (-0.209439510239, 0.209439510239)
+            custom int2 ql:samples = (360, 16)
+            custom float2 ql:range = (0.1, 35)
+            custom float ql:noiseStd = 0.008
+        }
+        def Camera "camera_front"
+        {
+            double3 xformOp:translate = (0.416, 0, 0.04)
+            quatf xformOp:orient = (0.54167522042, 0.454519477672, -0.454519477672, -0.54167522042)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            custom string ql:sensorType = "rgbd_camera"
+            custom string ql:topic = "/ql_gz/quadruped/depth/camera_front"
+            custom string ql:frameId = "camera_front_optical"
+            custom float ql:updateRate = 20
+            token projection = "perspective"
+            float horizontalAperture = 0.064
+            float verticalAperture = 0.048
+            float focalLength = 0.0309020407938
+            float fStop = 0
+            float2 clippingRange = (0.1, 10)
+            custom int2 ql:resolution = (640, 480)
+            custom float ql:horizontalFov = 1.60570291183
+        }
+        def Xform "body_imu"
+        {
+            double3 xformOp:translate = (0, 0, 0)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            custom string ql:sensorType = "imu"
+            custom string ql:topic = "/quadruped/imu"
+            custom string ql:frameId = "base_link"
+            custom float ql:updateRate = 100
+        }
+    }
+    def Xform "front_left_hip_roll_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.229, 0.097, -0.012)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 0.665
+        point3f physics:centerOfMass = (0, 0.025, 0)
+        float3 physics:diagonalInertia = (0.00113338166667, 0.00140741708333, 0.00129547541667)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_motor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.056
+                uniform token axis = "Z"
+                double height = 0.125
+                double3 xformOp:translate = (0, 0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_output" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.049
+                uniform token axis = "Z"
+                double height = 0.052
+                double3 xformOp:translate = (0, 0.043, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_end_ring" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.048
+                uniform token axis = "Z"
+                double height = 0.014
+                double3 xformOp:translate = (0.059, 0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cylinder "g0003_v_end_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.032
+                uniform token axis = "Z"
+                double height = 0.009
+                double3 xformOp:translate = (0.066, 0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cylinder "g0000_c_housing" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.055
+                uniform token axis = "Z"
+                double height = 0.122
+                double3 xformOp:translate = (0, 0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+        }
+    }
+    def Xform "front_left_hip_pitch_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.229, 0.163, -0.012)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 1.09
+        point3f physics:centerOfMass = (-0.037, 0, -0.077)
+        float3 physics:diagonalInertia = (0.00502317416667, 0.00517795416667, 0.000922321666667)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_rotor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.06
+                uniform token axis = "Z"
+                double height = 0.07
+                double3 xformOp:translate = (0, 0, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_rim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0546
+                uniform token axis = "Z"
+                double height = 0.006
+                double3 xformOp:translate = (0, 0.037, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0444
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, 0.041, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cylinder "g0003_v_axle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0204
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, 0.045, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0004_v_bolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.00414
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, 0.045, -0.0324)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cylinder "g0005_v_bolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.00414
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, 0.045, 0.0324)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0006_v_strut" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0525, 0, -0.102)
+                quatf xformOp:orient = (0.235440214931, 0, -0.971888833763, 0)
+                double3 xformOp:scale = (0.062, 0.052, 0.22943626566)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0007_v_armour" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0465, 0, -0.1045)
+                quatf xformOp:orient = (0.235856292432, 0, -0.971787944626, 0)
+                double3 xformOp:scale = (0.069, 0.061, 0.106892469333)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0008_v_stripe" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0365, 0.031, -0.1075)
+                quatf xformOp:orient = (0.240091879158, 0, -0.970750168459, 0)
+                double3 xformOp:scale = (0.014, 0.005, 0.105118980208)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(1, 0.552011401511, 0.097587347142)]
+                rel material:binding = </ql_quadruped/Looks/Paint_3>
+            }
+            def Cube "g0009_v_brace" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.084, 0, -0.098)
+                quatf xformOp:orient = (0.221207796385, 0, -0.975226697142, 0)
+                double3 xformOp:scale = (0.016, 0.037, 0.152970585408)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_c_leg" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.054, 0, -0.106)
+                quatf xformOp:orient = (0.231934499212, 0, -0.972731405926, 0)
+                double3 xformOp:scale = (0.072, 0.057, 0.199459269025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+        }
+    }
+    def Xform "front_left_knee_pitch_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.124, 0.163, -0.216)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 0.51
+        point3f physics:centerOfMass = (0.047, 0, -0.094)
+        float3 physics:diagonalInertia = (0.002184925, 0.0022284025, 0.0001863625)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_rotor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.041
+                uniform token axis = "Z"
+                double height = 0.054
+                double3 xformOp:translate = (0, 0, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_rim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.03731
+                uniform token axis = "Z"
+                double height = 0.006
+                double3 xformOp:translate = (0, 0.029, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.03034
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, 0.033, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0003_v_axle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.01394
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, 0.037, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0004_v_bolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.002829
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, 0.037, -0.02214)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cylinder "g0005_v_bolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.002829
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, 0.037, 0.02214)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0006_v_tibia" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0525, 0, -0.102)
+                quatf xformOp:orient = (0.235440214931, 0, 0.971888833763, 0)
+                double3 xformOp:scale = (0.032, 0.032, 0.22943626566)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0007_v_brace" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0475, 0, -0.0725)
+                quatf xformOp:orient = (0.236413151963, 0, 0.971652623924, 0)
+                double3 xformOp:scale = (0.024, 0.037, 0.0979489663039)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0008_v_marker" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.046, 0.02, -0.068)
+                quatf xformOp:orient = (0.229752920547, 0, 0.973248989468, 0)
+                double3 xformOp:scale = (0.011, 0.005, 0.06260990337)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0009_v_ankle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0875, 0, -0.17)
+                quatf xformOp:orient = (0.255483309245, 0, 0.96681346634, 0)
+                double3 xformOp:scale = (0.043, 0.043, 0.0506063237155)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Sphere "g0010_v_pad" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.04
+                double3 xformOp:translate = (0.105, 0, -0.204)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00518151670234, 0.00856812561807, 0.0129830323423)]
+                rel material:binding = </ql_quadruped/Looks/Paint_6>
+            }
+            def Cylinder "g0011_v_trim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.036
+                uniform token axis = "Z"
+                double height = 0.009
+                double3 xformOp:translate = (0.105, 0, -0.187)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_c_shin" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.048, 0, -0.0935)
+                quatf xformOp:orient = (0.24011633985, 0, 0.970744118363, 0)
+                double3 xformOp:scale = (0.038, 0.035, 0.18876705221)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+            def Sphere "g0001_c_pad" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.04
+                double3 xformOp:translate = (0.105, 0, -0.204)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_1>
+            }
+        }
+    }
+    def Xform "rear_left_hip_roll_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (-0.229, 0.097, -0.012)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 0.665
+        point3f physics:centerOfMass = (0, 0.025, 0)
+        float3 physics:diagonalInertia = (0.00113338166667, 0.00140741708333, 0.00129547541667)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_motor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.056
+                uniform token axis = "Z"
+                double height = 0.125
+                double3 xformOp:translate = (0, 0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_output" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.049
+                uniform token axis = "Z"
+                double height = 0.052
+                double3 xformOp:translate = (0, 0.043, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_end_ring" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.048
+                uniform token axis = "Z"
+                double height = 0.014
+                double3 xformOp:translate = (0.059, 0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cylinder "g0003_v_end_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.032
+                uniform token axis = "Z"
+                double height = 0.009
+                double3 xformOp:translate = (0.066, 0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cylinder "g0000_c_housing" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.055
+                uniform token axis = "Z"
+                double height = 0.122
+                double3 xformOp:translate = (0, 0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+        }
+    }
+    def Xform "rear_left_hip_pitch_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (-0.229, 0.163, -0.012)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 1.09
+        point3f physics:centerOfMass = (-0.037, 0, -0.077)
+        float3 physics:diagonalInertia = (0.00502317416667, 0.00517795416667, 0.000922321666667)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_rotor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.06
+                uniform token axis = "Z"
+                double height = 0.07
+                double3 xformOp:translate = (0, 0, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_rim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0546
+                uniform token axis = "Z"
+                double height = 0.006
+                double3 xformOp:translate = (0, 0.037, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0444
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, 0.041, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cylinder "g0003_v_axle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0204
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, 0.045, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0004_v_bolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.00414
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, 0.045, -0.0324)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cylinder "g0005_v_bolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.00414
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, 0.045, 0.0324)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0006_v_strut" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0525, 0, -0.102)
+                quatf xformOp:orient = (0.235440214931, 0, -0.971888833763, 0)
+                double3 xformOp:scale = (0.062, 0.052, 0.22943626566)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0007_v_armour" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0465, 0, -0.1045)
+                quatf xformOp:orient = (0.235856292432, 0, -0.971787944626, 0)
+                double3 xformOp:scale = (0.069, 0.061, 0.106892469333)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0008_v_stripe" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0365, 0.031, -0.1075)
+                quatf xformOp:orient = (0.240091879158, 0, -0.970750168459, 0)
+                double3 xformOp:scale = (0.014, 0.005, 0.105118980208)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(1, 0.552011401511, 0.097587347142)]
+                rel material:binding = </ql_quadruped/Looks/Paint_3>
+            }
+            def Cube "g0009_v_brace" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.084, 0, -0.098)
+                quatf xformOp:orient = (0.221207796385, 0, -0.975226697142, 0)
+                double3 xformOp:scale = (0.016, 0.037, 0.152970585408)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_c_leg" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.054, 0, -0.106)
+                quatf xformOp:orient = (0.231934499212, 0, -0.972731405926, 0)
+                double3 xformOp:scale = (0.072, 0.057, 0.199459269025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+        }
+    }
+    def Xform "rear_left_knee_pitch_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (-0.334, 0.163, -0.216)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 0.51
+        point3f physics:centerOfMass = (0.047, 0, -0.094)
+        float3 physics:diagonalInertia = (0.002184925, 0.0022284025, 0.0001863625)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_rotor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.041
+                uniform token axis = "Z"
+                double height = 0.054
+                double3 xformOp:translate = (0, 0, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_rim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.03731
+                uniform token axis = "Z"
+                double height = 0.006
+                double3 xformOp:translate = (0, 0.029, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.03034
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, 0.033, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0003_v_axle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.01394
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, 0.037, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0004_v_bolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.002829
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, 0.037, -0.02214)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cylinder "g0005_v_bolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.002829
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, 0.037, 0.02214)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0006_v_tibia" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0525, 0, -0.102)
+                quatf xformOp:orient = (0.235440214931, 0, 0.971888833763, 0)
+                double3 xformOp:scale = (0.032, 0.032, 0.22943626566)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0007_v_brace" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0475, 0, -0.0725)
+                quatf xformOp:orient = (0.236413151963, 0, 0.971652623924, 0)
+                double3 xformOp:scale = (0.024, 0.037, 0.0979489663039)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0008_v_marker" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.046, 0.02, -0.068)
+                quatf xformOp:orient = (0.229752920547, 0, 0.973248989468, 0)
+                double3 xformOp:scale = (0.011, 0.005, 0.06260990337)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0009_v_ankle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0875, 0, -0.17)
+                quatf xformOp:orient = (0.255483309245, 0, 0.96681346634, 0)
+                double3 xformOp:scale = (0.043, 0.043, 0.0506063237155)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Sphere "g0010_v_pad" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.04
+                double3 xformOp:translate = (0.105, 0, -0.204)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00518151670234, 0.00856812561807, 0.0129830323423)]
+                rel material:binding = </ql_quadruped/Looks/Paint_6>
+            }
+            def Cylinder "g0011_v_trim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.036
+                uniform token axis = "Z"
+                double height = 0.009
+                double3 xformOp:translate = (0.105, 0, -0.187)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_c_shin" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.048, 0, -0.0935)
+                quatf xformOp:orient = (0.24011633985, 0, 0.970744118363, 0)
+                double3 xformOp:scale = (0.038, 0.035, 0.18876705221)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+            def Sphere "g0001_c_pad" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.04
+                double3 xformOp:translate = (0.105, 0, -0.204)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_1>
+            }
+        }
+    }
+    def Xform "front_right_hip_roll_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.229, -0.097, -0.012)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 0.665
+        point3f physics:centerOfMass = (0, -0.025, 0)
+        float3 physics:diagonalInertia = (0.00113338166667, 0.00140741708333, 0.00129547541667)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_motor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.056
+                uniform token axis = "Z"
+                double height = 0.125
+                double3 xformOp:translate = (0, -0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_output" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.049
+                uniform token axis = "Z"
+                double height = 0.052
+                double3 xformOp:translate = (0, -0.043, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_end_ring" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.048
+                uniform token axis = "Z"
+                double height = 0.014
+                double3 xformOp:translate = (0.059, -0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cylinder "g0003_v_end_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.032
+                uniform token axis = "Z"
+                double height = 0.009
+                double3 xformOp:translate = (0.066, -0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cylinder "g0000_c_housing" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.055
+                uniform token axis = "Z"
+                double height = 0.122
+                double3 xformOp:translate = (0, -0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+        }
+    }
+    def Xform "front_right_hip_pitch_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.229, -0.163, -0.012)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 1.09
+        point3f physics:centerOfMass = (-0.037, 0, -0.077)
+        float3 physics:diagonalInertia = (0.00502317416667, 0.00517795416667, 0.000922321666667)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_rotor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.06
+                uniform token axis = "Z"
+                double height = 0.07
+                double3 xformOp:translate = (0, 0, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_rim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0546
+                uniform token axis = "Z"
+                double height = 0.006
+                double3 xformOp:translate = (0, -0.037, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0444
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, -0.041, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cylinder "g0003_v_axle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0204
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, -0.045, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0004_v_bolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.00414
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, -0.045, -0.0324)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cylinder "g0005_v_bolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.00414
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, -0.045, 0.0324)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0006_v_strut" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0525, 0, -0.102)
+                quatf xformOp:orient = (0.235440214931, 0, -0.971888833763, 0)
+                double3 xformOp:scale = (0.062, 0.052, 0.22943626566)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0007_v_armour" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0465, 0, -0.1045)
+                quatf xformOp:orient = (0.235856292432, 0, -0.971787944626, 0)
+                double3 xformOp:scale = (0.069, 0.061, 0.106892469333)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0008_v_stripe" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0365, -0.031, -0.1075)
+                quatf xformOp:orient = (0.240091879158, 0, -0.970750168459, 0)
+                double3 xformOp:scale = (0.014, 0.005, 0.105118980208)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(1, 0.552011401511, 0.097587347142)]
+                rel material:binding = </ql_quadruped/Looks/Paint_3>
+            }
+            def Cube "g0009_v_brace" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.084, 0, -0.098)
+                quatf xformOp:orient = (0.221207796385, 0, -0.975226697142, 0)
+                double3 xformOp:scale = (0.016, 0.037, 0.152970585408)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_c_leg" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.054, 0, -0.106)
+                quatf xformOp:orient = (0.231934499212, 0, -0.972731405926, 0)
+                double3 xformOp:scale = (0.072, 0.057, 0.199459269025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+        }
+    }
+    def Xform "front_right_knee_pitch_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (0.124, -0.163, -0.216)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 0.51
+        point3f physics:centerOfMass = (0.047, 0, -0.094)
+        float3 physics:diagonalInertia = (0.002184925, 0.0022284025, 0.0001863625)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_rotor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.041
+                uniform token axis = "Z"
+                double height = 0.054
+                double3 xformOp:translate = (0, 0, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_rim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.03731
+                uniform token axis = "Z"
+                double height = 0.006
+                double3 xformOp:translate = (0, -0.029, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.03034
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, -0.033, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0003_v_axle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.01394
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, -0.037, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0004_v_bolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.002829
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, -0.037, -0.02214)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cylinder "g0005_v_bolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.002829
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, -0.037, 0.02214)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0006_v_tibia" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0525, 0, -0.102)
+                quatf xformOp:orient = (0.235440214931, 0, 0.971888833763, 0)
+                double3 xformOp:scale = (0.032, 0.032, 0.22943626566)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0007_v_brace" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0475, 0, -0.0725)
+                quatf xformOp:orient = (0.236413151963, 0, 0.971652623924, 0)
+                double3 xformOp:scale = (0.024, 0.037, 0.0979489663039)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0008_v_marker" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.046, -0.02, -0.068)
+                quatf xformOp:orient = (0.229752920547, 0, 0.973248989468, 0)
+                double3 xformOp:scale = (0.011, 0.005, 0.06260990337)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0009_v_ankle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0875, 0, -0.17)
+                quatf xformOp:orient = (0.255483309245, 0, 0.96681346634, 0)
+                double3 xformOp:scale = (0.043, 0.043, 0.0506063237155)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Sphere "g0010_v_pad" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.04
+                double3 xformOp:translate = (0.105, 0, -0.204)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00518151670234, 0.00856812561807, 0.0129830323423)]
+                rel material:binding = </ql_quadruped/Looks/Paint_6>
+            }
+            def Cylinder "g0011_v_trim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.036
+                uniform token axis = "Z"
+                double height = 0.009
+                double3 xformOp:translate = (0.105, 0, -0.187)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_c_shin" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.048, 0, -0.0935)
+                quatf xformOp:orient = (0.24011633985, 0, 0.970744118363, 0)
+                double3 xformOp:scale = (0.038, 0.035, 0.18876705221)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+            def Sphere "g0001_c_pad" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.04
+                double3 xformOp:translate = (0.105, 0, -0.204)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_1>
+            }
+        }
+    }
+    def Xform "rear_right_hip_roll_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (-0.229, -0.097, -0.012)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 0.665
+        point3f physics:centerOfMass = (0, -0.025, 0)
+        float3 physics:diagonalInertia = (0.00113338166667, 0.00140741708333, 0.00129547541667)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_motor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.056
+                uniform token axis = "Z"
+                double height = 0.125
+                double3 xformOp:translate = (0, -0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_output" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.049
+                uniform token axis = "Z"
+                double height = 0.052
+                double3 xformOp:translate = (0, -0.043, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_end_ring" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.048
+                uniform token axis = "Z"
+                double height = 0.014
+                double3 xformOp:translate = (0.059, -0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cylinder "g0003_v_end_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.032
+                uniform token axis = "Z"
+                double height = 0.009
+                double3 xformOp:translate = (0.066, -0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cylinder "g0000_c_housing" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.055
+                uniform token axis = "Z"
+                double height = 0.122
+                double3 xformOp:translate = (0, -0.012, 0)
+                quatf xformOp:orient = (0.707106781188, 0, 0.707106781185, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+        }
+    }
+    def Xform "rear_right_hip_pitch_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (-0.229, -0.163, -0.012)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 1.09
+        point3f physics:centerOfMass = (-0.037, 0, -0.077)
+        float3 physics:diagonalInertia = (0.00502317416667, 0.00517795416667, 0.000922321666667)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_rotor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.06
+                uniform token axis = "Z"
+                double height = 0.07
+                double3 xformOp:translate = (0, 0, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_rim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0546
+                uniform token axis = "Z"
+                double height = 0.006
+                double3 xformOp:translate = (0, -0.037, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0444
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, -0.041, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cylinder "g0003_v_axle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.0204
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, -0.045, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0004_v_bolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.00414
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, -0.045, -0.0324)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cylinder "g0005_v_bolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.00414
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, -0.045, 0.0324)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0006_v_strut" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0525, 0, -0.102)
+                quatf xformOp:orient = (0.235440214931, 0, -0.971888833763, 0)
+                double3 xformOp:scale = (0.062, 0.052, 0.22943626566)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0007_v_armour" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0465, 0, -0.1045)
+                quatf xformOp:orient = (0.235856292432, 0, -0.971787944626, 0)
+                double3 xformOp:scale = (0.069, 0.061, 0.106892469333)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0008_v_stripe" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.0365, -0.031, -0.1075)
+                quatf xformOp:orient = (0.240091879158, 0, -0.970750168459, 0)
+                double3 xformOp:scale = (0.014, 0.005, 0.105118980208)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(1, 0.552011401511, 0.097587347142)]
+                rel material:binding = </ql_quadruped/Looks/Paint_3>
+            }
+            def Cube "g0009_v_brace" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.084, 0, -0.098)
+                quatf xformOp:orient = (0.221207796385, 0, -0.975226697142, 0)
+                double3 xformOp:scale = (0.016, 0.037, 0.152970585408)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_c_leg" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (-0.054, 0, -0.106)
+                quatf xformOp:orient = (0.231934499212, 0, -0.972731405926, 0)
+                double3 xformOp:scale = (0.072, 0.057, 0.199459269025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+        }
+    }
+    def Xform "rear_right_knee_pitch_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        double3 xformOp:translate = (-0.334, -0.163, -0.216)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        bool physics:rigidBodyEnabled = true
+        float physics:mass = 0.51
+        point3f physics:centerOfMass = (0.047, 0, -0.094)
+        float3 physics:diagonalInertia = (0.002184925, 0.0022284025, 0.0001863625)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        def Scope "Visuals"
+        {
+            def Cylinder "g0000_v_rotor" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.041
+                uniform token axis = "Z"
+                double height = 0.054
+                double3 xformOp:translate = (0, 0, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cylinder "g0001_v_rim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.03731
+                uniform token axis = "Z"
+                double height = 0.006
+                double3 xformOp:translate = (0, -0.029, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0002_v_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.03034
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, -0.033, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Cylinder "g0003_v_axle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.01394
+                uniform token axis = "Z"
+                double height = 0.005
+                double3 xformOp:translate = (0, -0.037, 0)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00560539162421, 0.0168073757529, 0.0318960330731)]
+                rel material:binding = </ql_quadruped/Looks/Paint_0>
+            }
+            def Cylinder "g0004_v_bolt_0" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.002829
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, -0.037, -0.02214)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cylinder "g0005_v_bolt_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.002829
+                uniform token axis = "Z"
+                double height = 0.004
+                double3 xformOp:translate = (0, -0.037, 0.02214)
+                quatf xformOp:orient = (0.707106781188, -0.707106781185, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0006_v_tibia" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0525, 0, -0.102)
+                quatf xformOp:orient = (0.235440214931, 0, 0.971888833763, 0)
+                double3 xformOp:scale = (0.032, 0.032, 0.22943626566)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.0152085144229, 0.0382043715954, 0.0684781698442)]
+                rel material:binding = </ql_quadruped/Looks/Paint_1>
+            }
+            def Cube "g0007_v_brace" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0475, 0, -0.0725)
+                quatf xformOp:orient = (0.236413151963, 0, 0.971652623924, 0)
+                double3 xformOp:scale = (0.024, 0.037, 0.0979489663039)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.485149940055, 0.597201788365, 0.65837481728)]
+                rel material:binding = </ql_quadruped/Looks/Paint_16>
+            }
+            def Cube "g0008_v_marker" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.046, -0.02, -0.068)
+                quatf xformOp:orient = (0.229752920547, 0, 0.973248989468, 0)
+                double3 xformOp:scale = (0.011, 0.005, 0.06260990337)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+            def Cube "g0009_v_ankle" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.0875, 0, -0.17)
+                quatf xformOp:orient = (0.255483309245, 0, 0.96681346634, 0)
+                double3 xformOp:scale = (0.043, 0.043, 0.0506063237155)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.138431615033, 0.215860500114, 0.287440837727)]
+                rel material:binding = </ql_quadruped/Looks/Paint_5>
+            }
+            def Sphere "g0010_v_pad" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.04
+                double3 xformOp:translate = (0.105, 0, -0.204)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.00518151670234, 0.00856812561807, 0.0129830323423)]
+                rel material:binding = </ql_quadruped/Looks/Paint_6>
+            }
+            def Cylinder "g0011_v_trim" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                double radius = 0.036
+                uniform token axis = "Z"
+                double height = 0.009
+                double3 xformOp:translate = (0.105, 0, -0.187)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                color3f[] primvars:displayColor = [(0.904661174391, 0.278894263477, 0.0193823609569)]
+                rel material:binding = </ql_quadruped/Looks/Paint_2>
+            }
+        }
+        def Scope "Collisions"
+        {
+            def Cube "g0000_c_shin" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double size = 1
+                double3 xformOp:translate = (0.048, 0, -0.0935)
+                quatf xformOp:orient = (0.24011633985, 0, 0.970744118363, 0)
+                double3 xformOp:scale = (0.038, 0.035, 0.18876705221)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_0>
+            }
+            def Sphere "g0001_c_pad" (
+                prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+            )
+            {
+                double radius = 0.04
+                double3 xformOp:translate = (0.105, 0, -0.204)
+                quatf xformOp:orient = (1, 0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+                bool physics:collisionEnabled = true
+                token visibility = "invisible"
+                uniform token purpose = "guide"
+                rel material:binding:physics = </ql_quadruped/Looks/Friction_1>
+            }
+        }
+    }
+    def Scope "Joints"
+    {
+        def PhysicsRevoluteJoint "front_left_hip_roll" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/base_link>
+            point3f physics:localPos0 = (0.229, 0.097, -0.012)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/front_left_hip_roll_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "X"
+            float physics:lowerLimit = -42.3988768397
+            float physics:upperLimit = 42.3988768397
+            float physxJoint:maxJointVelocity = 802.140913183
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 5.58505360638
+            float drive:angular:physics:damping = 0.135437549955
+            float drive:angular:physics:maxForce = 40
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/front_left_hip_roll"
+        }
+        def PhysicsRevoluteJoint "front_left_hip_pitch" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/front_left_hip_roll_link>
+            point3f physics:localPos0 = (0, 0.066, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/front_left_hip_pitch_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "Y"
+            float physics:lowerLimit = -72.7656399816
+            float physics:upperLimit = 76.2033867524
+            float physxJoint:maxJointVelocity = 916.732472209
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 7.53982236862
+            float drive:angular:physics:damping = 0.182840692439
+            float drive:angular:physics:maxForce = 54
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/front_left_hip_pitch"
+        }
+        def PhysicsRevoluteJoint "front_left_knee_pitch" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/front_left_hip_pitch_link>
+            point3f physics:localPos0 = (-0.105, 0, -0.204)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/front_left_knee_pitch_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "Y"
+            float physics:lowerLimit = -99.1216985576
+            float physics:upperLimit = 46.4095814056
+            float physxJoint:maxJointVelocity = 974.028251722
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 8.37758040957
+            float drive:angular:physics:damping = 0.203156324932
+            float drive:angular:physics:maxForce = 60
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/front_left_knee_pitch"
+        }
+        def PhysicsRevoluteJoint "rear_left_hip_roll" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/base_link>
+            point3f physics:localPos0 = (-0.229, 0.097, -0.012)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/rear_left_hip_roll_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "X"
+            float physics:lowerLimit = -42.3988768397
+            float physics:upperLimit = 42.3988768397
+            float physxJoint:maxJointVelocity = 802.140913183
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 5.58505360638
+            float drive:angular:physics:damping = 0.135437549955
+            float drive:angular:physics:maxForce = 40
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/rear_left_hip_roll"
+        }
+        def PhysicsRevoluteJoint "rear_left_hip_pitch" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/rear_left_hip_roll_link>
+            point3f physics:localPos0 = (0, 0.066, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/rear_left_hip_pitch_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "Y"
+            float physics:lowerLimit = -72.7656399816
+            float physics:upperLimit = 76.2033867524
+            float physxJoint:maxJointVelocity = 916.732472209
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 7.53982236862
+            float drive:angular:physics:damping = 0.182840692439
+            float drive:angular:physics:maxForce = 54
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/rear_left_hip_pitch"
+        }
+        def PhysicsRevoluteJoint "rear_left_knee_pitch" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/rear_left_hip_pitch_link>
+            point3f physics:localPos0 = (-0.105, 0, -0.204)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/rear_left_knee_pitch_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "Y"
+            float physics:lowerLimit = -99.1216985576
+            float physics:upperLimit = 46.4095814056
+            float physxJoint:maxJointVelocity = 974.028251722
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 8.37758040957
+            float drive:angular:physics:damping = 0.203156324932
+            float drive:angular:physics:maxForce = 60
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/rear_left_knee_pitch"
+        }
+        def PhysicsRevoluteJoint "front_right_hip_roll" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/base_link>
+            point3f physics:localPos0 = (0.229, -0.097, -0.012)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/front_right_hip_roll_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "X"
+            float physics:lowerLimit = -42.3988768397
+            float physics:upperLimit = 42.3988768397
+            float physxJoint:maxJointVelocity = 802.140913183
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 5.58505360638
+            float drive:angular:physics:damping = 0.135437549955
+            float drive:angular:physics:maxForce = 40
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/front_right_hip_roll"
+        }
+        def PhysicsRevoluteJoint "front_right_hip_pitch" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/front_right_hip_roll_link>
+            point3f physics:localPos0 = (0, -0.066, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/front_right_hip_pitch_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "Y"
+            float physics:lowerLimit = -72.7656399816
+            float physics:upperLimit = 76.2033867524
+            float physxJoint:maxJointVelocity = 916.732472209
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 7.53982236862
+            float drive:angular:physics:damping = 0.182840692439
+            float drive:angular:physics:maxForce = 54
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/front_right_hip_pitch"
+        }
+        def PhysicsRevoluteJoint "front_right_knee_pitch" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/front_right_hip_pitch_link>
+            point3f physics:localPos0 = (-0.105, 0, -0.204)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/front_right_knee_pitch_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "Y"
+            float physics:lowerLimit = -99.1216985576
+            float physics:upperLimit = 46.4095814056
+            float physxJoint:maxJointVelocity = 974.028251722
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 8.37758040957
+            float drive:angular:physics:damping = 0.203156324932
+            float drive:angular:physics:maxForce = 60
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/front_right_knee_pitch"
+        }
+        def PhysicsRevoluteJoint "rear_right_hip_roll" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/base_link>
+            point3f physics:localPos0 = (-0.229, -0.097, -0.012)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/rear_right_hip_roll_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "X"
+            float physics:lowerLimit = -42.3988768397
+            float physics:upperLimit = 42.3988768397
+            float physxJoint:maxJointVelocity = 802.140913183
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 5.58505360638
+            float drive:angular:physics:damping = 0.135437549955
+            float drive:angular:physics:maxForce = 40
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/rear_right_hip_roll"
+        }
+        def PhysicsRevoluteJoint "rear_right_hip_pitch" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/rear_right_hip_roll_link>
+            point3f physics:localPos0 = (0, -0.066, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/rear_right_hip_pitch_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "Y"
+            float physics:lowerLimit = -72.7656399816
+            float physics:upperLimit = 76.2033867524
+            float physxJoint:maxJointVelocity = 916.732472209
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 7.53982236862
+            float drive:angular:physics:damping = 0.182840692439
+            float drive:angular:physics:maxForce = 54
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/rear_right_hip_pitch"
+        }
+        def PhysicsRevoluteJoint "rear_right_knee_pitch" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            rel physics:body0 = </ql_quadruped/rear_right_hip_pitch_link>
+            point3f physics:localPos0 = (-0.105, 0, -0.204)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            rel physics:body1 = </ql_quadruped/rear_right_knee_pitch_link>
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            bool physics:collisionEnabled = false
+            uniform token physics:axis = "Y"
+            float physics:lowerLimit = -99.1216985576
+            float physics:upperLimit = 46.4095814056
+            float physxJoint:maxJointVelocity = 974.028251722
+            uniform token drive:angular:physics:type = "force"
+            float drive:angular:physics:stiffness = 8.37758040957
+            float drive:angular:physics:damping = 0.203156324932
+            float drive:angular:physics:maxForce = 60
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            custom string ql:controlMode = "position"
+            custom string ql:topic = "/quadruped/actuator/rear_right_knee_pitch"
+        }
+    }
+    def Scope "Looks"
+    {
+        def Material "Paint_0"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_0/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.00560539162421, 0.0168073757529, 0.0318960330731)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_1"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_1/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0152085144229, 0.0382043715954, 0.0684781698442)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_2"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_2/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.904661174391, 0.278894263477, 0.0193823609569)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_3"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_3/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (1, 0.552011401511, 0.097587347142)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_4"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_4/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.099898728247, 0.84687323151, 0.768151147247)
+                color3f inputs:emissiveColor = (0.00270897832817, 0.178867503956, 0.162647193668)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_5"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_5/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.138431615033, 0.215860500114, 0.287440837727)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_6"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_6/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.00518151670234, 0.00856812561807, 0.0129830323423)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_7"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_7/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.973445290399, 0.109461710778, 0.0802198203144)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_8"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_8/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0822827071173, 0.130136476709, 0.177888415974)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_9"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_9/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.00242821586842, 0.205078736362, 0.212230757427)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_10"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_10/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.921581856379, 0.412542613455, 0.0318960330814)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_11"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_11/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.004391442037, 0.0193823609471, 0.0437350292498)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_12"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_12/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0648032667038, 0.514917665352, 0.651405637434)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_13"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_13/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.0129830323379, 0.0221738847871, 0.0331047665709)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_14"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_14/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.838799011785, 0.871367119223, 0.814846572224)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_15"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_15/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.35153259951, 0.4620769997, 0.508881320873)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Paint_16"
+        {
+            token outputs:surface.connect = </ql_quadruped/Looks/Paint_16/PBR.outputs:surface>
+            def Shader "PBR"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.485149940055, 0.597201788365, 0.65837481728)
+                float inputs:roughness = 0.58
+                token outputs:surface
+            }
+        }
+        def Material "Friction_0" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:staticFriction = 0.75
+            float physics:dynamicFriction = 0.75
+            float physics:restitution = 0
+        }
+        def Material "Friction_1" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:staticFriction = 1.28
+            float physics:dynamicFriction = 1.28
+            float physics:restitution = 0
+        }
+    }
+}

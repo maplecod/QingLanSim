@@ -91,6 +91,7 @@ class TestIsaacCoordinates(unittest.TestCase):
                          header=NS(),transform=NS(translation=NS(),rotation=NS())))}
             driver=Driver.__new__(Driver)
             driver.rover=rover
+            driver.kind="rover" if rover else "car"
             driver.body=driver.node=object()
             driver.origin=driver.prev=None
             driver.odom,driver.tf,driver.ctrl=Mock(),Mock(),Mock()

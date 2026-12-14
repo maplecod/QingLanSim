@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""青岚 Isaac Sim 5.1 入口。车用 PhysX，飞行器接收本机 Gazebo/PX4 的位姿。"""
+"""青岚 Isaac Sim 5.1 入口。车辆和足式机器人用 PhysX，飞行器接收本机 Gazebo/PX4 的位姿。"""
 from __future__ import annotations
 import argparse
 import math
@@ -11,6 +11,7 @@ from contextlib import ExitStack
 ROOT=Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
 from fleet.assemble import DEFAULT_SCENE,NAME,VEHICLES,vehicle_model
+from fleet.profiles import ROAD, LEGS, NEW, load
 from isaac.export import STAGES,write_stage,asset_reference,validate_dock
 from qinglan_frames.catalog import add_arguments,resolve_arguments,write_manifest
 from terrain.sites import select
@@ -24,10 +25,10 @@ def options(argv=None):
     a.add_argument('--world',help='默认地图与 Gazebo 相同，使用 --site 时默认 highlands')
     a.add_argument('--site',help='试验段名称，如 steps_05、arch_bridge、cave_spine')
     a.add_argument('--spawn',type=float,nargs=4,metavar=('X','Y','Z','YAW_DEG'))
-    a.add_argument('--config',type=Path,help='与 Gazebo 共用的车载 TOML')
+    a.add_argument('--config',type=Path,help='与 Gazebo 共用的地面模型 TOML')
     a.add_argument('--port',type=int,default=19460,help='本机飞行镜像端口')
-    a.add_argument('--ros',action='store_true',help='启用 ROS 2，车辆接收 /car/cmd_vel 或 /rover/cmd_vel 并发布感知数据')
-    a.add_argument('--no-sensors',action='store_true',help='跳过视频与点云，保留地图位姿、时钟及已有车控和里程计')
+    a.add_argument('--ros',action='store_true',help='启用 ROS 2，车辆接收 /机型/cmd_vel，足式机器人接收 /机型/joint_targets')
+    a.add_argument('--no-sensors',action='store_true',help='跳过图像、雷达和 IMU，保留地图位姿、时钟、控制及里程计')
     a.add_argument('--rtx',action='append',default=[],metavar='NAME',help='额外输出指定雷达的 RTX 点云，可重复指定或填 all')
     a.add_argument('--rtx-lidar-profile',default='Example_Rotary',help='Isaac Sim 内置激光配置名')
     a.add_argument('--headless',action='store_true')
@@ -42,12 +43,12 @@ def options(argv=None):
     if o.start=='check' and (o.no_sensors or o.rtx or o.drive_test):
         a.error('静态验码仅启用下视相机，请移除 --no-sensors、--rtx 和 --drive-test')
     if o.rtx and (not o.ros or o.no_sensors or o.kind in ('map','plane')):
-        a.error('--rtx 需车或四旋翼启动 --ros 并启用感知')
+        a.error('--rtx 需地面模型或四旋翼启动 --ros 并启用感知')
     if o.frames<0 or not 1<=o.port<=65535:a.error('frames 或 port 范围错误')
-    if o.config and o.kind not in ('car','rover','dock'):a.error('仅车和联合场景支持 --config')
+    if o.config and o.kind not in ('car','rover','dock',*NEW):a.error('仅地面模型和联合场景支持 --config')
     if o.spawn and not all(map(math.isfinite,o.spawn)):a.error('--spawn 仅允许有限数字')
     if o.drive_test:
-        if o.kind not in ('car','rover') or o.world not in (None,'starter') or o.spawn or o.site or o.frames or o.ros:
+        if o.kind not in ('car','rover',*ROAD) or o.world not in (None,'starter') or o.spawn or o.site or o.frames or o.ros:
             a.error('直行自检仅支持单车、无外部 ROS 命令、默认位姿和默认运行时长')
         o.world='starter'
     if o.kind=='fleet' and (o.world not in (None,'qinglan') or o.spawn or o.site or o.ros):
@@ -64,9 +65,10 @@ def options(argv=None):
 
 
 def vehicle_config(o):
-    if o.kind not in ('car','rover','dock'):
+    if o.kind not in ('car','rover','dock',*NEW):
         return None
-    return o.config or ROOT/'config'/('rover.toml' if o.kind=='rover' else 'car.toml')
+    kind='car' if o.kind=='dock' else o.kind
+    return o.config or ROOT/'config'/(kind+'.toml')
 
 
 def prepare(o,folder):
@@ -95,7 +97,7 @@ def passive_bodies(stage,members,driver):
     """飞行器与静态验码车从相同的 base_link 读取位姿。行驶车辆由 Driver 同步发布。"""
     bodies={}
     for kind,_ in members:
-        if driver is not None and kind in ('rover','car'):
+        if driver is not None and kind in ('rover','car',*NEW):
             continue
         path='/World/'+NAME[kind]+'/base_link'
         body=stage.GetPrimAtPath(path)
@@ -171,19 +173,28 @@ def start(o,source,members):
         cfg=None
         config_path=vehicle_config(o)
         if config_path is not None and o.start!='check':
-            if o.kind=='rover':
-                from qinglan_rover.configure import load_config
+            if o.kind in NEW:
+                cfg=load(o.kind,config_path)
             else:
-                from fleet.sensors import load_config
-            cfg=load_config(config_path)
+                if o.kind=='rover':
+                    from qinglan_rover.configure import load_config
+                else:
+                    from fleet.sensors import load_config
+                cfg=load_config(config_path)
         world.reset()
         if not o.headless:
             if o.kind=='fleet':
-                set_camera_view(eye=[3.15,5.6,3.4],target=[0.,.1,.30])
+                set_camera_view(eye=[4.8,15.,6.7],target=[0.,0.,.75])
             elif members:
                 x,y,z,yaw=members[0][1]
                 a=math.radians(yaw)+.52
-                set_camera_view(eye=[x-4.0*math.cos(a),y-4.0*math.sin(a),z+2.4],target=[x,y,z+.4])
+                # 两款公路车原点位于后轴中点，观察目标沿车头方向移到车身中部。
+                advance=cfg['vehicle']['wheelbase']*.5 if o.kind in ROAD else 0.
+                x+=advance*math.cos(math.radians(yaw))
+                y+=advance*math.sin(math.radians(yaw))
+                distance,height,focus=(8.,4.,.85) if o.kind in ROAD else (4.,2.4,.4)
+                if o.kind in LEGS:distance,height,focus=(3.3,1.,0.)
+                set_camera_view(eye=[x-distance*math.cos(a),y-distance*math.sin(a),z+height],target=[x,y,z+focus])
             else:
                 from pxr import Gf
                 cam=UsdGeom.XformCache().GetLocalToWorldTransform(stage.GetPrimAtPath('/World/Overview'))
@@ -192,7 +203,11 @@ def start(o,source,members):
         driver=sensors=rtx=None
         if o.start=='check':
             print('静态验码，镜头距板面',o.pad_distance if o.pad_distance is not None else 1.,'m，已停用车控与飞行同步',flush=True)
-        elif o.kind in ('car','rover','dock'):
+        elif o.kind in LEGS:
+            from isaac.driving import LeggedDriver
+            driver=LeggedDriver(stage,o.kind,node)
+            stack.callback(driver.hold)
+        elif o.kind in ('car','rover','dock',*ROAD):
             from isaac.driving import Driver
             driver=Driver(stage,cfg,node,rover=o.kind=='rover')
             stack.callback(driver.hold)

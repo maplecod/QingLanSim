@@ -2,7 +2,7 @@
 
 [工程首页](../README.md) · [双平台启动](DUAL_SIM.md) · [规划与控制](PLANNING.md) · [地图坐标](COORDINATES.md) · [接口清单工具](../tools/ros_interfaces.py)
 
-**只有 ROS 1 时直接使用 [Noetic 原生运行指南](ROS1.md)。** 本工程提供两个独立的 Gazebo 运行入口。以下跨版本桥的设计只适用于需要连接现有 ROS 2 仿真机的情况。Noetic 本机运行 Classic 时无需部署网关。
+日常使用可查[双版本使用手册](ROS_USAGE.html)、[ROS 1 Noetic](ROS1.md) 或 [ROS 2 Jazzy](ROS2.md)。 本工程提供两个独立的 Gazebo 运行入口。以下跨版本桥的设计只适用于需要连接现有 ROS 2 仿真机的情况。Noetic 本机运行 Classic 时无需部署网关。
 
 | 系统 | 运行入口 | 通信链路 |
 |---|---|---|
@@ -44,7 +44,7 @@ flowchart TD
 
 | 层次 | 现有位置与入口 | 依赖边界 |
 |---|---|---|
-| 模型、地形和参数 | [四款载具装配](../fleet/assemble.py)、[地图](../worlds/)、[配置](../config/)、[USD 导出](../isaac/export.py) | 两代 ROS 共用，保持模型、传感器外参和米制单位 |
+| 模型、地形和参数 | [八款模型装配](../fleet/assemble.py)、[地图](../worlds/)、[配置](../config/)、[USD 导出](../isaac/export.py) | 两代 ROS 共用，保持模型、传感器外参和米制单位 |
 | 数值控制 | [RoverController](../qinglan_rover/controller.py)、[Controller](../fleet/controller.py) | 输入车速、角速度、时间和必要的里程计反馈。两个类都不需要 ROS 消息对象 |
 | 位姿几何 | [geometry.py](../qinglan_frames/geometry.py)、[catalog.py](../qinglan_frames/catalog.py) | 数学层只计算平移、四元数、插值和坐标变换。目录、分区和起点由 catalog 解析 |
 | 话题定义 | [channels.py](../qinglan_io/channels.py) | `Channel` 描述名称、标准消息、用途、已知帧和可选 Gazebo 来源。选择载具后按 TOML 展开感知输出 |
@@ -84,10 +84,10 @@ python3 tools/ros_interfaces.py plane --sensors --control
 
 | 参数 | 影响 |
 |---|---|
-| 不带选项 | 仅基础状态。两款车各 5 条，四旋翼 3 条，固定翼 4 条，含云台关节反馈 |
+| 不带选项 | 仅基础状态。四款车各 5 条，足式机器人各 6 条，四旋翼 3 条，固定翼 4 条，含云台关节反馈 |
 | `--topic` | 增加一个实际存在的公开感知话题，可重复。默认配置的虚拟扫描取决于两部单线激光雷达的配置 |
-| `--sensors` | 列出所有标准感知输出，与 `--topic` 互斥。两台车不导出毫米波原始回波和内部执行器 |
-| `--control` | 加入车速或固定翼云台输入。四旋翼会拒绝该选项，飞行器没有车辆式速度接口 |
+| `--sensors` | 列出所有标准感知输出，与 `--topic` 互斥。地面模型不导出毫米波原始回波和内部执行器 |
+| `--control` | 加入车速、机器人关节目标或固定翼云台输入。四旋翼会拒绝该选项，飞行器没有车辆式速度接口 |
 | `--pad` | 额外列出四旋翼识别器的 7 个结果话题。仍需实际运行 [read_pad.py](../tools/read_pad.py) |
 | `--json` | 输出机器可读的接口清单。`frame_id` 为空时从真实消息或 TF 获取。该文件不能直接传给任何 `parameter_bridge` |
 
@@ -101,21 +101,25 @@ python3 tools/ros_interfaces.py plane --sensors --control
 |---|---|---|---|
 | 共享 | `/clock` | `rosgraph_msgs/Clock` | 观测，当前仿真时间 |
 | 共享 | `/tf`、`/tf_static` | `tf2_msgs/TFMessage` | 观测，静态外参按实际来源选择。当前单机飞行器清单只列动态 TF |
-| 四款 | `/{rover,car,quad,plane}/map_pose` | `geometry_msgs/PoseStamped` | 观测，`frame_id=map`，仿真真值 |
-| 两款车 | `/{rover,car}/odom` | `nav_msgs/Odometry` | 观测，保留原始里程计语义 |
-| 两款车 | `/{rover,car}/cmd_vel` | `geometry_msgs/Twist` | 控制，`linear.x` 为 m/s，`angular.z` 为 rad/s |
-| 两款车 | `…/scan`、`…/points`、`…/detections` | `sensor_msgs/LaserScan`、`sensor_msgs/PointCloud2` | 观测，点云和检测保留各自字段布局 |
+| 八款 | `/{机型}/map_pose` | `geometry_msgs/PoseStamped` | 观测，`frame_id=map`，仿真真值 |
+| 地面 | `/{机型}/odom` | `nav_msgs/Odometry` | 观测，保留原始里程计语义 |
+| 四款车 | `/{rover,car,sedan,offroad}/cmd_vel` | `geometry_msgs/Twist` | 控制，`linear.x` 为 m/s，`angular.z` 为 rad/s |
+| 足式 | `/{humanoid,quadruped}/joint_states`、`joint_targets` | `sensor_msgs/JointState` | 前者为观测，后者为位置目标，单位 rad |
+| 新增地面模型 | `/{机型}/imu` | `sensor_msgs/Imu` | 观测，基座惯性测量 |
+| 地面 | `…/scan`、`…/points`、`…/detections` | `sensor_msgs/LaserScan`、`sensor_msgs/PointCloud2` | 观测，点云和检测保留各自字段布局 |
 | 相机 | `…/image`、`…/depth_image`、`…/camera_info` | `sensor_msgs/Image`、`sensor_msgs/CameraInfo` | 观测，按相机能力选择，同步核对编码、步长、内参和光学帧 |
 | 四旋翼 | `/quad/lidar/{up,down}/points`、`/quad/landing/…` | 点云、图像及可选识别结果 | 观测，板面相对位姿需同时检查 `pose_valid` |
 | 固定翼 | `/plane/gimbal/{yaw_cmd,pitch_cmd}` | `std_msgs/Float64` | 控制，角度单位为弧度。云台关节反馈为 `sensor_msgs/JointState` |
 
 花括号表示候选名称，省略号表示实际前缀。使用脚本获取展开后的完整名称。
 
-### 两台车怎样执行
+### 地面模型怎样执行
+
+- [轿车和越野车](EMBODIED.md)使用各自的轴距和轮距。人形和机器狗接收具名关节目标，执行端不接受车速输入。
 
 - **双轮差速车**由 [node.Command](../qinglan_rover/node.py) 读取 Twist，传给 `RoverController.command(v,w,wall)`。Gazebo 节点每 40 ms 获取一次限幅后的命令，发布内部 `/rover/drive` 给差速插件。Isaac 的 [Driver](../isaac/driving.py) 调用同一核心后换算左右轮角速度。
 - **四轮车**由 [drive_node](../fleet/drive_node.py) 将 Twist 和里程计交给阿克曼控制器，计算前轮转角和后轮角速度。Gazebo 使用 `/car/actuator/*`，Isaac 直接驱动关节。ROS 1 侧只控制 `/car/cmd_vel`，不跨版本回传执行器。
-- 两车默认速度指令超时均为 0.50 s，四轮车另有 0.40 s 里程计超时。保护逻辑按单调时钟计算。网关不得定时重发缓存中的最后一条速度，也不得在断线重连时回放缓存。Twist 没有时间戳，应在入口限制队列和命令寿命。
+- 四款车默认速度指令超时均为 0.50 s，三款阿克曼车另有 0.40 s 里程计超时。保护逻辑按单调时钟计算。网关不得定时重发缓存中的最后一条速度，也不得在断线重连时回放缓存。Twist 没有时间戳，应在入口限制队列和命令寿命。
 
 ### 两架飞机怎样执行
 
@@ -139,7 +143,7 @@ python3 tools/ros_interfaces.py plane --sensors --control
 | 静态 TF | 订阅端需要 Transient Local，核对可靠性和缓存 | ROS 1 侧锁存完整静态变换集合，晚启动 RViz 也能获取全部外参。多来源不能只保存最后一条 TFMessage |
 | 动态 TF | 同一父子变换只由一个来源发布 | 沿用 `map → odom → base_link`。外部定位接管时用 `--no-map-tf`，避免重复发布 `map → odom` |
 | 消息字段 | ROS 2 Python 时间为 `sec/nanosec`，CameraInfo 为 `k/d` | ROS 1 Python 为 `secs/nsecs` 和 `K/D`。自写适配器可统一用整数纳秒，保留图像步长、字节序和点云字段偏移 |
-| 多车与重映射 | 当前双轮车、四轮车都使用 `odom`、`base_link` | 要同时运行两台动态车，需给 TF 帧及子帧加车辆前缀。只给 ROS 话题加命名空间不能消除 TF 冲突 |
+| 多车与重映射 | 六款地面模型共用 `odom`、`base_link` | 要同时运行两台动态车，需给 TF 帧及子帧加车辆前缀。只给 ROS 话题加命名空间不能消除 TF 冲突 |
 
 **起点回归样例**　选择 `lab`，场景坐标 `(20, 78, 0.015)` 对应全图 `(-280, 78, 0.015)`。ROS 1 和 ROS 2 读到的 `map_pose` 应一致。差速车的 `odom` 可以从零开始，四轮车原始里程计可以是场景坐标。网关不得第二次叠加分区或出生点偏移。`bench`、`starter` 使用独立本地原点，见[坐标说明](COORDINATES.md)。
 

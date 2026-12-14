@@ -185,7 +185,7 @@ def run(node, ros, opts):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('vehicle', choices=('car','rover'))
+    ap.add_argument('vehicle', choices=('car','rover','sedan','offroad'))
     ap.add_argument('--source', choices=('map','odom'), default='map', help='默认使用 map_pose，odom 选择原始里程计')
     ap.add_argument('--observe-only', action='store_true', help='仅验证时钟和位姿，收到同步数据后退出')
     ap.add_argument('--distance', type=float, default=2., help='沿起步方向直行的距离，默认 2 m')

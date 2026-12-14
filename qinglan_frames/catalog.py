@@ -117,7 +117,7 @@ def write_manifest(folder, scene, members, *, fixed=False, broadcast_tf=True):
     aligned = key=='qinglan' or zone_key(scene) in regions()
     agents={}
     members=tuple(members)
-    display_only=len(members) in (0,4)
+    display_only=not members or (fixed and len(members)>2)
     if display_only:
         fixed,broadcast_tf=True,False
     for kind,loc in members:

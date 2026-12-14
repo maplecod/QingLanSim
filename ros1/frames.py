@@ -5,11 +5,13 @@ from pathlib import Path
 import sys
 from threading import Lock
 
+from fleet.articulation import axis_rotation
 from fleet.scan_merge import ExactPair
 from qinglan_frames.geometry import (IDENTITY, checked_pose, from_spawn, in_map,
                                      map_to_odom, quaternion_product)
 from qinglan_io.channels import map_pose
 from qinglan_rover.node import quat
+from . import GROUND, LEGS
 
 
 def sensor_pose(spec):
@@ -22,7 +24,11 @@ def sensor_pose(spec):
 
 def joint_pose(spec, angles):
     angle = angles[spec["joint"]]
-    q = quat(0., angle, 0.) if spec["joint"] == "gimbal_pitch" else quat(0., 0., angle)
+    if "axis" in spec:
+        # 机器人关节原点与子连杆原点重合，轴向以关节零位局部坐标系给出。
+        q = axis_rotation(spec["axis"], angle)
+    else:
+        q = quat(0., angle, 0.) if spec["joint"] == "gimbal_pitch" else quat(0., 0., angle)
     return checked_pose((*spec["xyz"], *q))
 
 
@@ -64,8 +70,9 @@ class Frames:
         if static:
             self.static.sendTransform(static)
         if self.joints:
-            self.subs.append(rospy.Subscriber("/plane/gimbal/joint_states", JointState,
-                                              self.gimbal, queue_size=4))
+            prefix = next(("/" + k for k in data["agents"] if k in LEGS), "/plane/gimbal")
+            self.subs.append(rospy.Subscriber(prefix + "/joint_states", JointState,
+                                              self.joint_state, queue_size=4))
         if data["fixed"]:
             self.fixed = {k: from_spawn(row["local"]) for k, row in data["agents"].items()}
             self.previous = None
@@ -76,7 +83,7 @@ class Frames:
         for k in data["agents"]:
             self.subs.append(rospy.Subscriber("/" + k + "/sim_odom", Odometry,
                                                self.truth, callback_args=k, queue_size=8))
-            if k in ("car", "rover"):
+            if k in GROUND:
                 self.subs.append(rospy.Subscriber("/" + k + "/odom", Odometry,
                                                    self.odom, queue_size=8))
 
@@ -111,7 +118,7 @@ class Frames:
     def truth(self, msg, kind):
         stamp, pose = msg.header.stamp, state(msg)
         self.publish(kind, stamp, pose)
-        if kind in ("rover", "car"):
+        if kind in GROUND:
             self.match(0, stamp, pose)
 
     def odom(self, msg):
@@ -119,7 +126,9 @@ class Frames:
         self.tf.sendTransform(self.transform(stamp, "odom", "base_link", pose))
         self.match(1, stamp, pose)
 
-    def gimbal(self, msg):
+    def joint_state(self, msg):
+        if len(msg.name) != len(msg.position) or len(set(msg.name)) != len(msg.name):
+            return
         angles = dict(zip(msg.name, msg.position))
         if all(math.isfinite(angles.get(s["joint"], math.nan)) for s in self.joints):
             self.tf.sendTransform([self.transform(msg.header.stamp, s["parent"], s["child"],

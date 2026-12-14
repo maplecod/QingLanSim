@@ -5,9 +5,13 @@ from unittest import TestCase, skipIf
 from unittest.mock import patch
 
 from fleet.assemble import ROOT, vehicle_model
+from fleet.articulation import joint_table
+from fleet.profiles import NEW, LEGS, load
 from fleet.sensors import load_config
 from isaac import sensing
 from isaac import rtx
+from isaac.vehicles import quat
+from qinglan_io.channels import ground
 from qinglan_rover import build, configure
 
 try:
@@ -92,7 +96,7 @@ class SensorSpecs(TestCase):
         self.assertEqual(np.isnan(depth).sum(),3)
         self.assertEqual(cam.misses,0)
 
-    def _pipeline(self, models, config):
+    def _pipeline(self, models, config, times=(1.25, 1.25)):
         # 从 SDF 建立传感器，发布模拟 PhysX 地图与相机的一帧，检查消息布局和时间戳。
         def header():
             return NS(header=NS())
@@ -100,6 +104,8 @@ class SensorSpecs(TestCase):
             msg=header()
             msg.transform=NS(translation=NS(),rotation=NS())
             return msg
+        def imu():
+            return NS(header=NS(),orientation=NS(),linear_acceleration=NS(),angular_velocity=NS())
         class Field(NS):
             FLOAT32=7
         modules={
@@ -107,7 +113,7 @@ class SensorSpecs(TestCase):
                 raycast_closest=lambda *a:dict(hit=True,distance=2.0,collision='/World/map'))),
             'rclpy.qos':NS(QoSProfile=NS,DurabilityPolicy=NS(TRANSIENT_LOCAL=1),qos_profile_sensor_data=2),
             'tf2_msgs.msg':NS(TFMessage=NS),'geometry_msgs.msg':NS(TransformStamped=tf),
-            'sensor_msgs.msg':NS(LaserScan=header,PointCloud2=header,CameraInfo=header,
+            'sensor_msgs.msg':NS(Imu=imu,LaserScan=header,PointCloud2=header,CameraInfo=header,
                                  Image=header,PointField=Field),
             'builtin_interfaces.msg':NS(Time=NS),'carb':NS(Float3=lambda *v:v),
             'pxr':NS(UsdGeom=NS(XformCache=lambda:NS(GetLocalToWorldTransform=lambda p:np.eye(4))))}
@@ -118,12 +124,58 @@ class SensorSpecs(TestCase):
         stage=NS(GetPrimAtPath=lambda path:NS(IsValid=lambda:True,GetTypeName=lambda:'Camera'))
         fake=NS(w=3,h=2,f=3.,cx=1.,cy=.5,lo=.1,hi=10.,close=lambda:None,
                 read=lambda:(np.full((2,3,3),127,np.uint8),np.full((2,3),1.,'<f4')))
-        with patch.dict('sys.modules',modules), patch.object(sensing,'Video',return_value=fake):
+        pose=((0.,0.,1.),(1.,0.,0.,0.))
+        with (patch.dict('sys.modules',modules), patch.object(sensing,'Video',return_value=fake),
+              patch.object(sensing,'body_pose',return_value=pose)):
             driver=sensing.Sensors(NS(create_publisher=topic),stage,models,config)
-            driver.tick(1.25)
-            driver.tick(1.25)
+            for t in times:
+                driver.tick(t)
             driver.close()
         return received
+
+    def test_imu_differences_and_reset(self):
+        sensor=sensing.Inertial()
+        # 非等间距、速度变化并绕 Z 匀速旋转，中心帧方向为正 Y。
+        for t in (.0,.02,.05):
+            q=quat(0.,0.,math.pi/2+1.4*(t-.02))
+            if t==.05:
+                q=tuple(-v for v in q)
+            sample=sensor.push(t,(t*t,0.,3.),q)
+        t,orientation,omega,specific=sample
+        self.assertEqual(t,.02)
+        self.assertEqual(orientation,quat(0.,0.,math.pi/2))
+        self.assertAlmostEqual(omega[2],1.4)
+        for v,expected in zip(specific,(0.,-2.,9.80665)):
+            self.assertAlmostEqual(v,expected)
+        self.assertIsNone(sensor.push(.05,(0.,)*3,q))
+        self.assertIsNone(sensor.push(1.,(0.,)*3,q))
+        self.assertIsNone(sensor.push(0.,(0.,)*3,q))
+        self.assertIsNone(sensor.push(.02,(0.,0.,-.5*9.80665*.02**2),q))
+        freefall=sensor.push(.04,(0.,0.,-.5*9.80665*.04**2),q)
+        self.assertAlmostEqual(math.hypot(*freefall[-1]),0.)
+
+    @skipIf(np is None,'需要 NumPy')
+    def test_platform_sensor_channels(self):
+        for kind in NEW:
+            with self.subTest(kind=kind):
+                cfg=load(kind)
+                models={'ql_'+kind:vehicle_model(kind)}
+                received=self._pipeline(models,cfg,(1.25,1.27,1.27,1.29))
+                joints=[j['name'] for j in joint_table(kind)] if kind in LEGS else []
+                expected={c.topic:c.frame for c in ground(kind,cfg,joints=joints)
+                          if c.group in ('sensor','raw')}
+                self.assertEqual(set(received)-{'/tf','/tf_static'},set(expected))
+                for topic,frame in expected.items():
+                    self.assertEqual(received[topic][0].header.frame_id,frame,topic)
+                imu,=received['/'+kind+'/imu']
+                self.assertEqual(imu.header.stamp.nanosec,270000000)
+                self.assertEqual(imu.orientation.w,1.)
+                self.assertAlmostEqual(imu.linear_acceleration.z,9.80665)
+                self.assertEqual(imu.angular_velocity.z,0.)
+                self.assertEqual({d.name for d in rtx.selected(models,None,['all'])},
+                                 {s['name'] for s in cfg['sensors'] if s['kind'] in ('lidar','mmwave')})
+                with self.assertRaises(ValueError):
+                    list(sensing.devices(models,self.cfg))
 
     @skipIf(np is None,'需要 NumPy')
     def test_cart_pipeline(self):

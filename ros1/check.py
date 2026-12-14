@@ -7,7 +7,9 @@ from threading import Lock
 import time
 
 from qinglan_frames.geometry import checked_pose, rotate
+from fleet.articulation import joint_table
 from qinglan_io.channels import velocity
+from . import GROUND, LEGS, WHEELED
 from tools.ros_interfaces import ports_for
 
 
@@ -41,7 +43,12 @@ def inspect(port, msg):
             require(math.isfinite(v.linear.x) and math.isfinite(v.angular.z), "里程计速度无效")
             return p, v.linear.x, v.angular.z
         return p
-    if port.message == "sensor_msgs/CameraInfo":
+    if port.message == "sensor_msgs/Imu":
+        q = msg.orientation
+        checked_pose((0., 0., 0., q.x, q.y, q.z, q.w))
+        require(all(math.isfinite(x) for v in (msg.angular_velocity, msg.linear_acceleration)
+                    for x in (v.x, v.y, v.z)), "IMU 数据无效")
+    elif port.message == "sensor_msgs/CameraInfo":
         require(msg.width and msg.height and len(msg.K) == 9 and
                 all(math.isfinite(v) and v > 0 for v in (msg.K[0], msg.K[4])), "相机内参无效")
     elif port.message == "sensor_msgs/Image":
@@ -61,17 +68,23 @@ def inspect(port, msg):
         if port.topic.endswith("/detections"):
             from fleet.radar import FIELDS
             require(set(FIELDS) <= fields, "毫米波检测字段不全")
-    elif port.group == "joint":
-        require(len(msg.name) == len(msg.position) >= 2 and
-                all(map(math.isfinite, msg.position)), "云台角度无效")
+    elif port.message == "sensor_msgs/JointState":
+        require(len(msg.name) == len(msg.position) >= 2 and len(set(msg.name)) == len(msg.name)
+                and all(map(math.isfinite, msg.position)), "关节反馈不完整、重名或角度非有限数")
 
 
 class Probe:
     def __init__(self, kind, config=None):
         self.kind = kind
         self.ports = [p for p in ports_for(kind, config) if not p.input_to_sim]
-        self.expected = {p.frame for p in self.ports if p.group in ("sensor", "raw") and p.frame}
-        self.link = ("odom", "base_link") if kind in ("rover", "car") else ("world", f"ql_{kind}/base_link")
+        self.expected = {p.frame for p in self.ports if p.group in ("sensor", "raw")
+                         and p.frame and p.frame != "base_link"}
+        self.link = ("odom", "base_link") if kind in GROUND else ("world", f"ql_{kind}/base_link")
+        joints = joint_table(kind) if kind in LEGS else []
+        self.joint_names = {j["name"] for j in joints}
+        self.links = {(j["parent"], j["child"]) for j in joints}
+        self.link_stamps = {}
+        self.active_links = set()
         self.lock = Lock()
         self.count, self.last, self.arrival, self.errors = Counter(), {}, {}, {}
         self.static_frames = set()
@@ -88,7 +101,17 @@ class Probe:
                     # 仅核对这台载具的动态链路。静态外参锁存一次即可，可分多包到达。
                     ns = None
                     for tr in msg.transforms:
-                        if p.group == "tf" and (tr.header.frame_id, tr.child_frame_id) != self.link:
+                        edge = (tr.header.frame_id, tr.child_frame_id)
+                        if p.group == "tf" and edge != self.link:
+                            if edge in self.links:
+                                pose_values(tr.transform.translation, tr.transform.rotation)
+                                t = stamp_ns(tr.header.stamp)
+                                last = self.link_stamps.get(edge, t)
+                                if t > last:
+                                    self.active_links.add(edge)
+                                elif t < last:
+                                    self.active_links.discard(edge)
+                                self.link_stamps[edge] = t
                             continue
                         pose_values(tr.transform.translation, tr.transform.rotation)
                         ns = stamp_ns(tr.header.stamp)
@@ -99,6 +122,9 @@ class Probe:
                 else:
                     ns = stamp_ns(msg.header.stamp)
                     value = inspect(p, msg)
+                    if self.joint_names and p.message == "sensor_msgs/JointState":
+                        require(set(msg.name) == self.joint_names and len(msg.velocity) == len(msg.name)
+                                and all(map(math.isfinite, msg.velocity)), "关节名或速度反馈异常")
                     if p.group == "odom":
                         self.odom = value
                 if ns < self.last.get(key, -1):
@@ -122,6 +148,9 @@ class Probe:
                         issues[p.topic] = "缺少外参 " + ", ".join(sorted(missing))
                 elif self.count[p.topic] < 2:
                     issues[p.topic] = f"需要至少两个递增时间戳，已收到 {self.count[p.topic]}"
+            missing_links = self.links - self.active_links
+            if missing_links:
+                issues["/tf"] = "缺少关节 TF 或时间戳未递增 " + ", ".join(sorted(c for _, c in missing_links))
             if time.monotonic() - self.arrival.get("/clock", -math.inf) > 1.:
                 issues["/clock"] = "仿真时钟未运行"
             return {**issues, **self.errors}
@@ -136,7 +165,7 @@ class Probe:
 
 
 def check_graph(ros, master, kind, topic):
-    require(kind in ("rover", "car") and ros.get_param("/use_sim_time", False) is True and
+    require(kind in WHEELED and ros.get_param("/use_sim_time", False) is True and
             ros.get_param("/qinglan/classic_kind", "") == kind, "未确认独立青岚仿真车辆")
     publishers, subscribers, _ = master.getSystemState()
     pub = dict(publishers)
@@ -195,12 +224,12 @@ def drive_test(probe, ros, master, twist):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("rover", "car", "quad", "plane"))
-    parser.add_argument("--config", type=Path, help="与正在运行的车相同的 TOML")
+    parser.add_argument("kind", choices=(*GROUND, "quad", "plane"))
+    parser.add_argument("--config", type=Path, help="与正在运行的地面平台相同的 TOML")
     parser.add_argument("--timeout", type=float, default=30., help="观测等待墙钟秒数")
     parser.add_argument("--drive-test", action="store_true", help="仅单车仿真空场，低速直行约 10 cm 并停车")
     args = parser.parse_args(argv)
-    if args.drive_test and args.kind not in ("rover", "car"):
+    if args.drive_test and args.kind not in WHEELED:
         parser.error("--drive-test 只支持单台仿真车辆")
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("--timeout 必须是正数")

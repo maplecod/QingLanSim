@@ -13,7 +13,16 @@ from concurrent.futures import ThreadPoolExecutor
 
 
 ROOT = Path(__file__).resolve().parents[1]
-KINDS = ("car", "quad", "plane")
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+    sys.dont_write_bytecode = True
+
+from fleet.articulation import joint_table
+from fleet.profiles import NEW, LEGS
+from tools.ros_interfaces import ports_for
+
+KINDS = ("car", "quad", "plane", *NEW)
+GROUND = ("car", *NEW)
 DEMOS = {k: ROOT / "worlds" / f"demo_{k}.sdf" for k in KINDS}
 
 
@@ -119,21 +128,62 @@ def check_ros(topic, msg, timeout):
     return "ROS 2 已收到"
 
 
-def check_payload(topic, msg, timeout):
-    # 只取带头的 ROS 2 消息摘要，避免图像或点云的二进制数据淹没终端。
-    out, _ = run(["ros2","topic","echo",topic,msg,"--once","--no-arr",
-                  "--qos-reliability","best_effort"],timeout)
-    if msg.endswith("LaserScan"):
-        steps = re.search(r"(?m)^angle_increment:\s*(\S+)",out)
-        if not steps or not math.isclose(float(steps[1]),math.pi/360,rel_tol=.001):
-            raise RuntimeError("默认激光数据应为 0.5 度角分辨率")
-        return "已收到水平扫描"
-    if msg.endswith("JointState"):
-        out, _ = run(["ros2","topic","echo",topic,msg,"--once",
-                      "--qos-reliability","best_effort"],timeout)
-        if not all("gimbal_"+axis in out for axis in ("yaw","pitch")):
+def joint_values(text, field):
+    """ros2 topic echo 的普通列表或行内列表。只解析 JointState 的简单标量字段。"""
+    section = re.search(r"(?ms)^" + field + r":(.*?)(?=^\w+:|^---|\Z)", text)
+    if not section:
+        raise RuntimeError("关节反馈缺少 " + field)
+    block = section[1].strip()
+    values = (block[1:-1].split(",") if block.startswith("[") and block.endswith("]")
+              else re.findall(r"(?m)^[ \t]*-[ \t]+(.+)$", block))
+    return [value.strip().strip("'\"") for value in values]
+
+
+def check_joints(topic, text):
+    kind = topic.split("/")[1]
+    if kind not in LEGS:
+        if not all("gimbal_" + axis in text for axis in ("yaw", "pitch")):
             raise RuntimeError("未确认云台的两个关节名称")
         return "云台偏航与俯仰状态已收到"
+    expected = {j["name"] for j in joint_table(kind)}
+    names = [s.rsplit("::", 1)[-1] for s in joint_values(text, "name")]
+    angles = joint_values(text, "position")
+    if len(names) != len(expected) or set(names) != expected:
+        raise RuntimeError(f"{kind} 应反馈全部 {len(expected)} 个不同的具名关节")
+    if len(angles) != len(names) or not all(math.isfinite(float(a)) for a in angles):
+        raise RuntimeError("关节位置不完整或存在非有限数值")
+    return f"已收到 {len(names)} 个关节的实际角度"
+
+
+def check_imu(text):
+    for field, axes in (("orientation", "xyzw"), ("angular_velocity", "xyz"),
+                        ("linear_acceleration", "xyz")):
+        pattern = "(?m)^" + field + ":" + "".join(r"\s+" + a + r":\s*(\S+)" for a in axes)
+        match = re.search(pattern, text)
+        if not match or not all(math.isfinite(float(x)) for x in match.groups()):
+            raise RuntimeError("IMU 数据缺失或无效 " + field)
+        if field == "orientation" and not math.isclose(math.hypot(*map(float, match.groups())),
+                                                      1., abs_tol=.01):
+            raise RuntimeError("IMU 姿态四元数未归一化")
+    return "已收到 IMU 姿态、角速度及线加速度"
+
+
+def check_payload(topic, msg, timeout):
+    # 只取带头的 ROS 2 消息摘要，避免图像或点云的二进制数据淹没终端。
+    flags = [] if msg.endswith("JointState") else ["--no-arr"]
+    out, _ = run(["ros2", "topic", "echo", topic, msg, "--once", *flags,
+                  "--qos-reliability", "best_effort"], timeout)
+    if msg.endswith("Imu"):
+        return check_imu(out)
+    if msg.endswith("JointState"):
+        return check_joints(topic, out)
+    if msg.endswith("LaserScan"):
+        steps = re.search(r"(?m)^angle_increment:\s*(\S+)",out)
+        if not steps or not math.isfinite(float(steps[1])) or float(steps[1]) <= 0:
+            raise RuntimeError("无有效水平扫描角分辨率")
+        if topic.startswith("/car/") and not math.isclose(float(steps[1]), math.pi/360, rel_tol=.001):
+            raise RuntimeError("默认激光数据应为 0.5 度角分辨率")
+        return "已收到水平扫描"
     if msg.endswith("Int32"):
         match = re.search(r"(?m)^data:\s*(-?\d+)", out)
         if not match or int(match[1]) not in (0,31):
@@ -149,14 +199,21 @@ def check_payload(topic, msg, timeout):
             raise RuntimeError("未识别到目标平台。仅在静态验码场景使用此检查")
         return "已识别 QL-PAD-01"
     values=dict(re.findall(r"(?m)^(height|width):\s*(\d+)",out))
+    if (topic.endswith("/detections") and values.get("height") == "1"
+            and values.get("width") == "0" and re.search(r"(?m)^row_step:\s*0\s*$", out)):
+        return "已收到毫米波检测帧，当前无目标"
     if int(values.get("width","0"))<1 or int(values.get("height","0"))<1:
         raise RuntimeError("未读到有效的宽度与高度")
     return "已收到 %s × %s" % (values["width"],values["height"])
 
 
-def payload_checks(kind, timeout):
+def payload_checks(kind, timeout, config=None):
     jobs=[]
-    if kind == "car":
+    if kind in NEW:
+        # 按实际配置检查。多线激光雷达只发布点云，单线雷达额外检查水平扫描。
+        jobs.extend((p.topic, p.ros2_type) for p in ports_for(kind, config)
+                    if p.group in ("sensor", "raw", "joint"))
+    elif kind == "car":
         for head in ("front","rear","top"):
             jobs.append((f"/car/lidar/{head}/scan","sensor_msgs/msg/LaserScan"))
             jobs.append((f"/car/lidar/{head}/points","sensor_msgs/msg/PointCloud2"))
@@ -171,7 +228,7 @@ def payload_checks(kind, timeout):
     else:
         prefix="/plane/gimbal"
         jobs.append((prefix+"/joint_states","sensor_msgs/msg/JointState"))
-    if kind != "car":
+    if kind not in GROUND:
         jobs.extend([(prefix+"/image","sensor_msgs/msg/Image"),(prefix+"/camera_info","sensor_msgs/msg/CameraInfo")])
     failed=0
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -189,10 +246,12 @@ def live_checks(kind, world, timeout):
     base = "/world/" + world
     jobs = [(check_gz, base + "/clock", ""),
             (check_gz, base + "/pose/info", rf'\bname:\s*"{model}"')]
-    if kind == "car":
-        jobs.append((check_ros, "/car/odom", "nav_msgs/msg/Odometry"))
-        for name in ("steer_left", "steer_right", "wheel_rl", "wheel_rr"):
-            jobs.append((check_ros, "/car/actuator/" + name, "std_msgs/msg/Float64"))
+    if kind in GROUND:
+        for port in ports_for(kind):
+            if port.group in ("odom", "actuator"):
+                jobs.append((check_ros, port.topic, port.ros2_type))
+            elif port.group == "joint" or port.message == "sensor_msgs/Imu":
+                jobs.append((check_payload, port.topic, port.ros2_type))
     else:
         link = f"{base}/model/{model}/link/"
         for sensor in ("imu", "air_pressure", "magnetometer", "navsat"):
@@ -215,7 +274,7 @@ def live_checks(kind, world, timeout):
     print(f"共 {len(jobs)} 项，已确认 {len(jobs) - failed} 项。仅检查通信，无法证明执行器动作或闭环稳定性。")
     if failed:
         print("检查世界名、运行状态、GZ_PARTITION 和 gz topic 的 -n/-i 支持。不同版本输出格式可能无法识别。")
-        if kind == "car":
+        if kind in GROUND:
             print("确认 ROS 2 环境、ROS_DOMAIN_ID、桥接与控制器已启动，ros2 topic echo 支持 --once。")
         else:
             print("确认 PX4 已绑定此模型。未解锁时部分版本可能不发送执行器帧，无需为本检查解锁。")
@@ -226,7 +285,8 @@ def live_checks(kind, world, timeout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--payload",choices=("car","quad","plane","check"),help="检查 --ros 载荷。check 用于两端 dock --start check 及已启动的识别节点")
+    parser.add_argument("--payload", choices=(*KINDS, "check"), help="检查 ROS 2 载荷。check 用于 dock --start check 及已启动的识别节点")
+    parser.add_argument("--config", type=Path, help="与新地面平台 --payload 对应的传感器 TOML")
     parser.add_argument("--live", choices=KINDS, help="仅检查正在运行的示例，默认仅检查 SDF")
     parser.add_argument("--world", help="实际 SDF 中的世界名，默认从对应 demo 读取")
     parser.add_argument("--timeout", type=float, default=12, help="每次命令超时秒数，默认 12")
@@ -235,13 +295,18 @@ def main():
         parser.error("--timeout 必须是正有限数")
     if args.world and not args.live:
         parser.error("--world 需与 --live 一起使用")
+    if args.config and args.payload not in NEW:
+        parser.error("--config 搭配 --payload sedan、offroad、humanoid 或 quadruped 使用")
     if args.payload:
         if args.live:parser.error("--payload 和 --live 请分别执行")
         if not shutil.which("ros2"):parser.error("请先加载 ROS 2")
-        return payload_checks(args.payload,args.timeout)
-    for cmd in (["gz", "ros2"] if args.live == "car" else ["gz"]):
+        try:
+            return payload_checks(args.payload, args.timeout, args.config)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+    for cmd in (["gz", "ros2"] if args.live in GROUND else ["gz"]):
         if not shutil.which(cmd):
-            parser.error(f"找不到 {cmd}。请安装 Gazebo Harmonic，并在检查小车时加载 ROS 2 环境")
+            parser.error(f"找不到 {cmd}。请安装 Gazebo Harmonic，并在检查地面平台时加载 ROS 2 环境")
     paths = [str(ROOT / "models"), str(ROOT / "worlds"), os.getenv("GZ_SIM_RESOURCE_PATH", "")]
     os.environ["GZ_SIM_RESOURCE_PATH"] = os.pathsep.join(filter(None, paths))
     if not args.live:
@@ -250,7 +315,10 @@ def main():
         world = args.world or ET.parse(DEMOS[args.live]).find("world").attrib["name"]
     except (OSError, ET.ParseError, KeyError, AttributeError) as exc:
         parser.error(f"无法读取默认世界名，请指定 --world。{exc}")
-    return live_checks(args.live, world, args.timeout)
+    try:
+        return live_checks(args.live, world, args.timeout)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

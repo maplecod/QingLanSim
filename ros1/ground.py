@@ -13,6 +13,7 @@ from fleet.controller import CHANNELS, Controller
 from qinglan_io.channels import velocity
 from qinglan_rover.controller import RoverController
 from qinglan_rover.node import static_transforms as rover_transforms
+from . import GROUND, LEGS, WHEELED
 
 
 class Drive:
@@ -23,6 +24,8 @@ class Drive:
         from nav_msgs.msg import Odometry
         from std_msgs.msg import Float64
 
+        if kind not in WHEELED:
+            raise ValueError("此机型不使用车速控制器")
         self.ros = ros
         self.twist = Twist
         self.scalar = Float64
@@ -35,9 +38,9 @@ class Drive:
             self.pub = ros.Publisher("/rover/drive", Twist, queue_size=1)
         else:
             self.ctrl = Controller(params)
-            self.pubs = [ros.Publisher("/car/actuator/" + name, Float64, queue_size=1)
+            self.pubs = [ros.Publisher("/" + kind + "/actuator/" + name, Float64, queue_size=1)
                          for name in CHANNELS]
-            self.odom = ros.Subscriber("/car/odom", Odometry, self.feedback, queue_size=1,
+            self.odom = ros.Subscriber("/" + kind + "/odom", Odometry, self.feedback, queue_size=1,
                                        tcp_nodelay=True)
         self.sub = ros.Subscriber(velocity(kind).topic, Twist, self.command, queue_size=1,
                                   tcp_nodelay=True)
@@ -96,11 +99,12 @@ def static_frames(ros, kind, sensors):
     from geometry_msgs.msg import TransformStamped
     from tf2_ros import StaticTransformBroadcaster
 
-    transforms = rover_transforms if kind == "rover" else perception.static_transforms
+    transforms = (rover_transforms(sensors) if kind == "rover" else
+                  perception.static_transforms(sensors, merge=kind == "car"))
     broadcaster = StaticTransformBroadcaster()
     frames = []
     stamp = ros.Time.now()
-    for parent, child, xyz, quat in transforms(sensors):
+    for parent, child, xyz, quat in transforms:
         msg = TransformStamped()
         msg.header.stamp, msg.header.frame_id = stamp, parent
         msg.child_frame_id = child
@@ -275,12 +279,17 @@ def main():
     import rospy
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("rover", "car"))
+    parser.add_argument("kind", choices=GROUND)
     parser.add_argument("devices", type=Path)
     args = parser.parse_args(rospy.myargv()[1:])
     cfg = json.loads(args.devices.read_text(encoding="utf8"))
     rospy.init_node("qinglan_ground")
     devices = attach_sensors(rospy, args.kind, cfg)
+    if args.kind in LEGS:
+        # 姿态伺服和关节反馈由 Classic 的物理步直接驱动，Python 端只处理传感器。
+        rospy.loginfo("已接入 %s 的 %d 组感知与静态变换", args.kind, len(devices))
+        rospy.spin()
+        return
     drive = Drive(rospy, args.kind, cfg["vehicle"])
     rospy.on_shutdown(drive.stop)
     rospy.loginfo("已接入 %s，启动 %d 组感知与静态变换", args.kind, len(devices))

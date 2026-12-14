@@ -1,0 +1,109 @@
+{
+  "vehicle": {
+    "name": "ql_quadruped",
+    "kind": "quadruped"
+  },
+  "sensors": [
+    {
+      "rate": 10.0,
+      "min_range": 0.1,
+      "max_range": 35.0,
+      "noise_std": 0.008,
+      "horizontal_samples": 360,
+      "vertical_samples": 16,
+      "horizontal_fov_deg": 360.0,
+      "vertical_fov_deg": 24.0,
+      "kind": "lidar",
+      "name": "lidar_top",
+      "topic": "/quadruped/lidar/top",
+      "xyz": [
+        -0.08,
+        0.0,
+        0.22
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frame": "lidar_top",
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gz": "/ql_gz/quadruped/lidar/lidar_top"
+    },
+    {
+      "rate": 20.0,
+      "width": 640,
+      "height": 480,
+      "horizontal_fov_deg": 92.0,
+      "min_range": 0.1,
+      "max_range": 10.0,
+      "kind": "depth",
+      "name": "camera_front",
+      "topic": "/quadruped/camera/front",
+      "xyz": [
+        0.416,
+        0.0,
+        0.04
+      ],
+      "rpy_deg": [
+        0.0,
+        10.0,
+        0.0
+      ],
+      "frame": "camera_front",
+      "rpy": [
+        0.0,
+        0.17453292519943295,
+        0.0
+      ],
+      "optical": "camera_front_optical",
+      "gz": "/ql_gz/quadruped/depth/camera_front"
+    }
+  ],
+  "outputs": [
+    {
+      "topic": "/clock",
+      "msg": "rosgraph_msgs/msg/Clock",
+      "frame": ""
+    },
+    {
+      "topic": "/quadruped/odom",
+      "msg": "nav_msgs/msg/Odometry",
+      "frame": "odom"
+    },
+    {
+      "topic": "/quadruped/imu",
+      "msg": "sensor_msgs/msg/Imu",
+      "frame": "base_link"
+    },
+    {
+      "topic": "/quadruped/lidar/top/points",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "lidar_top"
+    },
+    {
+      "topic": "/quadruped/camera/front/depth_image",
+      "msg": "sensor_msgs/msg/Image",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/quadruped/camera/front/image",
+      "msg": "sensor_msgs/msg/Image",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/quadruped/camera/front/camera_info",
+      "msg": "sensor_msgs/msg/CameraInfo",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/quadruped/camera/front/points",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "camera_front_optical"
+    }
+  ]
+}

@@ -35,6 +35,17 @@ class TestCourse(unittest.TestCase):
         cls.meta=course.build(cls.scene)
         cls.solids=[(_bounds(p),p) for p in cls.scene.coll]
 
+    def test_full_size_starts(self):
+        # 全尺寸车型的后轴地面投影位于首点，车头朝向第二个点。
+        for name, line in self.meta['routes'].items():
+            (x, y, _), b = line[:2]
+            length = hypot(b[0]-x, b[1]-y)
+            c, s = (b[0]-x)/length, (b[1]-y)/length
+            pts = [(x+u*c-v*s, y+u*s+v*c) for u in (-1.14, 4.03) for v in (-1.20, 1.20)]
+            span = [(min(axis), max(axis)) for axis in zip(*pts)]+[(.012, 2.08)]
+            for ob, _ in self.solids:
+                self.assertTrue(any(hi<u or lo>v for (lo,hi),(u,v) in zip(span,ob)), (name,ob))
+
     def test_stair_rises(self):
         self.assertEqual([lane['height_m'] for lane in self.meta['steps']],[.02,.05,.09,.15])
         for lane in self.meta['steps']:

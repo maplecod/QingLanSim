@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>青岚 · ROS 1 与 ROS 2 使用手册</title>
+<style>
+:root{--ink:#132f39;--muted:#506873;--line:#d9e3e5;--teal:#006b60;--ice:#e6f5ef;--blue:#235ba0;--mono:"Cascadia Code",Consolas,monospace;--top:70px}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--top) + 20px)}
+body{margin:0;font:16px/1.8 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--ink);background:#fcfdfd;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:#004e43;text-decoration:underline}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+a,button,input,select{outline-offset:4px}
+:focus-visible{outline:3px solid #42ae9f}
+header{position:sticky;top:0;z-index:8;background:#fff;border-bottom:1px solid var(--line)}
+.top,.frame{max-width:1416px;padding:0 clamp(20px,4vw,64px);margin:auto}
+.top{height:var(--top);display:flex;align-items:center;gap:24px}
+.brand{display:flex;gap:10px;align-items:center;font-size:18px;font-weight:750;letter-spacing:.5px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand svg{width:31px;height:31px}
+.brand span{font-size:14px;font-weight:500}
+nav{display:flex;gap:4px;height:100%;align-items:stretch;margin:auto}
+nav a{white-space:nowrap;display:flex;align-items:center;text-decoration:none;color:var(--muted);font-weight:600;padding:2px clamp(9px,1.15vw,19px) 0;font-size:15px;border-bottom:3px solid transparent}
+nav [aria-current]{color:var(--teal);border-color:var(--teal)}
+nav a:hover,.brand:hover,.button:hover{text-decoration:none}
+nav a:hover{background:#eff8f6}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:7px 13px;border:1px solid #cbdada;border-radius:7px;background:white;white-space:nowrap;font-weight:600;font-size:14px;line-height:1.6;text-decoration:none;color:var(--ink)}
+.button:hover{border-color:#81b4a8;background:#eef8f6}
+.frame{display:grid;grid-template-columns:244px minmax(0,1fr);gap:clamp(28px,4vw,62px)}
+aside{position:sticky;top:var(--top);height:calc(100vh - var(--top));overflow:auto;padding:34px 22px 26px 0;border-right:1px solid var(--line)}
+aside p,.kicker,.crumb{color:var(--teal);font-size:12px;font-weight:700;letter-spacing:1.4px}
+aside p{margin:25px 0 9px 10px}
+aside a{color:var(--muted);font-size:14px;line-height:1.6;padding:7px 10px;display:block;border-radius:6px;text-decoration:none}
+aside a:hover{background:#eef3f4;text-decoration:none}
+aside a.on{background:var(--ice);color:#035b52;font-weight:650}
+#sections{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.find{display:flex;justify-content:space-between;gap:8px;width:100%;background:#f4f7f8;color:#43606b;font-weight:400}
+kbd{font:12px var(--mono);background:white;padding:3px 5px;border-radius:4px;border:1px solid var(--line)}
+main{min-width:0;padding:34px 0 80px;max-width:1024px}
+main section{animation:appear .18s ease-out}
+@keyframes appear{from{opacity:.6;transform:translateY(3px)}}
+h1,h2,h3,h4{line-height:1.45;letter-spacing:.01em}
+h1{font-size:clamp(25px,2.65vw,36px);margin:12px 0 16px;font-weight:750}
+h2{border-top:1px solid var(--line);padding-top:30px;margin:42px 0 16px;font-size:clamp(21px,2vw,25px)}
+h3{margin:28px 0 12px;font-size:19px}
+h4{font-size:16px}
+p{margin:12px 0}
+li{margin:6px 0}
+ol,ul{padding-left:1.6em}
+li::marker{color:var(--teal);font-weight:bold}
+blockquote,.note{padding:12px 18px;margin:20px 0;background:#eef7f5;border-left:3px solid #228473;border-radius:0 6px 6px 0;font-size:15px}
+.crumb{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crumb a{font-size:13px;letter-spacing:0;font-weight:500}
+.manual h1+p,.manual h1+p+p:has(a:first-child:last-of-type){font-size:14px}
+img{max-width:100%;height:auto}
+code{font: .91em/1.55 var(--mono);color:#145a57;background:#edf3f3;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere;white-space:normal}
+.scroll{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:18px 0;background:white}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;line-height:1.75}
+th,td{padding:11px 14px;vertical-align:top;min-width:115px}
+td{border-top:1px solid var(--line)}
+td:first-child{font-weight:600}
+th{color:#37545e;background:#eff4f5;font-weight:650}
+tr:hover td{background:#f4faf9}
+pre,.codebox{margin:16px 0;border-radius:10px;background:#122c36;color:#e0f4f1;max-width:100%;min-width:0}
+.codebox pre{margin:0}
+pre{overflow:auto;padding:14px 18px;line-height:1.65;tab-size:4}
+pre code{color:inherit;background:none;padding:0;font-size:14px;line-height:1.65;white-space:pre;overflow-wrap:normal}
+.codebar{display:flex;justify-content:space-between;align-items:center;font:12px var(--mono);letter-spacing:1px;color:#acd5d5;padding:7px 14px 7px 18px;border-bottom:1px solid #32515b}
+.copy{border:1px solid #47616a;border-radius:5px;color:#effffb;background:#203e49;font:13px/1.6 "Microsoft YaHei",sans-serif;padding:2px 10px}
+.copy:hover{background:#31525d}
+#home h2{border:0;margin:28px 0 13px;padding-top:0;font-size:22px}
+#home h2 span{font:15px var(--mono);color:var(--teal);margin-right:10px}
+.cover{position:relative;isolation:isolate;overflow:hidden;padding:30px clamp(22px,3vw,39px);background:#113d43;color:white;border-radius:15px}
+.cover h1{margin:11px 0;font-size:clamp(26px,3.2vw,44px)}
+.cover .kicker{color:#95e5c7;letter-spacing:2px}
+.cover p{color:#d3e5e6;font-size:15px;margin-bottom:18px}
+.cover svg{position:absolute;right:0;top:0;height:100%;width:38%;z-index:-1}
+.cover .button{background:#a8efd3;color:#093e3a;border-color:transparent}
+.cover .button:hover{background:white}
+.choices,.quick{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{color:var(--ink);text-decoration:none;padding:20px 22px;border-radius:11px;border:1px solid var(--line);background:white;display:block;transition:.15s}
+.card:hover{border-color:#66a596;text-decoration:none;box-shadow:0 4px 12px #153b4210}
+.card h3{font-size:21px;margin:1px 0}
+.card p{margin:5px 0 0;font-size:14px;color:var(--muted)}
+.card b{display:block;margin-top:12px;font-size:14px;color:var(--teal)}
+.card:nth-child(even) b,.card:nth-child(even) .kicker{color:var(--blue)}
+.quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.quick .card{padding:14px 17px}
+.quick b{margin:0;font-size:16px}
+.jump{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin:15px 0}
+.jump a{font-size:14px}
+.filter{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.filter label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+.filter .grow{flex:auto}
+select,input{max-width:100%;min-width:0;border:1px solid #b7c9cd;border-radius:7px;padding:9px 11px;font-size:15px;line-height:1.45;color:var(--ink);background:white}
+#hits{margin:8px 0 4px;color:var(--muted);font-size:14px}
+#topicRows{margin-top:6px}
+#topicRows table{min-width:640px}
+#topicRows td:first-child,#topicRows th:first-child{min-width:66px}
+#topicRows td:nth-child(2){width:46%}
+#topicRows td:last-child{width:33%}
+#topicRows button{font:14px var(--mono);text-align:left;color:#035d55;background:none;border:0;padding:4px 0;overflow-wrap:anywhere;max-width:100%}
+#topicRows button:hover{text-decoration:underline}
+td code.action{cursor:pointer;color:#01554c;border-bottom:1px dashed #78a69c}
+td code.action:hover{background:#d8efe9}
+.alternatives{white-space:normal}
+.alternatives button{display:block;width:100%;border:0;color:inherit;font:inherit;text-align:left;padding:5px 0;background:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.alternatives button:hover,.alternatives button:focus-visible{color:#a8efd3;text-decoration:underline}
+small{font-size:13px;color:var(--muted);display:block}
+.tag{display:inline-block;font-size:13px;color:#0f6356;border-radius:6px;padding:2px 8px;background:#e6f5ee;white-space:nowrap}
+.tag.tx{color:#97460e;background:#fff0dd}
+#notice{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);font-size:14px;max-width:95vw;color:#fff;background:#122e37;border-radius:9px;padding:9px 17px;z-index:20}
+#notice:empty{display:none}
+dialog{border:0;padding:20px;border-radius:12px;width:min(650px,94vw);max-height:80vh;color:var(--ink);box-shadow:0 12px 72px #09212b33}
+dialog::backdrop{background:#0d253861}
+#matches a{display:block;text-decoration:none;line-height:1.5;padding:10px 9px;border-bottom:1px solid var(--line);font-size:15px}
+#matches a:hover{background:var(--ice)}
+#matches{margin-top:10px}
+#matches small{margin-top:3px}
+#search{flex:1}
+.searchBar{display:flex;gap:8px}
+.mobile{display:none}
+.back{margin-top:42px;border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:12px;font-size:14px}
+@media(max-width:1080px){.frame{grid-template-columns:198px minmax(0,1fr);gap:26px}.top,.frame{padding:0 23px}.top{gap:8px}.cover svg{opacity:.52}aside{padding-right:12px}.brand span{display:none}.card{padding:15px}}
+@media(max-width:880px){
+ :root{--top:102px}.frame{display:block}.top{flex-wrap:wrap;height:auto;padding-top:10px;gap:4px}.top .button{margin-left:auto}
+ .brand span,.mobile{display:inline-flex}.mobile{gap:8px;flex-wrap:wrap;width:100%;margin-bottom:20px}
+ nav{order:3;width:100%;height:48px;margin:0;overflow-x:auto}nav a{padding:4px 11px 1px}
+ aside{display:none}main{padding-top:20px}.mobile select{flex:1;min-width:0;max-width:100%;width:130px}.cover svg{width:35%}
+}
+@media(max-width:620px){
+ body{font-size:15px}.top,.frame{padding-left:15px;padding-right:15px}
+ .brand span{display:none}.cover{padding:21px}.cover svg{display:none}.cover h1{font-size:24px}
+ .quick,.choices{grid-template-columns:1fr;gap:10px}nav a{font-size:14px;padding-left:9px;padding-right:9px}
+ .filter label{flex-grow:1}table{min-width:485px}th,td{padding:8px 10px}.quick .card{padding:12px 16px}
+ .scroll{overscroll-behavior-x:contain}.card h3{font-size:18px}pre{padding:12px}.button{padding:7px 10px}
+ #topicRows table,#topicRows tbody,#topicRows tr,#topicRows td{display:block;min-width:0;width:100%!important}
+ #topicRows thead{display:none}#topicRows td{border:0;padding:1px 0}#topicRows tr{padding:12px;border-bottom:1px solid var(--line)}
+}
+@media(prefers-reduced-motion:reduce){main section{animation:none}}
+@media print{
+ @page{margin:15mm}
+ header,aside,.mobile,.codebar,.back,.filter,#notice,dialog,.cover svg,.crumb a{display:none!important}
+ .frame,main{display:block;width:100%;padding:0;max-width:none}
+ body{background:white;color:#111;font-size:10pt}h1{font-size:19pt}h2{font-size:15pt}h3{font-size:12pt}h1,h2,h3{break-after:avoid}
+ table,pre code{font-size:8.5pt}tr,.card{break-inside:avoid}th,td{min-width:0;padding:5px}
+ .scroll,pre,pre code,.codebox,.cover,.cover p{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;background:white;color:black}
+ .scroll{white-space:normal}a{color:#112f3f;text-decoration:none}#topicRows table{min-width:0}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+<a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#006b60"/><path fill="none" stroke="#caf9e4" stroke-width="2.7" d="M7 24L15 11 22 22 26 16 31 24M9 28H26"/><circle cx="24" cy="9" r="2" fill="white"/></svg>青岚 <span>ROS 使用手册</span></a>
+<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#topics">话题查询</a></nav>
+<a class="button" href="../青岚仿真指南.html#start">仿真指南 ↗</a>
+</div></header>
+<div class="frame">
+<aside>
+<button class="button find" data-search>搜索手册 <kbd>Ctrl K</kbd></button>
+<p>本页目录</p>
+<div id="sections"></div>
+<p>常用入口</p>
+<a href="../青岚仿真指南.html#launchPicker">生成启动命令 ↗</a>
+<a href="../青岚仿真指南.html#world">换算地图坐标 ↗</a>
+<a href="previews/Fleet_3D.html">模型三维预览 ↗</a>
+<a href="previews/Qinglan_3D.html">全图漫游 ↗</a>
+<p><button class="button" data-print>打印当前分册</button></p>
+</aside>
+<main>
+<div class="mobile"><select id="jump" aria-label="跳转章节"></select><button data-search class="button">搜索</button><button class="button" data-print>打印</button></div>
+<section id="home" aria-label="使用路线">
+<div class="cover">
+<svg viewBox="0 0 310 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#c0ffe9" opacity=".19"/></pattern></defs>
+<rect width="310" height="220" fill="url(#dots)"/>
+<g transform="translate(191 122) rotate(-32)" fill="none" stroke="#9de6cc">
+<g opacity=".48"><circle r="108" stroke-dasharray="3 5"/><circle r="84"/><circle r="60" stroke-dasharray="2 4"/><path d="M-128 0H128M0 -128V128"/></g>
+<path d="M0 0L-72 -116A137 137 0 0 1 72 -116Z" fill="#68efc0" fill-opacity=".14" stroke-opacity=".45"/>
+<g fill="#244e55" stroke-width="2"><rect x="-19" y="-33" width="38" height="72" rx="10"/>
+<path d="M-16 -8L-12 -21H12L16 -8Z M-15 15L-11 26H11L15 15Z" fill="#8ad6be"/>
+<path d="M-23 -23V-10M23 -23V-10M-23 14V28M23 14V28" stroke-width="5"/>
+<circle r="6" fill="#a2f2ce"/></g>
+<path d="M-6 -49L0 -59L6 -49" stroke-width="2.3"/>
+<g fill="#abefcf" stroke="none"><circle cx="22" cy="-75" r="2.5"/><circle cx="23" cy="-68" r="2"/><circle cx="22" cy="-61" r="1.7"/><circle cx="-32" cy="-86" r="3"/><circle cx="-39" cy="-83" r="2"/><circle cx="-46" cy="-80" r="2"/></g>
+</g></svg>
+<div class="kicker">青岚仿真　 /　操作手册</div>
+<h1>从查看场景到接入算法</h1>
+<p>先看模型与地图，再读第一帧数据，最后验证控制反馈。</p>
+<a class="button" href="#dev">跟做定位实验　→</a>
+</div>
+<h2 id="view"><span>01</span>查看场景</h2>
+<div class="quick">
+<a class="card" href="previews/Fleet_3D.html"><b>八款模型 ↗</b><p>外形、关节、碰撞体与视场</p></a>
+<a class="card" href="previews/Qinglan_3D.html"><b>全图漫游 ↗</b><p>路网、建筑与地图分区</p></a>
+<a class="card" href="previews/Terrain_3D.html"><b>越野与山洞 ↗</b><p>碎石、坡道、桥梁与洞内剖面</p></a>
+</div>
+<h2 id="operate"><span>02</span>按系统启动仿真</h2>
+<div class="choices">
+<a href="#ros1" class="card"><div class="kicker">UBUNTU 20.04</div><h3>ROS 1 · Noetic</h3><p>Gazebo Classic 11</p><p>编译插件，打开 RViz，检查话题和实测反馈。</p><b>进入 ROS 1 分册　→</b></a>
+<a href="#ros2" class="card"><div class="kicker">UBUNTU 24.04</div><h3>ROS 2 · Jazzy</h3><p>Gazebo Harmonic 或 Isaac Sim 5.1</p><p>配置桥接与 RViz2，检查 QoS 和仿真时钟。</p><b>进入 ROS 2 分册　→</b></a>
+</div>
+<p class="note">只看外观可直接打开三维预览。要收数据或控制运动，请选择一台动态模型。<code>map</code> 只加载地图，<code>fleet</code> 只做静态陈列。</p>
+<h2 id="experiment"><span>03</span>用程序读数据、发指令</h2>
+<div class="choices">
+<a class="card" href="#dev"><h3>山洞入口定位实验</h3><p>把巡检车放在洞口，运行 Python 订阅示例。核对全图坐标、朝向和前进方向，再测试短距离闭环。</p><b>打开双版本实验　→</b></a>
+<a class="card" href="#topics"><h3>按机型查话题</h3><p>选择车辆、机器人或飞行器。对照 ROS 1 与 ROS 2 的消息类型，区分观测和控制，复制话题名。</p><b>打开接口清单　→</b></a>
+</div>
+<p class="jump"><a href="../青岚仿真指南.html#launchPicker">按地图生成启动命令</a><a href="../青岚仿真指南.html#world">按坐标放置模型</a><a href="ROS_COMPAT.md">跨版本通信</a></p>
+</section>
+<section id="ros1" class="manual"><div class="crumb">01　/　原生 ROS 1<a href="ROS1.md">Markdown 原文 ↗</a></div>
+{{ros1}}
+</section>
+<section id="ros2" class="manual"><div class="crumb">02　/　原生 ROS 2<a href="ROS2.md">Markdown 原文 ↗</a></div>
+{{ros2}}
+</section>
+<section id="dev" class="manual"><div class="crumb">03　/　双版本实验<a href="ROS_DEVELOPMENT.md">Markdown 原文 ↗</a></div>
+{{dev}}
+</section>
+<section id="topics">
+<div class="crumb">04　/　默认配置<a href="../tools/ros_interfaces.py">清单生成器 ↗</a></div>
+<h1>按机型查话题</h1>
+<p>方向从算法节点的角度读取。订阅仿真观测，发布控制目标。点击话题名即可复制。清单来自工程默认配置，实际连接请用下方命令确认。</p>
+<div class="filter">
+<label>机型<select id="kind"></select></label>
+<label>方向<select id="direction"><option value="">全部</option><option value="rx">订阅</option><option value="tx">发布</option></select></label>
+<label class="grow">筛选话题或类型<input id="needle" type="search" placeholder="例如 lidar、JointState、相机"></label>
+</div>
+<div id="topicNote" class="note"></div>
+<div id="hits" role="status"></div>
+<div class="scroll" id="topicRows"><table><thead><tr><th>方向</th><th>话题 / 参考帧</th><th>ROS 1 与 ROS 2 消息类型</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2 id="inspect">核对本机配置</h2>
+<p>在工程根目录离线运行。换过地面传感器时，在命令末尾加上与启动器相同的 <code>--config</code> 参数。<code>--control</code> 仅列出控制入口，不会发送消息。</p>
+<pre data-lang="bash"><code id="offline"></code></pre>
+<p>启动对应模型后，以下命令任选其一，检查该模型的位姿发布端。清单中的跨版本方向仅供网关配置使用。</p>
+<pre data-lang="bash"><code id="online1"></code></pre>
+<pre data-lang="bash"><code id="online2"></code></pre>
+</section>
+<div class="back"><a href="#home">← 使用路线</a><a id="back" href="#home">回到本页开头 ↑</a></div>
+</main>
+</div>
+<dialog id="dialog" aria-label="搜索手册"><div class="searchBar"><input id="search" type="search" placeholder="搜索 ROS 1、ROS 2 与算法接入" aria-label="搜索关键词"><button class="button" id="dismiss">关闭</button></div><div id="matches"></div></dialog>
+<div id="notice" role="status"></div>
+<script type="application/json" id="ports">{{topics}}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
+const ports=JSON.parse($('ports').textContent);
+const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',topics:'话题查询'};
+function el(tag,txt,cls){
+ const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;
+}
+let timer;
+async function copy(txt){
+ let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true;}catch{
+  const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.left='-999px';document.body.append(t);
+  t.select();try{ok=document.execCommand('copy');}catch{}t.remove();
+ }
+ $('notice').textContent=ok?'已复制':'浏览器未授权剪贴板，请手动选择文本复制';
+ clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',1700);
+}
+all('pre[data-lang]').forEach(pre=>{
+ const box=el('div','','codebox'), bar=el('div','','codebar');
+ const code=pre.querySelector('code');
+ const btn=el('button','复制本段','copy');
+ btn.onclick=()=>copy(code.textContent);
+ const lines=code.textContent.trim().split('\n');
+ const alternatives=lines.length>1&&lines.every(line=>/^(?:python3 run\.py |python3 tools\/keyboard\.py |"\$ISAAC\/python\.sh" run_isaac\.py )/.test(line));
+ bar.append(el('span',pre.dataset.lang.toUpperCase()));
+ if(alternatives){
+  bar.append(el('span','任选一行，点击复制'));code.replaceChildren();code.className='alternatives';
+  for(const line of lines){
+   const pick=el('button',line);pick.title='只复制本行';pick.onclick=()=>copy(line);code.append(pick,'\n');
+  }
+ }else bar.append(btn);
+ pre.before(box);box.append(bar,pre);
+});
+all('td code').forEach(code=>{
+ if(!/^(?:python3 |ros2 |rostopic |rosrun |"\$ISAAC\/python\.sh" )/.test(code.textContent))return;
+ code.title='点击复制本条命令';code.tabIndex=0;code.className='action';code.setAttribute('role','button');
+ code.onclick=()=>copy(code.textContent);
+ code.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();code.click()}};
+});
+const notes={
+ rover:'差速车支持原地转向。默认激光为单线，前后毫米波输出检测点云。',
+ car:'巡检车采用阿克曼转向。前后雷达还提供合并的 top 扫描，建图时应保留各自的射线原点。',
+ sedan:'轿车接收速度和横摆角速度。32 线雷达用 points，另有前后 RGB-D 和四面毫米波。',
+ offroad:'越野车按本车轴距和轮距分配转角与轮速。默认顶置多线雷达只提供 points。',
+ humanoid:'26 个关节按名字配对，位置目标使用弧度。需要另接平衡与步态策略。',
+ quadruped:'12 个关节按名字配对，未更新的关节保持原目标。步态由外部策略计算。',
+ quad:'飞机运动由 PX4 控制。标有“可选”的输出需要开启降落板识别器。识别结果只用于观测。',
+ plane:'发布指令只控制云台，单位 rad。飞机运动由 PX4 控制。Harmonic 的 gimbal.py 单独使用度。'
+};
+function describe(path,group){
+ if(group==='pad')return '可选 · 降落板识别';
+ const name=path.split('/').pop();
+ const map={clock:'仿真时钟',tf:'动态变换',tf_static:'静态外参',map_pose:'地图位姿真值',odom:'里程计',imu:'惯性测量',cmd_vel:'车速与横摆角速度',joint_states:'关节反馈',joint_targets:'关节位置目标',pitch_cmd:'云台俯仰角',yaw_cmd:'云台偏航角',image:'相机图像',depth_image:'相机深度图',camera_info:'相机内参',scan:'激光扫描',detections:'毫米波检测',points:path.includes('/camera/')?'相机深度点云':'激光点云'};
+ return map[name]||name;
+}
+for(const [key,info] of Object.entries(ports))$('kind').add(new Option(info.name+' · '+key,key));
+function renderTopics(){
+ const k=$('kind').value,dir=$('direction').value, term=$('needle').value.trim().toLowerCase();
+ $('rows').replaceChildren();
+ let n=0;
+ for(const [path,a,b,group,frame] of ports[k].rows){
+  const tx=group==='command', desc=describe(path,group);
+  if(dir&&dir!==(tx?'tx':'rx'))continue;
+  if(![path,a,b,frame,desc].join(' ').toLowerCase().includes(term))continue;
+  const tr=el('tr',''),d=tr.insertCell(),p=tr.insertCell(),t=tr.insertCell();
+  d.append(el('span',tx?'发布':'订阅','tag'+(tx?' tx':'')));
+  const btn=el('button',path);btn.title='复制话题名';btn.onclick=()=>copy(path);
+  p.append(btn,el('small',desc+(frame?'　·　'+frame:'')));
+  for(const [label,type] of [['ROS 1',a],['ROS 2',b]]){
+   const row=el('small',label+'　');row.append(el('code',type));t.append(row);
+  }
+  $('rows').append(tr);n++;
+ }
+ $('hits').textContent=n?'显示 '+n+' / '+ports[k].rows.length+' 个接口':'未找到匹配项，请调整筛选条件。';
+ $('topicNote').textContent=notes[k];
+ $('offline').textContent='python3 tools/ros_interfaces.py '+k+' --sensors '+(k==='quad'?'--pad':'--control');
+ $('online1').textContent='rostopic info /'+k+'/map_pose';
+ $('online2').textContent='ros2 topic info /'+k+'/map_pose -v';
+}
+$('kind').onchange=()=>{$('needle').value='';$('direction').value='';renderTopics()};
+$('direction').onchange=$('needle').oninput=renderTopics;renderTopics();
+let current='home',headings=[];
+function activeSection(){
+ const y=document.querySelector('header').getBoundingClientRect().bottom+36;
+ const hit=headings.filter(h=>h.getBoundingClientRect().top<=y).pop();
+ all('a',$('sections')).forEach(a=>a.classList.toggle('on',!!hit&&a.hash==='#'+hit.id));
+ $('jump').value=hit?hit.id:current;
+}
+function navigate(){
+ const id=location.hash.slice(1);
+ const dest=$(id);
+ const panel=dest&&dest.closest('main section');
+ current=panel?panel.id:'home';
+ Object.keys(titles).forEach(k=>$(k).hidden=k!==current);
+ all('nav a').forEach(a=>{
+  if(a.hash==='#'+current){a.setAttribute('aria-current','page');if(a.offsetParent){const n=a.parentElement;n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2}}
+  else a.removeAttribute('aria-current');
+ });
+ document.title=titles[current]+' · 青岚 ROS 使用手册';
+ $('sections').replaceChildren();$('jump').replaceChildren(new Option('本页目录 · '+titles[current],current));
+ headings=all('h2',$(current));
+ for(const h of headings){
+  const label=h.innerText.replace(/\s+/g,' ').replace(/^(\d\d)(?=[^\d.])/,'$1 ');
+  const a=el('a',label);a.href='#'+h.id;$('sections').append(a);$('jump').add(new Option(label,h.id));
+ }
+ $('back').href='#'+current;
+ if(panel&&dest!==panel)dest.scrollIntoView({block:'start'});else window.scrollTo(0,0);
+ activeSection();
+}
+window.addEventListener('hashchange',navigate);window.addEventListener('scroll',activeSection,{passive:true});
+$('jump').onchange=()=>location.hash=$('jump').value;
+const index=[];
+for(const k of ['ros1','ros2','dev']){
+ let part,serial=0;
+ for(const e of all('h2,h3,h4,p,li,tr,pre,blockquote',$(k))){
+  if(e.matches('h2,h3,h4'))part=e;
+  if(!part)continue;
+  if(!e.id)e.id=k+'-text-'+(++serial);
+  index.push({id:e.id,section:titles[k]+' · '+part.textContent,text:e.textContent.replace(/\s+/g,' ')});
+ }
+}
+function match(){
+ const q=$('search').value.trim().toLowerCase(),list=$('matches');list.replaceChildren();
+ if(!q){list.append(el('p','试试 RViz、map_pose、机器狗、录包或 PX4。'));return}
+ const terms=q.split(/\s+/);
+ for(const row of index){
+  if(list.childElementCount>=60)break;
+  const txt=row.text.toLowerCase();
+  if(!terms.every(t=>txt.includes(t)))continue;
+  const start=Math.max(0,txt.indexOf(terms[0])-24);
+  const a=el('a',row.section);a.href='#'+row.id;
+  a.append(el('small',(start?'…':'')+row.text.slice(start,start+115)+(start+115<txt.length?'…':'')));
+  a.onclick=()=>{$('dialog').close();if(location.hash===a.hash)navigate()};
+  list.append(a);
+ }
+ if(!list.childElementCount)list.append(el('p','没有匹配内容。可缩短关键词，或到“话题查询”按机型筛选。'));
+}
+function find(){match();$('dialog').showModal();$('search').focus();$('search').select()}
+$('dismiss').onclick=()=>$('dialog').close();$('search').oninput=match;
+$('search').onkeydown=e=>{if(e.key==='Enter')$('matches').querySelector('a')?.click()};
+all('[data-search]').forEach(b=>b.onclick=find);
+all('[data-print]').forEach(b=>b.onclick=()=>window.print());
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!$('dialog').open)find()}});
+navigate();
+</script>
+</body>
+</html>

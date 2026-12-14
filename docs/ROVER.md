@@ -1,8 +1,10 @@
 # 青岚 QL-02 · 可配置差速小车
 
-> **ROS 1 Noetic / Gazebo 11 Classic** 请先看[原生启动和使用方法](ROS1.md)。使用 `python3 run.py rover --ros1` 等命令。下文原有的 ROS 2 命令适用于 Harmonic 或 Isaac Sim。
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+>
+> 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
-默认配备 1 台 360° 单线激光雷达、前后各 1 台检测级毫米波雷达和 1 台前视 RGB-D 相机。车体、传感器外观、视场、外参、桥接和话题订阅均使用同一份配置。四款载具共用根目录 `worlds/` 下的 17 个静态场景，包含小车标定场 `bench`、带东区的全图 `qinglan`、山洞 `cave` 及越野场 `course`。
+默认配备 1 台 360° 单线激光雷达、前后各 1 台检测级毫米波雷达和 1 台前视 RGB-D 相机。车体、传感器外观、视场、外参、桥接和话题订阅均使用同一份配置。八款模型共用根目录 `worlds/` 下的 17 个静态场景，包含小车标定场 `bench`、带东区的全图 `qinglan`、山洞 `cave` 及越野场 `course`。
 
 ![默认安装位置](images/Rover_View.jpg)
 
@@ -29,7 +31,7 @@ python3 scripts/subscribe.py
 - `python3 scripts/monitor.py --watch` 持续打印全部数据话题。修改为其它配置时给启动程序和监测程序传同一份 `--config`。在非默认配置、非标定场或已经移动车辆时省略 `--bench`。
 - `python3 scripts/subscribe.py` 演示前向雷达、单线激光和深度相机的默认话题订阅。源代码在 `qinglan_rover/subscribe.py`，修改自定义前缀时可同步修改示例。按 Ctrl+C 结束。
 - `rviz2 -d ros2/example/sensors.rviz` 以 base_link 显示默认激光和雷达点，按需启用 RGB、深度图和深度点云。无订阅者时相机点云不做反投影。
-- 浏览器打开 `docs/previews/Fleet_3D.html` 可在四款载具之间切换。差速车专页 [Rover_3D.html](previews/Rover_3D.html) 可查看模型和视场。图形来自 SDF 的 visual 几何，视场仅为方向示意，无实际返回数据。
+- 浏览器打开 `docs/previews/Fleet_3D.html` 可在八款模型之间切换。差速车专页 [Rover_3D.html](previews/Rover_3D.html) 可查看模型和视场。图形来自 SDF 的 visual 几何，视场仅为方向示意，无实际返回数据。
 
 若希望从程序直接做一次端到端检查，关闭原仿真后执行 `python3 tools/verify_rover.py`。它仅用于目标 Linux 环境，创建独立 Gazebo 通信分区、设置测试 ROS 域，执行 gz sdf -k、启动标定场并检查全部订阅，然后停止该次仿真。支持 EGL 的无显示器环境可追加 `--headless`。
 
@@ -192,7 +194,7 @@ python3 run.py rover --world qinglan --site cave_spine
 
 ### ROS 2 独立安装
 
-将整个工程放入 ROS 2 工作区的 `src/` 下，例如 `~/ros2_ws/src/qinglan-sim/`。工程根目录的 `package.xml` 保留包名 `qinglan_rover`。在 ROS 2 工作区根目录执行以下命令。安装内容包括差速车、坐标节点、两份传感器配置、一份起点配置、标定示例、17 个静态场景、网格、分区边界和东区起点数据。其余三款载具及双平台联调继续使用工程根目录的统一脚本。
+将整个工程放入 ROS 2 工作区的 `src/` 下，例如 `~/ros2_ws/src/qinglan-sim/`。工程根目录的 `package.xml` 保留包名 `qinglan_rover`。在 ROS 2 工作区根目录执行以下命令。安装内容包括差速车、坐标节点、两份传感器配置、一份起点配置、标定示例、17 个静态场景、网格、分区边界和东区起点数据。其余七款模型及双平台联调继续使用工程根目录的统一脚本。
 
 ```bash
 source /opt/ros/jazzy/setup.bash

@@ -1,26 +1,28 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>青岚 · 地空模型图册</title>
+<title>青岚 · 智能驾驶与具身机器人模型图册</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#18323b;background:#f2f5f4;font:14px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 h1,h2,h3,p{margin:0}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#26454e;background:#fff;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;border:1px solid #dae3e4;border-radius:8px;padding:8px 13px}button:focus-visible{outline:3px solid #e2b464;outline-offset:2px}button:hover{border-color:#699996}button[aria-pressed="true"],#export{color:white;background:#086c68;border-color:#086c68}
 header{background:white;border-bottom:1px solid #d9e3e2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;min-height:78px}header .brand{display:flex;align-items:center;gap:15px}header b{background:#0c393e;color:#f6faf9;font-size:16px;letter-spacing:1px;border-radius:11px;padding:11px 9px}h1{font-size:21px;letter-spacing:.5px;line-height:1.4}small{color:#536b71;font-size:12px}
 .actions,nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 351px;height:calc(100dvh - 78px);min-height:600px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 382px;height:calc(100dvh - 78px);min-height:600px}
 #stage{position:relative;overflow:hidden;min-width:0}
 #canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#canvas:active{cursor:grabbing}
 #title{position:absolute;top:24px;left:28px;pointer-events:none}#title h2{font-size:26px;line-height:1.4}#title small{display:block;color:#146968;font-size:13px;letter-spacing:.6px;margin-top:4px}
 #bar{position:absolute;right:24px;top:24px;display:flex;flex-wrap:wrap;gap:6px}
 #caption{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#536d73;pointer-events:none;font-size:13px;padding:0 12px}
-aside{border-left:1px solid #d9e3e2;background:white;overflow-y:auto;padding:19px 21px;min-height:0}
-aside h2{font-size:16px;margin-bottom:10px}#choices{display:grid;gap:8px;margin-bottom:20px}
-#choices button{justify-content:start;text-align:left;white-space:normal;gap:10px;padding:6px 12px 6px 6px;min-height:75px;border-radius:10px;width:100%}
+aside{border-left:1px solid #d9e3e2;background:white;overflow-y:auto;padding:16px;min-height:0;scrollbar-width:thin}
+aside h2{font-size:16px;margin-bottom:10px}
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}
+#choices button{position:relative;overflow:hidden;justify-content:start;text-align:left;gap:6px;padding:6px 4px 6px 5px;min-height:62px;border-radius:10px;width:100%}
 #choices button[aria-pressed="true"],#list button[aria-pressed="true"],#devices button[aria-pressed="true"]{color:#07524f;background:#eef7f6;border-color:#128780}
-#choices button canvas{width:89px;height:61px;display:block;flex-shrink:0}
-#choices strong{display:block;font-size:15px;color:#1a3a3e;line-height:1.7}
-#choices button small{display:block;font-size:12px}
-#specs{border-block:1px solid #e0e9e8;padding:15px 0;margin-bottom:14px}
+#choices button[aria-pressed=true]::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#087670}
+#choices button canvas{width:65px;height:45px;display:block;flex-shrink:0}
+#choices strong{display:block;font-size:13px;color:#1a3a3e;line-height:1.7}
+#choices button small{display:block;font-size:11px}
+#specs{border-block:1px solid #e0e9e8;padding:12px 0;margin-bottom:14px}
 #specs div{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#4e666c;font-size:13px;margin-bottom:6px}
 #specs b{font-weight:600;color:#173c43;font-variant-numeric:tabular-nums}#specs p{font-size:13px;color:#546d74;margin-top:10px}
 #links{display:flex;align-items:baseline;justify-content:space-between;gap:5px}
@@ -28,11 +30,7 @@ aside h2{font-size:16px;margin-bottom:10px}#choices{display:grid;gap:8px;margin-
 #list button,#devices button{font-size:12px;padding:5px 9px;white-space:normal;overflow-wrap:anywhere}
 #info{display:block;font-size:12px;overflow-wrap:anywhere;color:#4d666e;min-height:38px}
 #fail{position:absolute;inset:38% 20px auto;padding:15px;border-radius:8px;text-align:center;color:#853f21;background:#fff7ec}
-@media(max-width:1050px){main{grid-template-columns:minmax(0,1fr) 300px}aside{padding:15px}header{padding:10px 13px}h1{font-size:19px}#title{top:16px;left:18px}#title h2{font-size:23px}#bar{right:16px;top:17px}button{padding:7px 10px}#choices button canvas{width:73px;height:50px}}
-@media(max-width:850px){main{display:flex;flex-direction:column;height:auto;min-height:0}aside{padding:14px 16px;order:2;overflow:visible;border:none}#stage{height:56dvh;min-height:355px;max-height:640px}header{flex-wrap:wrap;gap:8px;min-height:0;padding:10px 14px}header b{padding:8px;font-size:15px}.actions{width:100%}#choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}#choices button{padding:5px 0;display:flex;flex-direction:column;gap:0;text-align:center}#choices strong{font-size:13px}#choices button canvas{width:76px;height:49px}#choices button small{font-size:11px}aside>h2{display:none}#specs{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;padding:12px 0}#specs p{grid-column:1/-1;margin:3px 0}#caption{bottom:9px;font-size:12px}#export{margin-left:auto}}
-@media(max-width:560px){header small{font-size:11px}header .brand{gap:10px}h1{font-size:18px}button{font-size:12px;padding:7px 10px}#title h2{font-size:18px}#title small{font-size:11px;letter-spacing:0}#bar{right:12px;gap:4px;top:15px}#title{left:13px;top:13px}#bar button{padding:6px 8px}#specs{display:block}aside{padding:10px}#choices strong{font-size:12px}#choices button{padding-bottom:9px}#choices button small{font-size:11px}}
-@media(max-width:410px){#bar{top:66px;left:12px;right:auto}#stage{min-height:374px}#choices{gap:4px}#choices button canvas{width:67px;height:42px}button{padding:6px 8px}.actions{gap:4px}}
-#export{gap:0}@media(max-width:374px){#export span{display:none}}
+#export{gap:0}
 #detail:not([aria-pressed="true"]){color:#08766d;border-color:#65a9a1;background:#f4fcfa}
 #controls{padding:11px 13px 13px;margin-bottom:15px;border:1px solid #cbdedb;background:#f2f8f7;border-radius:10px}
 #controls .adjust,#controls label{display:flex;align-items:center;justify-content:space-between;gap:13px}
@@ -41,41 +39,71 @@ aside h2{font-size:16px;margin-bottom:10px}#choices{display:grid;gap:8px;margin-
 #controls input{cursor:pointer;accent-color:#08746e;min-width:0;flex:1;margin:0;height:23px}
 #controls output{font-weight:600;color:#06655f;text-align:right;width:41px;font-variant-numeric:tabular-nums}
 #controls small{font-size:12px;display:block}
-@media(max-width:425px){#views{gap:4px}#views button{padding:6px 7px}.actions #export{font-size:11px;padding:6px 7px}}
 #inspect[hidden]{display:none}
 #inspect[aria-pressed="false"]{background:#f2faf9;border-color:#9ecac5;color:#08746f}
-@media(max-width:565px){.actions{align-items:flex-start}#views{flex:1 1 260px}#views button{padding:6px 7px}#export{font-size:12px}}
-@media(max-width:425px){.actions{position:relative}#views{width:100%;flex:1 0 100%;padding-right:0}#views button:nth-child(4){margin-right:calc(100% - 179px)}.actions #export{position:absolute;right:0;top:0}}
-#choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#choices button{display:flex;flex-direction:column;gap:0;text-align:center;padding:4px 3px 8px}
-#choices strong{font-size:14px}
-#choices button canvas{width:95px;height:65px}
-#choices button small{font-size:11px}
-@media(max-width:850px){
- main{background:white}aside{display:contents}aside>section,aside>div:not(#choices),aside>output,aside>h2{margin-inline:14px!important}
- aside>h2{display:block}aside>h2:first-child{display:none}#choices{order:-1;grid-template-columns:repeat(4,minmax(0,1fr));margin:9px 12px}
- #choices button canvas{width:70px;height:48px}#choices strong{font-size:13px}
- #stage{height:53dvh}#stage+*{margin-top:0}#controls{margin-top:12px}
- #info{padding-bottom:17px}#bar{top:60px;left:13px;right:auto}
-}
-@media(min-width:561px) and (max-width:850px){#bar{left:auto;right:15px;top:15px}}
-@media(max-width:560px){
- #choices{gap:4px;margin:6px}#choices button{padding:0 0 4px;min-width:0;min-height:0}
- #choices button canvas{width:62px;height:42px}#choices button small{display:none}
- #choices strong{font-size:12px}#caption{font-size:11px}
-}
-@media(max-width:365px){#choices strong{font-size:11px}#choices button canvas{width:55px;height:37px}}
 #padViews:not([hidden]){display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:43px;gap:4px;background:#ffffffec;border:1px solid #cededc;border-radius:11px;padding:4px;box-shadow:0 3px 9px #143c4010}
 #padViews button{font-size:13px;padding:6px 13px}
-@media(max-width:850px){#padViews:not([hidden]){bottom:31px}#padViews button{padding:5px 9px}}
-@media(max-width:430px){#padViews button{font-size:11px;padding:6px 7px}}
+.sr{position:absolute;overflow:hidden;clip-path:inset(100%);width:1px;height:1px}
+#joints{margin:0 0 16px;padding:12px;border:1px solid #c9dfdd;background:linear-gradient(125deg,#f7fcfb,#eff6f5);border-radius:12px}
+#joints h2{margin:0;font-size:15px}
+.joint-title,.joint-slider{display:flex;gap:9px;align-items:center;justify-content:space-between}
+#joints select{width:100%;padding:7px 9px;background:#fff;border:1px solid #bed2d1;border-radius:7px;color:#193f45;font:13px/1.4 "Segoe UI","Microsoft YaHei",sans-serif}
+#joints button{padding:3px 10px;font-size:12px}
+#joints select:focus-visible,#joints input:focus-visible{outline:2px solid #e2b464;outline-offset:2px}
+#poses{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+#jointAngle{min-width:0;flex:1;accent-color:#08726f;margin:6px 0;cursor:pointer;height:22px}
+#jointDegrees{font-size:16px;font-weight:650;min-width:59px;color:#075d5c;text-align:right;font-variant-numeric:tabular-nums}
+#jointInfo{font-size:12px;line-height:1.6;color:#244b50;font-variant-numeric:tabular-nums}
+#poseHint{color:#617779;display:block;margin-top:4px;line-height:1.5}
+@media(min-width:851px) and (max-width:1150px){
+ main{grid-template-columns:minmax(0,1fr) 344px}aside{padding:13px}
+ #choices button canvas{width:54px;height:38px}#choices button{gap:5px}
+}
+@media(max-width:1050px){
+ header{padding:10px 13px}h1{font-size:19px}
+ #title{top:16px;left:12px}#title h2{font-size:21px}#title small{font-size:11px}
+ #bar{right:12px;top:17px}button{padding:7px 10px}#bar button{padding:6px 8px}
+}
+@media(min-width:851px) and (max-width:1010px){header small{display:none}}
+@media(max-width:850px){
+ header{flex-wrap:wrap;gap:8px;min-height:0;padding:10px 14px}header b{padding:8px;font-size:15px}
+ .actions{width:100%}#export{margin-left:auto}
+ main{display:flex;flex-direction:column;height:auto;min-height:0;background:white}
+ aside{display:contents}aside>section,aside>div:not(#choices),aside>output,aside>h2{margin-inline:14px}
+ aside>h2:first-child{display:none}
+ #choices{order:-1;grid-template-columns:repeat(4,minmax(0,1fr));margin:9px 12px}
+ #choices button{flex-direction:column;text-align:center;min-height:0;padding:2px 0 4px;gap:0}
+ #choices button canvas{width:60px;height:41px}
+ #stage{height:47dvh;min-height:355px;max-height:640px}
+ #controls,#joints{margin-top:12px;margin-inline:14px}
+ #specs{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px}
+ #specs p{grid-column:1/-1;margin:3px 0}
+ #list,#devices{margin-inline:14px}#info{padding-bottom:17px}
+ #padViews:not([hidden]){bottom:31px}#padViews button{padding:5px 9px}
+ #caption{bottom:9px;font-size:12px}
+}
+@media(max-width:560px){
+ header small{font-size:11px}header .brand{gap:10px}h1{font-size:18px}button{font-size:12px}
+ #views{flex:1 1 260px}#views button{padding:6px 7px}.actions{align-items:flex-start}
+ #title h2{font-size:18px}#title small{letter-spacing:0}#bar{left:12px;right:auto;top:60px;gap:4px}
+ #choices{gap:4px;margin:6px}#choices button small{display:none}
+ #choices strong{font-size:12px;line-height:1.4}#choices button canvas{width:48px;height:33px}
+ #specs{display:block}#caption{font-size:11px}
+}
+@media(max-width:430px){
+ #choices strong{font-size:11px}#stage{min-height:374px}
+ #views{gap:4px;width:100%;flex:1 0 100%}#views button:nth-child(4){margin-right:calc(100% - 179px)}
+ .actions{position:relative}#export{position:absolute;right:0;top:0}
+ #padViews button,#export{font-size:11px;padding:6px 7px}
+}
+@media(max-width:374px){#export span{display:none}}
 </style></head>
 <body>
-<header><div class="brand"><b>青岚</b><div><h1>地空模型图册</h1><small>Gazebo Harmonic　/　SDF 几何预览</small></div></div>
+<header><div class="brand"><b>青岚</b><div><h1>青岚模型图册</h1><small>智能驾驶　/　具身机器人　/　飞行平台</small></div></div>
 <div class="actions"><nav id="views" aria-label="观察方向">
 <button type="button">轴测</button><button type="button">俯视</button><button type="button">正视</button><button type="button">侧视</button>
 <button id="detail" type="button">降落板俯视</button><button id="inspect" type="button">雷达视野</button>
-</nav><button type="button" id="export">导出四款模型图</button></div></header>
+</nav><button type="button" id="export">导出八款模型图</button></div></header>
 <main>
 <section id="stage">
  <canvas id="canvas" aria-label="可旋转的 SDF 模型"></canvas>
@@ -93,6 +121,18 @@ aside h2{font-size:16px;margin-bottom:10px}#choices{display:grid;gap:8px;margin-
   <label for="pitch">俯仰<input type="range" id="pitch" min="0" max="90" step="1" value="0"><output id="pitchDeg" for="pitch">0°</output></label>
   <small id="limits"></small>
  </section>
+ <section id="joints" hidden>
+  <div class="joint-title"><h2>关节调节</h2><button id="zeroJoints">全部回零</button></div>
+  <div id="poses" role="group" aria-label="预设姿态"></div>
+  <label for="jointPicker" class="sr">选择关节</label>
+  <select id="jointPicker"></select>
+  <div class="joint-slider">
+   <input aria-label="关节角度" type="range" id="jointAngle" step="0.1">
+   <output id="jointDegrees" for="jointAngle"></output>
+  </div>
+  <div id="jointInfo"></div>
+  <small id="poseHint"></small>
+ </section>
  <section id="specs"><h2>模型参数</h2><div>外形长 × 宽 × 高<b id="size"></b></div><div>传感器<b id="sensors"></b></div><div>质量<b id="mass"></b></div><div>外观体 / 碰撞体<b id="count"></b></div><div>刚体 / 关节<b id="jointCount"></b></div><p id="principle"></p></section>
  <div id="links"><h2>结构检查</h2><small>点选部件高亮</small></div><div id="list"></div>
  <h2>传感器位置</h2><div id="devices"></div>
@@ -101,27 +141,55 @@ aside h2{font-size:16px;margin-bottom:10px}#choices{display:grid;gap:8px;margin-
 <script>
 'use strict';
 const models=__FLEET__,$=id=>document.getElementById(id),canvas=$('canvas'),surface=canvas.getContext('2d'),scene=document.createElement('canvas'),gl=scene.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:true});
-const labels=['四轮阿克曼车','四旋翼无人机','固定翼无人机','双轮差速车'],controllers=['自研控制器','PX4 SITL','PX4 SITL','差速驱动'];
-const keys=['car','quad','plane','rover'],order=[3,0,1,2];
-const prose=['两前轮分别调整转角，后轮独立驱动。轮轴沿 Y 方向，车头沿 X 正向。','四个旋翼独立转动，PX4 根据飞行姿态和推力需求分配电机指令。','电机提供推进力，机翼和尾翼产生气动力。PX4 通过舵面和油门控制飞行。','左右轮同速直行，差速转弯，等速反向可原地转向。'];
+const labels=['四轮阿克曼车','四旋翼无人机','固定翼无人机','双轮差速车','智能轿车','越野车','人形机器人','机器狗'];
+const controllers=['自研控制器','PX4 SITL','PX4 SITL','差速驱动','阿克曼转向','阿克曼转向','双足关节控制','四足关节控制'];
+const keys=['car','quad','plane','rover','sedan','offroad','humanoid','quadruped'],order=[3,0,4,5,6,7,1,2];
+const prose=['两前轮分别调整转角，后轮独立驱动。轮轴沿 Y 方向，车头沿 X 正向。','四个旋翼独立转动，PX4 根据飞行姿态和推力需求分配电机指令。','电机提供推进力，机翼和尾翼产生气动力。PX4 通过舵面和油门控制飞行。','左右轮同速直行，差速转弯，等速反向可原地转向。',
+ '低矮轿车采用前轮阿克曼转向，适合车道跟踪、泊车与交叉口感知测试。',
+ '大直径车轮和高底盘适合坡道、碎石及非铺装路面测试。',
+ '躯干、头部与四肢采用真实关节链。调节肩部时，肘和腕随上臂联动。',
+ '四条腿由髋侧摆、髋屈伸和膝关节驱动。调节单个关节可查看足端位置变化。'];
 const {PI:pi,min,max,sin,cos,sqrt,hypot,abs}=Math,clamp=(x,a,b)=>max(a,min(x,b)),fmt=(x,t=3)=>(Math.round(x*10**t)/10**t).toString();
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,n)=>a.map(x=>x*n),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const norm=a=>mul(a,1/hypot(...a)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const vec=(m,p,w=1)=>m.map(([a,b,c,d])=>p[0]*a+p[1]*b+p[2]*c+w*d);
-const views=[[-.91,.65],[-1.15,.68],[-.87,.56],[-.91,.49]];
+const views=[[-.91,.65],[-1.15,.68],[-.87,.56],[-.91,.49],[-.94,.32],[-.95,.35],[-.48,.13],[-.92,.28]];
 let idx=0,focus=-1,sensorId=-1,poseId=0,view=[...views[0],1],showHull=false,showSize=false,frame=0,active=false,drag=new Map();
 const rendered=[];
 const pad=models[0].plate,dual=pad?.markers.length===2;
 let padLens=0;
 const padLabels=['整板','大码','小码'];
 function arucoLabel(m){return 'ID '+m.id+'　·　'+m.mm+' mm'}
-const detailNames=['降落板俯视','机腹雷达','云台近景','车头近景'];
-const detailAngles=[[pi,pi/2],[-pi/2,-pi/2],[-.68,-.38],[-.32,.18]];
+const detailNames=['降落板俯视','机腹雷达','云台近景','车头近景','前脸近景','前脸近景','头部近景','机身近景'];
+const detailAngles=[[pi,pi/2],[-pi/2,-pi/2],[-.68,-.38],[-.32,.18],[-.4,.19],[-.4,.19],[-.35,.12],[-.85,.25]];
 const rig=models[2].links;
 const yawKey=rig.findIndex(x=>x.drive==='yaw'),pitchKey=rig.findIndex(x=>x.drive==='pitch'),articulated=yawKey>=0&&pitchKey>=0;
 const arm=rig[yawKey],head=rig[pitchKey];
 const unit=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
-let yaw=0,pitch=0,yawMatrix=unit,pitchMatrix=unit;
+let yaw=0,pitch=0;
+const jointCount=Math.max(...models.map(m=>m.links.length));
+const rigs=new Map();
+function getRig(m){
+ if(!rigs.has(m)){
+   rigs.set(m,{matrices:m.links.map(()=>unit),angles:m.links.map(()=>0),preset:'stand',selected:-1});
+ }
+ return rigs.get(m)
+}
+// 每个轴和锚点在模型零位下给出。先做本关节旋转，再应用所有父级的变换。
+// 几何、投影、碰撞、传感器标注和阴影共用同一张矩阵表。
+function solveRig(m){
+ const r=getRig(m),poses=[];
+ function resolve(i){
+   if(i===-1)return unit;
+   if(poses[i])return poses[i];
+   const j=m.links[i],parent=resolve(j.base);
+   return poses[i]=j.axis&&r.angles[i]!==0?compose(parent,rotateJoint(j,r.angles[i])):parent;
+ }
+ m.links.forEach((_,i)=>resolve(i));
+ r.matrices=poses;
+ current=null;
+}
+
 function rotateJoint(j,degrees){
  const t=degrees*pi/180,c=cos(t),s=sin(t),d=1-c,[x,y,z]=norm(j.axis);
  const m=[[c+d*x*x,d*x*y-s*z,d*x*z+s*y],[d*y*x+s*z,c+d*y*y,d*y*z-s*x],[d*z*x-s*y,d*z*y+s*x,c+d*z*z]];
@@ -134,9 +202,9 @@ function transform(t,p,w=1){return vec(t.slice(0,3),p,w)}
 function moveRig(y,p){
  if(!articulated)return;
  yaw=clamp(y,...arm.limits);pitch=clamp(p,...head.limits);
- yawMatrix=rotateJoint(arm,yaw);
- pitchMatrix=compose(yawMatrix,rotateJoint(head,pitch));
- current=null;
+ const g=getRig(models[2]);
+ g.angles[yawKey]=yaw;g.angles[pitchKey]=pitch;
+ solveRig(models[2]);
 }
 function adjust(y,p){
  if(!articulated)return;
@@ -146,17 +214,14 @@ function adjust(y,p){
  state();
 }
 function bindRig(shader,model){
- const u=k=>gl.getUniformLocation(shader,k),active=model===models[2]&&articulated;
- gl.uniform2f(u('gimbalKeys'),active?yawKey:-1,active?pitchKey:-1);
- gl.uniformMatrix4fv(u('yawPose'),false,transpose(yawMatrix));
- gl.uniformMatrix4fv(u('pitchPose'),false,transpose(pitchMatrix));
+ const table=getRig(model).matrices.flatMap(transpose);
+ gl.uniformMatrix4fv(gl.getUniformLocation(shader,'jointTransforms[0]'),false,table);
 }
-function sensorPoint(m,device,axis=false){
- const point=axis?device.direction:device.center;
- if(m!==models[2]||!articulated)return point;
- const matrix=device.link===pitchKey?pitchMatrix:device.link===yawKey?yawMatrix:null;
- return matrix?transform(matrix,point,axis?0:1):point
+function sensorBasis(m,device,key){
+ const p=device[key];
+ return transform(getRig(m).matrices[device.link],p,key==='center'?1:0);
 }
+function sensorPoint(m,device,axis=false){return sensorBasis(m,device,axis?'direction':'center')}
 function closeup(id,compact){
  const m=models[id];
  if(id===0){
@@ -168,13 +233,20 @@ function closeup(id,compact){
    const lower=m.sensors.find(x=>x.id==='lidar_down'),camera=m.sensors.find(x=>x.id==='landing_camera');
    return {anchor:lower&&camera?mul(add(lower.center,camera.center),.5):[0,0,0],radius:compact?.154:.14}
  }
- if(articulated)return {anchor:transform(yawMatrix,head.pivot),radius:compact?.067:.080};
+ if(id===4||id===5)return {anchor:[m.hi[0]-.23,0,m.dims[2]*.44],radius:m.dims[1]*.53};
+ if(id===6){
+   const link=m.links.findIndex(l=>l.joint==='neck_pitch');
+   const center=[(m.hi[0]+m.lo[0])*.5,0,m.hi[2]-.15];
+   return {anchor:link<0?center:transform(getRig(m).matrices[link],center),radius:.245};
+ }
+ if(id===7)return {anchor:[m.hi[0]-.21,0,.015],radius:.25};
+ if(articulated)return {anchor:transform(getRig(m).matrices[yawKey],head.pivot),radius:compact?.067:.080};
  return {anchor:[0,0,0],radius:.3}
 }
 function snapshot(model,collision){
  const parts=collision?model.hulls:model.parts,points=[],bounds=[];
  for(const [key,kind,m,dim,col] of parts){
-   const color=collision?[.13,.57,.65]:col,block={key,drive:model.links[key].drive,anchor:m.map(row=>row[3])};
+   const color=collision?[.13,.57,.65]:col,block={key,anchor:m.map(row=>row[3])};
    function vertex(p,n){points.push(...vec(m,p),...vec(m,n,0),...color,key)}
    function face(a,b,c,d){const n=norm(cross(sub(b,a),sub(c,a)));for(const v of d?[a,b,c,c,d,a]:[a,b,c])vertex(v,n)}
    if(kind==='box'){
@@ -209,8 +281,8 @@ function range(mesh,axis,focus=-1){
  for(const block of mesh.bounds){
   if(focus!==-1&&block.key!==focus)continue;
   let direction=axis,shift=0;
-  if(block.drive){
-   const matrix=block.drive==='pitch'?pitchMatrix:yawMatrix;
+  const matrix=mesh.model?getRig(mesh.model).matrices[block.key]:unit;
+  if(matrix&&matrix!==unit){
    direction=[0,1,2].map(i=>dot(matrix.map(row=>row[i]),axis));shift=dot(matrix.map(r=>r[3]),axis);
   }
   if(block.radius){
@@ -230,13 +302,8 @@ function init(){
  const common=`layout(location=0) in vec3 p;
  uniform vec3 o;
  layout(location=3) in float link;
- uniform vec2 gimbalKeys;
- uniform mat4 yawPose,pitchPose;
- mat4 pose(){
-   if(link==gimbalKeys.x)return yawPose;
-   if(link==gimbalKeys.y)return pitchPose;
-   return mat4(1.);
- }
+ uniform mat4 jointTransforms[${jointCount}];
+ mat4 pose(){return jointTransforms[int(link)];}
  uniform float extent;
  vec3 sun(vec3 d){return vec3((d.xy-d.z*vec2(.58,-.46))*1.42,-d.z*1.2);}
  `;
@@ -319,7 +386,7 @@ function drawGeometry(mesh,cam,w,h,scale,select,isCast){
  gl.useProgram(program);bindRig(program,mesh.model);gl.viewport(0,0,scene.width,scene.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const u=k=>gl.getUniformLocation(program,k);
  gl.uniform1i(u('depthMap'),0);gl.uniform1i(u('isCast'),Number(isCast));
- gl.uniform1f(u('selection'),select);gl.uniform1f(u('extent'),extent);gl.uniform1f(u('ground'),mesh.model.lo[2]);
+ gl.uniform1f(u('selection'),select);gl.uniform1f(u('extent'),extent);gl.uniform1f(u('ground'),isCast?extentOf(mesh.model).lo[2]:mesh.model.lo[2]);
  gl.uniform3fv(u('o'),center);gl.uniform3fv(u('right'),cam.right);gl.uniform3fv(u('up'),cam.up);gl.uniform3fv(u('eye'),cam.eye);gl.uniform4fv(u('box'),cam.box);
  gl.drawArrays(gl.TRIANGLES,0,mesh.count);
 }
@@ -350,8 +417,16 @@ function frameMarks(c,mesh,w,h,cam){
   text(c,span>=1?span+' m':Math.round(span*1000)+' mm',x,y-16,12,'#415e68',600)
  }
 }
+function extentOf(model){
+ const r=getRig(model);
+ if(!r.angles.some(Boolean))return model;
+ const part=rendered[models.indexOf(model)].part;
+ const bounds=unit.slice(0,3).map(axis=>range(part,axis));
+ const lo=bounds.map(row=>row[0]),hi=bounds.map(row=>row[1]);
+ return {lo,hi,dims:sub(hi,lo)}
+}
 function dimension(c,mesh,cam,w,h){
- const {lo,hi,dims}=mesh.model;
+ const {lo,hi,dims}=extentOf(mesh.model);
  const corners=Array.from({length:8},(_,i)=>cam.project([i&1?hi[0]:lo[0],i&2?hi[1]:lo[1],i&4?hi[2]:lo[2]]));
  c.save();c.setLineDash([4,4]);for(let i=0;i<8;i++)for(const bit of[1,2,4])if(!(i&bit))line(c,[corners[i],corners[i+bit]],'#23696b60',1.06);c.restore();
  const centers=[];
@@ -376,6 +451,10 @@ function dimension(c,mesh,cam,w,h){
 }
 function deviceName(sensor){
  if(sensor.id==='lidar_top')return '顶部激光雷达';
+ if(sensor.kind==='mmwave'){
+  const key=sensor.id.replace(/^radar_/,'');
+  return ({front:'前毫米波',rear:'后毫米波',left:'左毫米波',right:'右毫米波'})[key]||'毫米波';
+ }
  return ({lidar_front:'左前激光雷达',lidar_rear:'右后激光雷达',lidar_up:'顶部激光雷达',lidar_down:'底部激光雷达',landing_camera:'降落相机',gimbal_camera:'云台相机'})[sensor.id]||({camera:'相机',gpu_lidar:'激光雷达',mmwave:'毫米波模拟',rgbd_camera:'深度相机',imu:'惯性单元',navsat:'卫星导航',
           magnetometer:'磁力计',air_pressure:'气压计',air_speed:'空速计'})[sensor.kind]||sensor.kind
 }
@@ -402,17 +481,19 @@ function locate(c,mesh,cam,w,h){
 }
 // 扇区按 SDF 的测量原点、水平角和朝向投影。仅标出近端方向，省略远端范围。
 function scanPlan(model,compact){
- const rover=model.id==='qinglan_rover',padding=compact?.023:.058;
- const sensors=model.sensors.filter(s=>s.sector&&(rover||s.kind==='gpu_lidar'));
+ const rover=model.id==='qinglan_rover',newModel=models.indexOf(model)>=4,padding=max(.02,max(...model.dims)*.05);
+ const sensors=model.sensors.filter(s=>s.sector&&(rover||newModel||s.kind==='gpu_lidar'));
  const size=[model.lo,model.hi];
  const lobes=sensors.map((sensor,i)=>{
    const a=0,[start,stop]=sensor.sector;
-   const maxR=rover?({gpu_lidar:.406,mmwave:.24,rgbd_camera:.33}[sensor.kind]||.25):(compact?.213:.322);
-   const radial=(d,r)=>add(sensor.center,add(mul(sensor.direction,r*cos(d)),mul(sensor.left,r*sin(d))));
+   const distance=max(...model.dims);
+   const maxR=newModel?distance*({gpu_lidar:.58,mmwave:.24,rgbd_camera:.30}[sensor.kind]||.25):rover?({gpu_lidar:.406,mmwave:.24,rgbd_camera:.33}[sensor.kind]||.25):(compact?.213:.322);
+   const center=sensorPoint(model,sensor),forward=sensorPoint(model,sensor,true),left=sensorBasis(model,sensor,'left');
+   const radial=(d,r)=>add(center,add(mul(forward,r*cos(d)),mul(left,r*sin(d))));
    const arc=Array.from({length:97},(_,j)=>radial(start+(stop-start)*j/96,maxR));
-   size.push(sensor.center,...arc);
-   const color=rover?({gpu_lidar:'#00675e',mmwave:'#be590f',rgbd_camera:'#0953ab'}[sensor.kind]||'#00675e'):(i?'#0953ab':'#00675e');
-   return {sensor,arc,radial,a,start,stop,color,maxR};
+   size.push(center,...arc);
+   const color=rover||newModel?({gpu_lidar:'#00675e',mmwave:'#be590f',rgbd_camera:'#0953ab'}[sensor.kind]||'#00675e'):(i?'#0953ab':'#00675e');
+   return {sensor:{...sensor,center},arc,radial,a,start,stop,color,maxR};
  });
  return {bounds:[{size:size.flatMap(p=>[add(p,[padding,padding,0]),sub(p,[padding,padding,0])])}],lobes};
 }
@@ -470,15 +551,15 @@ function plot(c,id,w,h,scale,mode='live',viewAngles=null){
  const borderY=live?(showSize?h*.165:h*.106):plate?.038*h:.045*h;
  let frameMesh=mesh;
  if(live&&showSize){
-   const {lo,hi}=mesh.model;
+   const {lo,hi}=extentOf(mesh.model);
    const size=Array.from({length:8},(_,i)=>[i&1?hi[0]:lo[0],i&2?hi[1]:lo[1],i&4?hi[2]:lo[2]]);
-   frameMesh={bounds:[...mesh.bounds,{size}]};
+   frameMesh={bounds:[{size}]};
  }
  if(close)frameMesh={bounds:[closeup(id,!live)]};
  const plan=inspect?(id===2?nosePlan(mesh.model):scanPlan(mesh.model,!live)):null;
  if(plan){frameMesh=plan;close=true}
  const cam=frameOf(frameMesh,orbit,w,h,close?0:borderX,close?0:borderY);
- const ground=mesh.model.lo[2],extent=max(...mesh.model.dims);
+ const ground=extentOf(mesh.model).lo[2],extent=max(...mesh.model.dims);
  c.save();c.beginPath();
  if(live&&id===0&&poseId===4&&dual&&padLens){
    const size=min(w,h);c.rect((w-size)/2,(h-size)/2,size,size)
@@ -503,7 +584,7 @@ function plot(c,id,w,h,scale,mode='live',viewAngles=null){
  drawGeometry(mesh,cam,w,h,scale,live?focus:-1,false);
  c.drawImage(scene,0,0,w,h);
  if(plan){
-   if(id===0||id===3)markScan(c,cam,plan,!live);
+   if(id!==2)markScan(c,cam,plan,!live);
    if(id===2)markNose(c,cam,plan,!live);
  }
  if(live&&showSize)dimension(c,mesh,cam,w,h);
@@ -515,11 +596,20 @@ function nameOf(link,id){
  const key=link.id;
  if(link.drive==='yaw')return '云台偏航架';
  if(link.drive==='pitch')return '云台俯仰架';
- const terms={base_link:['车身','主机架','机体','车身'][id],left_wheel:'左轮',right_wheel:'右轮',
+ const terms={base_link:['车身','主机架','机体','车身','车身','车身','骨盆','躯干'][id],left_wheel:'左轮',right_wheel:'右轮',
   knuckle_left:'左转向节',knuckle_right:'右转向节',tire_fl:'左前轮',tire_fr:'右前轮',tire_rl:'左后轮',tire_rr:'右后轮',
   LeftWheel:'左主轮',RightWheel:'右主轮',CenterWheel:'前轮',airspeed_link:'空速管',left_elevon:'左副翼',right_elevon:'右副翼',
   left_flap:'左襟翼',right_flap:'右襟翼',elevator:'升降舵',rudder:'方向舵',rotor_puller:'螺旋桨'};
  if(terms[key])return terms[key];
+ if(link.joint&&id>=6){
+  const p=link.joint.match(/^(front_left|front_right|rear_left|rear_right|left|right)_(.+)$/);
+  const side=p?({front_left:'左前',front_right:'右前',rear_left:'左后',rear_right:'右后',left:'左',right:'右'}[p[1]]):'';
+  const part=p?p[2]:link.joint;
+  const term={neck_yaw:'颈部偏航',neck_pitch:'颈部俯仰',hip_roll:'髋侧摆',hip_pitch:'髋屈伸',hip_yaw:'髋旋转',knee_pitch:'膝屈伸',
+              ankle_pitch:'踝俯仰',ankle_roll:'踝侧倾',shoulder_pitch:'肩屈伸',shoulder_roll:'肩外展',shoulder_yaw:'肩旋转',
+              elbow_pitch:'肘屈伸',wrist_roll:'腕旋转',wrist_pitch:'腕俯仰'}[part];
+  return term?side+term:link.joint;
+ }
  if(key.startsWith('rotor_'))return id===1?'旋翼 '+key.slice(6):'螺旋桨';
  return key;
 }
@@ -529,55 +619,105 @@ function roverSpec(m){
          'RGB-D 相机 '+count('rgbd_camera')+' 台',
          m.axle?'轮距 '+fmt(1000*m.axle.wheel_separation)+' mm，轮半径 '+fmt(1000*m.axle.wheel_radius)+' mm':'左右轮速独立分配'];
 }
+// 画册从 SDF 实测几何离屏渲染，四列两行，各自按外廓取景。
 function exportPlate(){
  const cv=document.createElement('canvas'),c=cv.getContext('2d');
- const column=1190,top=116,h=535,row=h+158,detailH=290,detailW=402,mainW=column-detailW-62;
- const old=[yaw,pitch];
- cv.width=column*2;cv.height=top+2*row;
- c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
- rect(c,38,23,8,51,3,'#0e736c');
- text(c,'青岚  /  地空仿真模型',65,48,39,'#173840',660);
- text(c,'Gazebo Harmonic     ·     SDF 外观几何     ·     各图独立缩放',cv.width-38,50,25,'#546c74',500,'right');
- const camera=m=>m.sensors.find(x=>x.kind==='camera');
- const cameraSpec=m=>{const d=camera(m);return d?.image?d.image.join(' × ')+'   ·   '+fmt(d.rate)+' Hz':''};
- const data=[
-  dual?['双尺度 ArUco 降落板','平台  '+pad.mm+' × '+pad.mm+' mm',...pad.markers.map((m,i)=>padLabels[i+1]+'  '+arucoLabel(m))]:['对角双激光雷达','左前、右后各扫描 270°','车顶平台','水平扫描'],
-  ['机腹传感器','左侧激光雷达，右侧降落相机','机顶另有一台激光雷达',cameraSpec(models[1])],
-  ['前轮前方双轴云台','青色箭头为零位光轴','橙色虚线为桨叶旋转范围',cameraSpec(models[2])],
-  ['车载传感器视场',...roverSpec(models[3])]
- ];
+ cv.width=2880;cv.height=1536;
+ c.fillStyle='#f4f7f6';c.fillRect(0,0,cv.width,cv.height);
+ rect(c,32,36,10,53,4,'#09796c');
+ text(c,'青岚   /   智能驾驶与具身机器人',66,60,43,'#143740',670);
+ text(c,'SDF 几何渲染     ·     各图独立缩放     ·     尺寸为零位长 × 宽 × 高',cv.width-35,63,25,'#42626b',500,'right');
+ const category=['移动平台','空中平台','空中平台','移动平台','智能驾驶','智能驾驶','具身机器人','具身机器人'];
+ const saved=new Map(rigs);
  try{
-  moveRig(0,0);
-  for(const [n,i] of order.entries()){
-   const model=models[i],x=(n%2)*column,y0=top+Math.floor(n/2)*row;
-   c.save();c.translate(x+26,y0);
-   c.beginPath();c.roundRect(0,0,mainW,h,14);c.clip();
-   backdrop(c,mainW,h,0);
-   plot(c,i,mainW,h,1.76,'sheet');
-   c.restore();
-   if(n%2)line(c,[[x,y0],[x,y0+row-40]],'#d1ddde',1.5);
-   const y=y0+h+45;
-   text(c,labels[i],x+36,y,35,'#143741',650);
-   text(c,controllers[i],x+mainW+14,y,28,'#116c66',600,'right');
-   const [dx,dy]=model.dims;
-   let spec=i===2?'翼展 '+fmt(dy)+' m   ·   机长 '+fmt(dx)+' m':(i===1?'含桨外廓 ':'车身外廓 ')+fmt(dx)+' × '+fmt(dy)+' m';
-   text(c,spec,x+36,y+52,24,'#4b6670',500);
-   text(c,model.id,x+mainW+14,y+52,23,'#526d74',500,'right','Consolas, monospace');
-   const tx=x+mainW+42,panel=y0+detailH;
-   c.save();c.translate(tx,y0);
-   c.beginPath();c.roundRect(0,0,detailW,detailH,13);c.clip();
-   backdrop(c,detailW,detailH,0);
-   const detail=[[pi,pi/2,1],[-1.39,-1.4,1.54],[-pi/2,0,1],[-pi/2,pi/2,1]][i];
-   plot(c,i,detailW,detailH,2,i===1||i===0&&dual?'detail':'inspect',detail);
-   c.restore();
-   text(c,data[i][0],tx+12,panel+45,29,'#0c5c5a',660);
-   for(let j=1;j<4;j++)text(c,data[i][j],tx+12,panel+58+j*51,23,'#415e67',500);
-   line(c,[[tx+12,panel+250],[tx+detailW-10,panel+250]],'#cfddde',1.5);
-   text(c,'质量  '+fmt(model.mass,3)+' kg',tx+12,panel+295,24,'#344e55',600);
-   text(c,model.links.length+' 个刚体    ·    '+model.hulls.length+' 个碰撞体',tx+12,panel+344,23,'#546c74',500);
-  }
-  return cv.toDataURL('image/jpeg',.958)
- }finally{moveRig(...old)}
+   rigs.clear();current=null;
+   for(const [n,i] of order.entries()){
+     const m=models[i],x=32+n%4*710,y=132+Math.floor(n/4)*700;
+     const w=686,h=480,ink='#143740';
+     rect(c,x,y,w,670,20,'#fff');
+     c.save();c.translate(x,y);
+     c.beginPath();c.roundRect(0,0,w,h,[20,20,0,0]);c.clip();
+     backdrop(c,w,h,(i===4||i===2)?1:0);
+     c.save();c.translate(24,50);
+     plot(c,i,w-48,h-74,1.65,'sheet');
+     c.restore();
+     text(c,'0'+(n+1)+'    /    '+category[i],25,36,21,'#32635f',600);
+     text(c,m.id,w-25,36,21,'#526e76',500,'right','Consolas, monospace');
+     c.restore();
+     text(c,labels[i],x+26,y+531,35,ink,670);
+     text(c,controllers[i],x+w-24,y+531,25,'#006c62',600,'right');
+     const dimensions=m.dims.map(v=>v.toFixed(3)).join(' × ')+' m';
+     text(c,dimensions,x+27,y+588,23,'#35535d');
+     text(c,fmt(m.mass,3)+' kg',x+w-24,y+588,23,'#35535d',600,'right');
+     const joints=m.links.filter(l=>l.kind==='revolute').length;
+     text(c,m.links.length+' 个刚体     ·     '+joints+' 个旋转关节     ·     '+m.sensors.length+' 个传感器',x+27,y+636,22,'#536f76');
+   }
+   return cv.toDataURL('image/jpeg',.957)
+ }finally{
+   rigs.clear();saved.forEach((v,k)=>rigs.set(k,v));current=null;
+ }
+}
+const presetNames={stand:'站立',wave:'挥手',crouch:'屈腿',left:'左转',right:'右转',straight:'直行'};
+function presetsFor(m){
+ if(m.presets)return m.presets;
+ const knuckle=id=>m.links.find(l=>l.id===id)?.center;
+ const L=knuckle('knuckle_left'),R=knuckle('knuckle_right'),rear=knuckle('tire_rl');
+ if(!L||!R||!rear)return {};
+ const wb=L[0]-rear[0],track=abs(L[1]-R[1]);
+ const inner=24,outer=Math.atan2(wb,wb/Math.tan(inner*pi/180)+track)*180/pi;
+ return {straight:{},left:{steer_left:inner,steer_right:outer},right:{steer_left:-outer,steer_right:-inner}};
+}
+function setJoints(name,angles){
+ const m=models[idx],r=getRig(m);
+ r.preset=name;
+ for(const [i,j] of m.links.entries())if(j.axis){
+   r.angles[i]=clamp(angles[j.joint]??0,...j.limits)
+ }
+ solveRig(m);
+ if(idx===2)adjust(0,0);
+ focus=-1;sensorId=-1;
+ if(poseId>=4)setPose(0);
+ state();
+}
+function syncJoint(){
+ const m=models[idx],r=getRig(m),j=m.links[r.selected];
+ if(!j||!j.axis)return;
+ const p=$('jointAngle'),angle=r.angles[r.selected];
+ $('jointPicker').value=r.selected;
+ const [a,b]=j.limits,spin=a<=-360&&b>=360;
+ p.min=spin?-180:Math.ceil(a*10)/10;p.max=spin?180:Math.floor(b*10)/10;p.value=angle;
+ $('jointDegrees').textContent=fmt(angle,1)+'°';
+ $('jointInfo').textContent=(spin?'连续转动 · 预览 ±180°':'限位 '+fmt(a,1)+'° 至 '+fmt(b,1)+'°')+'　·　'+fmt(angle*pi/180,3)+' rad';
+ for(const b of $('poses').children)b.setAttribute('aria-pressed',r.preset===b.dataset.pose);
+}
+function setupJoints(m){
+ const picker=$('jointPicker'),poses=$('poses'),r=getRig(m);
+ picker.replaceChildren();poses.replaceChildren();
+ r.preset=m.presets?'stand':'straight';r.selected=-1;
+ r.angles.fill(0);solveRig(m);
+ for(const [key,angles] of Object.entries(presetsFor(m))){
+   const b=document.createElement('button');
+   b.type='button';b.dataset.pose=key;b.textContent=presetNames[key]||key;
+   b.onclick=()=>setJoints(key,angles);poses.append(b);
+ }
+ for(const [i,j] of m.links.entries()){
+   if(!j.axis||j.drive)continue;
+   if(r.selected<0)r.selected=i;
+   picker.add(new Option(nameOf(j,idx)+'   /   '+j.joint,i));
+ }
+ $('joints').hidden=r.selected<0;
+ $('poseHint').textContent=idx>=6?'仅预览关节姿态，不解算平衡、接触或步态。':'按 SDF 关节轴调节，仅用于几何检查。';
+ picker.onchange=()=>{
+  r.selected=+picker.value;focus=r.selected;sensorId=-1;
+  if(poseId>=4)setPose(0);state()
+ };
+ $('jointAngle').oninput=()=>{
+   r.preset=null;r.angles[r.selected]=+$('jointAngle').value;
+   solveRig(m);focus=r.selected;sensorId=-1;
+   if(poseId>=4)setPose(0);state()
+ };
+ $('zeroJoints').onclick=()=>setJoints(m.presets?'stand':'straight',{});
+ syncJoint()
 }
 function redraw(){
  frame=0;if(!active)return;
@@ -604,16 +744,17 @@ function state(){
    $('info').textContent=device.id+'　·　'+fmt(device.rate)+' Hz'+res+'　·　模型坐标 (X, Y, Z) = ('+sensorPoint(m,device).map(v=>fmt(v,4)).join(', ')+') m';
  }
  for(let [i,b] of [...$('devices').children].entries())b.setAttribute('aria-pressed',sensorId===i);
- $('size').textContent=m.dims.map(x=>Math.round(1000*x)).join(' × ')+' mm';
+ syncJoint();
+ $('size').textContent=extentOf(m).dims.map(x=>Math.round(1000*x)).join(' × ')+' mm';
  $('mass').textContent=fmt(m.mass,4)+' kg';
  $('count').textContent=m.parts.length+' / '+m.hulls.length;
  $('jointCount').textContent=m.links.length+' / '+m.links.filter(q=>q.joint).length;
  $('sensors').textContent=m.sensors.length+' 个';
- $('principle').textContent=prose[idx]+' '+['左前和右后各装一台 270° 激光雷达。'+(dual?'车顶平台采用 DICT_6X6_50 同心双尺度 ArUco。大码 '+arucoLabel(pad.markers[0])+'，小码 '+arucoLabel(pad.markers[1])+'。点击“降落板俯视”切换观察范围。':''),'上、下两台激光雷达搭配下视降落相机。选择机腹雷达视角可检查底部安装位置。','云台位于前轮前方，零位沿机身水平向前，正俯仰角朝下。页面仅预览几何，未连接仿真。',roverSpec(m).join('。')+'。'][idx];
+ $('principle').textContent=prose[idx]+' '+(['左前和右后各装一台 270° 激光雷达。'+(dual?'车顶平台采用 DICT_6X6_50 同心双尺度 ArUco。大码 '+arucoLabel(pad.markers[0])+'，小码 '+arucoLabel(pad.markers[1])+'。点击“降落板俯视”切换观察范围。':''),'上、下两台激光雷达搭配下视降落相机。选择机腹雷达视角可检查底部安装位置。','云台位于前轮前方，零位沿机身水平向前，正俯仰角朝下。页面仅预览几何，未连接仿真。',roverSpec(m).join('。')+'。'][idx]||'');
  $('controls').hidden=!(idx===2&&articulated);
  $('detail').textContent=detailNames[idx];
- $('inspect').hidden=idx===1;$('inspect').textContent=idx===3?'感知视场':idx===0?'雷达视野':'机鼻侧视';
- $('caption').textContent=poseId===5?(idx===3?'青色激光　橙色毫米波　蓝色相机　距离仅作示意':idx===0?'扇形表示扫描方向与角度，半径仅作示意':'青色箭头为光轴投影，橙色虚线为桨叶旋转范围'):idx===2&&poseId===4?'拖动调节云台　滚轮或双指缩放　双击复位':'拖动旋转　滚轮或双指缩放　双击复位';
+ $('inspect').hidden=idx===1||!m.sensors.some(s=>s.sector);$('inspect').textContent=idx===3||idx>=4?'感知视场':idx===0?'雷达视野':'机鼻侧视';
+ $('caption').textContent=poseId===5?(idx===3||idx>=4?'青色激光　橙色毫米波　蓝色相机　距离仅作示意':idx===0?'扇形表示扫描方向与角度，半径仅作示意':'青色箭头为光轴投影，橙色虚线为桨叶旋转范围'):idx===2&&poseId===4?'拖动调节云台　滚轮或双指缩放　双击复位':'拖动旋转　滚轮或双指缩放　双击复位';
  const abovePad=dual&&idx===0&&poseId===4;
  $('padViews').hidden=!abovePad;
  if(abovePad){
@@ -640,10 +781,11 @@ function load(i){
  idx=i;focus=-1;sensorId=-1;showHull=false;showSize=false;
  $('list').replaceChildren();
  const m=models[i];
+ setupJoints(m);
  for(let [j,link] of m.links.entries()){
   if(!m.parts.some(p=>p[0]===j)&&!m.hulls.some(p=>p[0]===j))continue;
   const b=document.createElement('button');b.textContent=nameOf(link,i);b.dataset.link=j;
-  b.onclick=()=>{if((poseId===4&&!link.drive)||(poseId===5&&(!link.drive&&link.id!=='CenterWheel')))setPose(0);sensorId=-1;focus=focus===j?-1:j;state()};
+  b.onclick=()=>{if((poseId===4&&!link.drive)||(poseId===5&&(!link.drive&&link.id!=='CenterWheel')))setPose(0);sensorId=-1;focus=focus===j?-1:j;if(link.axis&&!link.drive)getRig(m).selected=j;state()};
   $('list').append(b);
  }
  $('devices').replaceChildren();
@@ -679,8 +821,8 @@ function create(){
      b.onclick=()=>setPose(4,n);$('padViews').append(b)
    }
  }
- $('export').innerHTML='导出<span>四款模型</span>图';
- $('export').onclick=()=>{const a=document.createElement('a');a.download='Fleet_All.jpg';a.href=exportPlate();a.click();update()};
+ $('export').innerHTML='导出<span>八款模型</span>图';
+ $('export').onclick=()=>{const a=document.createElement('a');a.download='Fleet_Eight.jpg';a.href=exportPlate();a.click();update()};
  $('reset').onclick=()=>load(idx);
  $('collision').onclick=()=>{if(poseId>=4)setPose(0);showHull=!showHull;state()};
  $('dim').onclick=()=>{if(poseId>=4)setPose(0);showSize=!showSize;state()};

@@ -32,7 +32,7 @@ class TestStart(unittest.TestCase):
             calls = popen.call_args_list
             self.assertEqual(calls[0].args[0][:3],['gz','sim','-r'])
             self.assertIn('--headless-rendering',calls[0].args[0])
-            if kind in ('dock','car','rover') or opt.ros:
+            if kind in ('dock','car','rover','sedan','offroad','humanoid','quadruped') or opt.ros:
                 self.assertEqual(sum('qinglan_frames.gazebo' in item.args[0] for item in calls),1)
                 self.assertTrue((Path(folder)/'coordinates.json').is_file())
             if kind=='dock':
@@ -51,11 +51,11 @@ class TestStart(unittest.TestCase):
                 if kind=='rover':
                     self.assertEqual(calls[1].args[0],['parameter_bridge'])
                     self.assertIn('qinglan_rover.node',calls[2].args[0])
-            elif kind == 'car':
+            elif kind in ('car','sedan','offroad','humanoid','quadruped'):
                 wait.assert_not_called()
                 self.assertEqual(len(calls),5)
                 self.assertEqual(calls[1].args[0],['parameter_bridge'])
-                self.assertIn('fleet.drive_node',calls[2].args[0])
+                self.assertIn('fleet.joint_node' if kind in ('humanoid','quadruped') else 'fleet.drive_node',calls[2].args[0])
                 self.assertIn('fleet.perception',calls[3].args[0])
             else:
                 wait.assert_called_once()
@@ -74,8 +74,9 @@ class TestStart(unittest.TestCase):
                 self.emulate(kind,directory)
 
     def test_car(self):
-        with tempfile.TemporaryDirectory() as directory:
-            self.emulate('car',directory)
+        for kind in ('car','sedan','offroad','humanoid','quadruped'):
+            with tempfile.TemporaryDirectory() as directory:
+                self.emulate(kind,directory)
 
     def test_dock_processes(self):
         for mode in ('pad','beside','check'):

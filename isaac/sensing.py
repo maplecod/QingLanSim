@@ -7,15 +7,21 @@ Query，保留 USD 刚体位姿写回。每次渲染后在同线程调用 tick(w
 激光和毫米波输入取 PhysX 碰撞体的最近射线交点。忽略自身回波但保留自身遮挡。
 不模拟反射率、雷达截面或真实多普勒。相机使用 Replicator RGB 和轴向深度。
 图像时间戳是读取最近可用已渲染帧的仿真时刻，渲染管线可能有延迟。
+机体 IMU 由连续三次物理位姿差分，时间戳位于中间采样点，延迟一帧。
+采样率受渲染循环限制，默认每 20 ms 一帧，输出最高 50 Hz。
 """
 from __future__ import annotations
 
 from array import array
+from collections import deque
 from dataclasses import dataclass
 from math import floor, isfinite, tan, pi
 from zlib import crc32
 
 from fleet import perception, radar, scan_merge
+from fleet.profiles import NEW, load
+from .driving import body_pose, feedback
+from .vehicles import inverse, rotate
 
 
 @dataclass(frozen=True)
@@ -35,19 +41,24 @@ def _ground_config(models, cfg):
     """从装配后的底盘确定车辆，差速车名称可由 TOML 自定义。"""
     rover = next((name for name, model in models.items()
                   if model.find("plugin[@name='gz::sim::systems::DiffDrive']") is not None), None)
-    if rover is None and 'ql_car' not in models:
+    platform = next((k for k in ('car', *NEW) if 'ql_'+k in models), None)
+    if rover is None and platform is None:
         return None, None, False
     if cfg is None:
         from fleet.assemble import ROOT
         if rover is not None:
             from qinglan_rover.configure import load_config
             cfg = load_config(ROOT/'config/rover.toml')
+        elif platform in NEW:
+            cfg = load(platform)
         else:
             from fleet.sensors import load_config
             cfg = load_config(ROOT/'config/car.toml')
-    if rover != cfg.get('vehicle', {}).get('name'):
+    vehicle = rover or 'ql_'+platform
+    expected = rover or (None if platform == 'car' else vehicle)
+    if expected != cfg.get('vehicle', {}).get('name'):
         raise ValueError('车体与传感器配置不一致，请传入导出该模型所用的 TOML')
-    return rover or 'ql_car', cfg, rover is not None
+    return vehicle, cfg, rover is not None
 
 
 def devices(models, car_cfg=None):
@@ -60,13 +71,14 @@ def devices(models, car_cfg=None):
         for link in model.findall('link'):
             for sensor in link.findall('sensor'):
                 kind = sensor.get('type')
-                if kind not in ('gpu_lidar', 'rgbd_camera', 'camera'):
-                    continue
                 name = sensor.get('name')
+                imu = kind == 'imu' and name == 'body_imu' and model_name == vehicle
+                if not imu and kind not in ('gpu_lidar', 'rgbd_camera', 'camera'):
+                    continue
                 path = f"/World/{model_name}/{link.get('name')}/{name}"
-                if model_name == vehicle and name not in car:
+                if model_name == vehicle and not imu and name not in car:
                     raise ValueError(f'车载配置中缺少传感器 {name}')
-                spec = car[name] if model_name == vehicle else {}
+                spec = car[name] if model_name == vehicle and not imu else {}
                 topic = spec.get('topic', sensor.findtext('topic'))
                 if kind == 'camera':
                     topic = topic.removesuffix('/image')
@@ -91,6 +103,42 @@ class Gate:
         fresh = t < self.last or slot != self.slot
         self.last, self.slot = t, slot
         return fresh
+
+
+class Inertial:
+    """按实际时间间隔作中心差分，输出机体系角速度和比力，四元数为 wxyz。"""
+    def __init__(self):
+        self.samples = deque(maxlen=3)
+
+    def push(self, t, position, orientation):
+        if self.samples:
+            dt = t - self.samples[-1][0]
+            if dt == 0:
+                return None
+            if dt < 0 or dt > .1:
+                self.samples.clear()
+        self.samples.append((t, position, orientation))
+        if len(self.samples) < 3:
+            return None
+        first, middle, last = self.samples
+        a, b = middle[0]-first[0], last[0]-middle[0]
+        w0, w1 = feedback(first, middle)[1], feedback(middle, last)[1]
+        gyro = tuple((b*x+a*y)/(a+b) for x, y in zip(w0, w1))
+        accel = tuple(2*((z-y)/b-(y-x)/a)/(a+b) for x, y, z in zip(first[1], middle[1], last[1]))
+        # 世界系重力沿 -Z。水平静止时机体测得 +g，自由落体时测得零。
+        specific = rotate(inverse(middle[2]), (accel[0], accel[1], accel[2]+9.80665))
+        return middle[0], middle[2], gyro, specific
+
+
+def _imu(frame, data):
+    from sensor_msgs.msg import Imu
+    t, q, gyro, specific = data
+    msg = Imu()
+    msg.header.frame_id, msg.header.stamp = frame, _stamp(round(t*1e9))
+    msg.orientation.w, msg.orientation.x, msg.orientation.y, msg.orientation.z = map(float, q)
+    msg.angular_velocity.x, msg.angular_velocity.y, msg.angular_velocity.z = map(float, gyro)
+    msg.linear_acceleration.x, msg.linear_acceleration.y, msg.linear_acceleration.z = map(float, specific)
+    return msg
 
 
 class Rays:
@@ -282,11 +330,13 @@ class Sensors:
         def pub(cls, topic):
             self.pubs[topic] = node.create_publisher(cls,topic,qos_profile_sensor_data)
 
-        self.merge = not rover and self.car_cfg is not None and scan_merge.merge_enabled(self.car_cfg)
+        self.merge = not rover and self.vehicle == 'ql_car' and scan_merge.merge_enabled(self.car_cfg)
         if self.car_cfg is not None:
             qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
             self.static_pub = node.create_publisher(TFMessage, '/tf_static', qos)
-            statics = [_tf(*tr, _stamp(0)) for tr in self.perception.static_transforms(self.car_cfg['sensors'])]
+            options = {} if rover else {'merge': self.merge}
+            statics = [_tf(*tr, _stamp(0))
+                       for tr in self.perception.static_transforms(self.car_cfg['sensors'], **options)]
             if statics:
                 self.static_pub.publish(TFMessage(transforms=statics))
         if self.merge:
@@ -296,7 +346,11 @@ class Sensors:
             prim = stage.GetPrimAtPath(d.path)
             if not prim.IsValid():
                 raise ValueError('缺少传感器 USD 节点，请用当前配置重新导出 '+d.path)
-            if d.kind in ('depth','camera'):
+            if d.kind == 'imu':
+                from sensor_msgs.msg import Imu
+                sensor = Inertial()
+                pub(Imu, d.topic)
+            elif d.kind in ('depth','camera'):
                 if prim.GetTypeName() != 'Camera':
                     raise ValueError('需要 USD Camera '+d.path)
                 self.videos[d.path] = Video(d)
@@ -364,8 +418,8 @@ class Sensors:
         from sensor_msgs.msg import PointCloud2, PointField
         mm = d.kind == 'mmwave'
         topic = d.topic+('/raw' if mm else '/points')
-        if d.kind == 'gpu_lidar' and beams.height > 1 and not self.pubs[topic].get_subscription_count():
-            return  # 机载多线雷达按订阅需求计算。
+        if d.kind in ('gpu_lidar', 'lidar') and beams.height > 1 and not self.pubs[topic].get_subscription_count():
+            return  # 多线雷达按订阅需求计算。
         ranges, points = beams.sample(matrix,self.query.raycast_closest,carb.Float3)
         self.pubs[topic].publish(_cloud(points,d.frame,stamp))
         if mm:
@@ -389,7 +443,11 @@ class Sensors:
         for d,prim,sensor,gate in self.heads:
             if not gate.due(sim_seconds):
                 continue
-            if d.path in self.videos:
+            if d.kind == 'imu':
+                data = sensor.push(sim_seconds, *body_pose(cache, prim))
+                if data is not None:
+                    self.pubs[d.topic].publish(_imu(d.frame, data))
+            elif d.path in self.videos:
                 self._video(d,sensor,stamp)
             else:
                 matrix = np.array(cache.GetLocalToWorldTransform(prim))

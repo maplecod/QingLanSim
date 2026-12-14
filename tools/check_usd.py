@@ -31,6 +31,11 @@ def check():
             model=ET.parse(ROOT/'models'/NAME[kind]/'model.sdf').find('model')
             name=model.get('name')
             base='/World/'+name+'/'
+            driven={p.findtext('joint_name') for p in model.findall('plugin')
+                    if p.get('name','').endswith(('::JointController','::JointPositionController'))}
+            for p in model.findall('plugin'):
+                if p.get('name','').endswith('::DiffDrive'):
+                    driven.update(p.findtext(k) for k in ('left_joint','right_joint'))
             for link in model.findall('link'):
                 path=base+link.get('name')
                 body=stage.GetPrimAtPath(path)
@@ -43,10 +48,11 @@ def check():
                 path=base+'Joints/'+joint.get('name')
                 obj=UsdPhysics.Joint(stage.GetPrimAtPath(path))
                 if not obj:raise ValueError(path)
-                if kind=='rover':
+                if joint.get('name') in driven:
                     drive=UsdPhysics.DriveAPI.Get(obj.GetPrim(),'angular')
-                    if not drive or drive.GetTargetVelocityAttr().Get()!=0:
-                        raise ValueError('差速驱动缺失或初始速度不为零 '+path)
+                    if (not drive or drive.GetTargetVelocityAttr().Get()!=0 or
+                            drive.GetTargetPositionAttr().Get()!=0 or not drive.GetMaxForceAttr().Get()>0):
+                        raise ValueError('关节驱动缺失、力矩异常或初始目标不为零 '+path)
                 for endpoint,role in ((obj.GetBody0Rel(),'parent'),(obj.GetBody1Rel(),'child')):
                     if list(map(str,endpoint.GetTargets()))!=[base+joint.findtext(role)]:raise ValueError(path+' '+role)
         print('通过',entry.name,flush=True)

@@ -23,17 +23,25 @@ class Target:
     def outputs(self):
         return (self.steer_left,self.steer_right,self.wheel_rl,self.wheel_rr)
 
-def distribute(speed,curvature,max_speed):
+def distribute(speed,curvature,max_speed,*,length=L,half=HALF,radius=RADIUS,kmax=KMAX):
     """后轴中心速度 m/s、曲率 1/m 转为前轮转角 rad、后轮角速度 rad/s。"""
-    k=clip(curvature,KMAX)
-    left,right=1.-HALF*k,1.+HALF*k
+    k=clip(curvature,kmax)
+    left,right=1.-half*k,1.+half*k
     # 达到任一后轮转速上限时，两轮同比缩放，保持瞬时转动中心。
-    omega=clip(speed/RADIUS,max_speed/max(left,right))
-    return Target(math.atan2(L*k,left),math.atan2(L*k,right),omega*left,omega*right)
+    omega=clip(speed/radius,max_speed/max(left,right))
+    return Target(math.atan2(length*k,left),math.atan2(length*k,right),omega*left,omega*right)
 
 class Controller:
     def __init__(self,params):
         self.p=params
+        # 使用本机型的后轴参考点和前轮内侧转向限位。旧巡检车保持原几何。
+        self.length=params.get('wheelbase',L)
+        self.half=params.get('track',TRACK)/2
+        self.radius=params.get('radius',RADIUS)
+        angle=params.get('steer_limit',STEER_LIMIT)-.02
+        if not all(math.isfinite(x) and x>0 for x in (self.length,self.half,self.radius,angle)) or angle>=math.pi/2:
+            raise ValueError('车体几何或转角限位无效')
+        self.kmax=math.tan(angle)/(self.length+self.half*math.tan(angle))
         self.reset()
     def reset(self):
         self.speed=self.angle=self.integral=0.
@@ -77,14 +85,14 @@ class Controller:
         goal=0. if changing else ref
         rate=p['max_acceleration'] if abs(goal)>abs(self.speed) else p['max_deceleration']
         self.speed=slew(self.speed,goal,rate,dt)
-        k=clip(w/ref,KMAX) if ref else 0.
+        k=clip(w/ref,self.kmax) if ref else 0.
         # 横摆角速度的比例修正。倒车时转角对角速度的影响反号。
         if abs(self.speed)>.20 and not changing and ref:
-            k=clip(k+.12*(k*self.speed-measured_w)/self.speed,KMAX)
-        if not changing:self.angle=slew(self.angle,math.atan(k*L),p['steer_rate'],dt)
-        k=math.tan(self.angle)/L
+            k=clip(k+.12*(k*self.speed-measured_w)/self.speed,self.kmax)
+        if not changing:self.angle=slew(self.angle,math.atan(k*self.length),p['steer_rate'],dt)
+        k=math.tan(self.angle)/self.length
         # 车速 PI，带前馈、积分抗饱和、换向与停车清零。
-        limit=min(p['max_linear'],RADIUS*p['max_wheel_speed']/(1+HALF*abs(k)))
+        limit=min(p['max_linear'],self.radius*p['max_wheel_speed']/(1+self.half*abs(k)))
         desired=clip(self.speed,limit)
         if abs(desired)<1.e-7:
             self.integral=0.;output=0.
@@ -96,5 +104,6 @@ class Controller:
                 self.integral=trial
             output=clip(u+self.integral,limit)
             if output*desired<0:output=0.
-        self.target=distribute(output,k,p['max_wheel_speed'])
+        self.target=distribute(output,k,p['max_wheel_speed'],length=self.length,half=self.half,
+                               radius=self.radius,kmax=self.kmax)
         return self.target

@@ -14,6 +14,7 @@ from fleet.assemble import (DEFAULT_SCENE, NAME, ROOT, SHOWCASE, build_world,
 from qinglan_frames.catalog import scene_key, to_local, write_manifest
 from qinglan_rover.build import world_file
 from qinglan_rover.chassis import RADIUS, TRACK
+from . import GROUND, LEGS, NEW, WHEELED
 from .sensors import convert_sensors
 
 
@@ -58,6 +59,10 @@ def classic_world(root, flight=False):
 
 def payload_frames(model, kind):
     """直接从载荷安装位姿导出外参，避免在 TF 节点中维护第二套数值。"""
+    if kind in LEGS:
+        from fleet.articulation import joint_table
+        return [dict(parent=j["parent"], child=j["child"], xyz=j["xyz"],
+                     joint=j["name"], axis=j["axis"]) for j in joint_table(kind)]
     frames = []
     if kind not in ("quad", "plane"):
         return frames
@@ -86,6 +91,8 @@ def convert_model(model, kind, cfg, *, fixed=False, px4=None):
     # Gazebo Sim 的 IMU 等由 PX4 Classic 的传感器套件接替。
     for link in model.findall("link"):
         for sensor in link.findall("sensor"):
+            if kind in NEW and sensor.get("name") == "body_imu" and sensor.get("type") == "imu":
+                continue
             if sensor.get("type") not in ("camera", "gpu_lidar", "rgbd_camera"):
                 link.remove(sensor)
     frames = payload_frames(model, kind)
@@ -97,7 +104,9 @@ def convert_model(model, kind, cfg, *, fixed=False, px4=None):
         plugin = ET.SubElement(model, "plugin", name="qinglan_" + kind + "_drive",
                                filename="libqinglan_drive.so")
         value(plugin, "kind", kind)
-        if cfg:
+        if kind in LEGS:
+            value(plugin, "servo_names", " ".join(f["joint"] for f in frames))
+        elif kind in WHEELED:
             value(plugin, "command_timeout", cfg["vehicle"]["command_timeout"])
         if kind == "rover":
             value(plugin, "wheel_radius", RADIUS)
@@ -157,7 +166,7 @@ def generate(args, folder):
     mode = args.start or "pad"
     fixed = kind == "dock" and mode == "check"
     display = kind in ("map", "fleet")
-    ground = "car" if kind == "dock" else kind if kind in ("rover", "car") else None
+    ground = "car" if kind == "dock" else kind if kind in GROUND else None
     flight = kind in ("quad", "plane", "dock") and not (fixed or args.no_px4)
     px4 = args.px4.expanduser().resolve() if flight else None
     distance = 1.0 if args.pad_distance is None else args.pad_distance

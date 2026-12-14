@@ -38,7 +38,7 @@ def add(root,k,v):
 def load_config(path):
     with Path(path).open('rb') as f: return validate(tomllib.load(f))
 
-def validate(cfg):
+def validate(cfg, *, namespace='car'):
     expect(isinstance(cfg,dict) and not set(cfg)-{'vehicle','sensors'},'只允许 [vehicle] 和 [[sensors]]')
     vehicle=cfg.get('vehicle',{})
     expect(isinstance(vehicle,dict) and not set(vehicle)-set(BODY),'vehicle 字段无法识别')
@@ -47,7 +47,7 @@ def validate(cfg):
         expect(numeric(body[key]) and (body[key]>=0 if key in ('speed_kp','speed_ki') else body[key]>0),'车辆参数无效 '+key)
     sensors=cfg.get('sensors',[])
     expect(isinstance(sensors,list),'请用 [[sensors]] 定义列表')
-    used={'base_link','odom','world','tire_fl','tire_fr','tire_rl','tire_rr','knuckle_left','knuckle_right','map'}
+    used={'body_imu','base_link','odom','world','tire_fl','tire_fr','tire_rl','tire_rr','knuckle_left','knuckle_right','map'}
     topics=set();out=[]
     for slot,item in enumerate(sensors,1):
         expect(isinstance(item,dict),f'第 {slot} 个传感器格式不符')
@@ -66,7 +66,7 @@ def validate(cfg):
         spec['xyz']=vec(item.get('xyz'),name+'.xyz')
         spec['rpy_deg']=vec(item.get('rpy_deg',[0,0,0]),name+'.rpy_deg')
         spec['rpy']=[math.radians(x) for x in spec['rpy_deg']]
-        topic=spec.get('topic','/car/'+name)
+        topic=spec.get('topic','/'+namespace+'/'+name)
         expect(isinstance(topic,str) and TOPIC.fullmatch(topic),f'{name} 需要无尾斜杠的绝对话题前缀')
         expect(topic not in topics,f'话题前缀重复 {topic}')
         topics.add(topic);spec['topic']=topic
@@ -87,13 +87,13 @@ def validate(cfg):
             expect((v==1 and vf==0) or (v>1 and 0<vf<180),name+' 单线垂直视场应为 0，多线需为正且小于 180 度')
             expect(spec['noise_std']>=0,name+' 噪声标准差应非负')
             if kind=='mmwave': RadarModel(spec)
-        spec['gz']='/ql_gz/'+kind+'/'+name
+        spec['gz']='/ql_gz/'+('' if namespace=='car' else namespace+'/')+kind+'/'+name
         out.append(spec)
     return dict(vehicle=body,sensors=out)
 
-def add_sensor(link,s):
+def add_sensor(link,s,*,bracket=True):
     k=s['kind'];depth=k=='depth'
-    sensor_visual(link,k,s['name'],s['xyz'],s['rpy'])
+    sensor_visual(link,k,s['name'],s['xyz'],s['rpy'],bracket=bracket)
     e=ET.SubElement(link,'sensor',name=s['name'],type='rgbd_camera' if depth else 'gpu_lidar')
     add(e,'pose',fmt(s['xyz']+s['rpy']))
     add(e,'topic',s['gz']);add(e,'gz_frame_id',s.get('optical',s['frame']))

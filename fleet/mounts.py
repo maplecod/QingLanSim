@@ -45,7 +45,7 @@ def _visible(link, name, kind, size, color, pos, rpy=ZERO):
     _tag(material, "specular", "0.06 0.06 0.06 1")
 
 
-def sensor_visual(base_link, kind, name, xyz, rpy_rad):
+def sensor_visual(base_link, kind, name, xyz, rpy_rad, *, bracket=True):
     """以每个测量中心为原点布置支架和外壳，视觉件不改变动力学估计。
 
     传感器前向为局部 +X，深度相机光学坐标变换另由上层发布。
@@ -111,6 +111,8 @@ def sensor_visual(base_link, kind, name, xyz, rpy_rad):
     else:
         raise ValueError("未知传感器外观类型 " + str(kind))
 
+    if not bracket:
+        return  # 大车和腿式机身自带安装面，不复用巡检车斜撑。
     # 将安装支架连到最近的车身位置。贴在面板上的毫米波外壳直接落座。
     p = transform(joint)
     anchor = [min(max(v, lo), hi) for v, lo, hi in

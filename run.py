@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""统一启动地图、双轮车、四轮车、四旋翼、固定翼或车机联合仿真。--ros1 选择 Noetic + Classic 11，默认 Harmonic。"""
+"""统一启动地图、地面车辆、腿式机器人、无人机或车机联合仿真。--ros1 选择 Noetic + Classic 11，默认 Harmonic。"""
 from __future__ import annotations
 import argparse
 import os
@@ -13,6 +13,7 @@ import time
 from xml.etree import ElementTree as ET
 
 from fleet.assemble import ROOT, NAME, VEHICLES, AUTOSTART, REF, SHOWCASE, build_world, scene_file, DEFAULT_SCENE, quad_pose_on_car
+from fleet.profiles import NEW, LEGS
 from qinglan_frames.catalog import add_arguments, resolve_arguments, scene_key, to_local, write_manifest, regions
 from qinglan_frames.gazebo import prepare as prepare_frames
 
@@ -113,7 +114,7 @@ def launch(args, folder):
     fixed = dock and mode == 'check'
     aircraft = 'quad' if dock else kind
     need_px4 = not args.gazebo_only and not fixed and aircraft in AUTOSTART
-    drive = not args.gazebo_only and not fixed and kind in ('car','dock')
+    drive = not args.gazebo_only and not fixed and kind in ('car','dock',*NEW)
     rover = not args.gazebo_only and kind == 'rover'
     qr = getattr(args, 'qr', False)
     use_ros = drive or rover or qr or getattr(args, 'ros', False)
@@ -129,7 +130,7 @@ def launch(args, folder):
     sim, world, pose = build_world(kind, folder, source, args.config, args.spawn,
                                    px4 if need_px4 else None, args.overview, dock_start=mode, pad_distance=distance)
     if kind in ('map','fleet'):
-        if kind=='fleet':print('四款载具同场静态展示，不运行飞控或车辆控制器。')
+        if kind=='fleet':print('八款模型同场静态展示，不运行飞控或车辆控制器。')
         print(f'地图  ·  {world}\n{sim}', flush=True)
     else:
         label = NAME['car'] if dock else NAME[kind]
@@ -192,8 +193,9 @@ def launch(args, folder):
         if rover:
             start('差速车控制与感知', [sys.executable, '-m', 'qinglan_rover.node', str(folder / 'devices.json')])
         if drive:
-            for module in ('drive_node', 'perception'):
-                start(module, [sys.executable, '-m', 'fleet.' + module, str(folder / 'devices.json')])
+            for module in ('joint_node' if kind in LEGS else 'drive_node', 'perception'):
+                start(module, [sys.executable, '-m', 'fleet.' + module,
+                               kind if module == 'joint_node' else str(folder / 'devices.json')])
         if use_ros:
             start('地图坐标', [sys.executable, '-m', 'qinglan_frames.gazebo', str(folder/'coordinates.json')])
         if qr:
@@ -217,7 +219,7 @@ def launch(args, folder):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('kind', nargs='?', choices=(*VEHICLES,'dock','map','fleet'), help='map 仅地图，fleet 四款同场静态展示，dock 车与四旋翼联合仿真')
+    ap.add_argument('kind', nargs='?', choices=(*VEHICLES,'dock','map','fleet'), help='map 仅地图，fleet 八款同场静态展示，dock 车与四旋翼联合仿真')
     ap.add_argument('--list',action='store_true',help='列出载具和共享静态地图')
     ap.add_argument('--start', choices=('pad','beside','check'),help='dock 初始条件，车顶停放、车旁起飞或静态验码')
     ap.add_argument('--ros1', action='store_true', help='使用 ROS 1 Noetic + Gazebo Classic 11，自动启用原生话题')
@@ -229,7 +231,7 @@ def main(argv=None):
     ap.add_argument('--world', help='分区名、qinglan 全图或自定义世界 SDF 路径')
     ap.add_argument('--site',help='越野/山洞参考线的地面起点，如 steps_05、arch_bridge 或 cave_spine')
     ap.add_argument('--spawn', nargs=4, type=float, metavar=('X', 'Y', 'Z', 'YAW_DEG'), help='相对当前场景原点的出生位姿，米和度')
-    ap.add_argument('--config', type=Path, help='双轮或四轮车 TOML 配置')
+    ap.add_argument('--config', type=Path, help='地面平台 TOML 配置')
     ap.add_argument('--px4', type=Path, default=Path(os.getenv('PX4_HOME') or '~/PX4-Autopilot'),
                     help='PX4-Autopilot 源码根目录')
     ap.add_argument('--timeout', default=90, type=int, help='等待 Gazebo 飞行传感器的最长秒数')
@@ -242,7 +244,7 @@ def main(argv=None):
     if args.list:
         print('载具与默认地图')
         for kind in (*VEHICLES,'dock','map','fleet'):
-            print(f'  {kind:6} {DEFAULT_SCENE[kind]}')
+            print(f'  {kind:12} {DEFAULT_SCENE[kind]}')
         print('共享地图', ' '.join(sorted(f.stem for f in (ROOT/'worlds').glob('*.sdf')
                                        if not f.name.startswith('demo_'))))
         print('全图分区  ·  左下角 (X,Y)  ·  中心 (X,Y)  ·  单位 m')
@@ -267,8 +269,8 @@ def main(argv=None):
         if args.spawn:ap.error('--site 与 --spawn 二选一')
         try:args.world,args.spawn=select(args.kind,args.world,args.site)
         except ValueError as exc:ap.error(str(exc))
-    if args.config and args.kind not in ('car','rover','dock'):
-        ap.error('--config 仅用于双轮车、四轮车和联合场景')
+    if args.config and args.kind not in ('car','rover','dock',*NEW):
+        ap.error('--config 仅用于地面平台和联合场景')
     if args.pad_distance is not None and (args.kind!='dock' or args.start!='check' or not .1<=args.pad_distance<=15.):
         ap.error('--pad-distance 仅支持 dock --start check，范围 0.1 到 15 米')
     if args.start and args.kind!='dock':

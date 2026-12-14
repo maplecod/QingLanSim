@@ -4,27 +4,37 @@ from pathlib import Path
 from importlib import import_module
 import math,json,os,shutil,tempfile
 import xml.etree.ElementTree as ET
-from . import sensors,bridge,pad
+from . import sensors,bridge,pad,profiles
+from .legged import HEIGHT
 from qinglan_frames.catalog import offset, to_map
 
 ROOT=Path(__file__).resolve().parents[1]
-VEHICLES=('car','quad','plane','rover')
+VEHICLES=('car','quad','plane','rover') + profiles.NEW
 NAME={'rover':'qinglan_rover','car':'ql_car','quad':'ql_quad','plane':'ql_plane'}
 DESCRIPTION={'rover':'QL-02 双轮差速小车','car':'前轮阿克曼转向、双后轮独立驱动的四轮巡检小车',
              'quad':'PX4 SITL 四旋翼民用调查平台','plane':'PX4 SITL 高翼民用航测飞机'}
+NAME.update({k:'ql_'+k for k in profiles.NEW})
+DESCRIPTION.update(sedan='青岚 S · 全尺寸智能轿车',offroad='青岚 X · 高离地越野车',
+                   humanoid='青岚 H · 双足人形机器人',quadruped='青岚 Q · 四足机器狗')
 DEFAULT_SCENE={'fleet':'qinglan','map':'qinglan','rover':'bench','dock':'lab','car':'lab','quad':'aerial','plane':'airport'}
+DEFAULT_SCENE.update({k:"starter" for k in profiles.NEW})
 AUTOSTART={'quad':4001,'plane':4003}
 REF={'quad':'x500','plane':'rc_cessna'}
 DEFAULT_POSE={'rover':(0.,0.,.015,0.),'car':(20.,78.,.015,0.),'quad':(24.,72.,.24,0.),'plane':(-480.,0.,.165,0.)}
 
-# 全图中心道路高 0.040 m，四款机体都朝北。展示不启动控制器与传感器。
-SHOWCASE = (
-    ('rover',(-2.30,0.,.040,90.)),
-    ('car',  (-.90,0.,.040,90.)),
-    ('quad', ( .85,0.,.270,90.)),
-    ('plane',(2.45,0.,.190,90.)),
-)
+DEFAULT_POSE.update({k:(0.,0.,round(HEIGHT.get(k,0.)+.015,6),0.) for k in profiles.NEW})
 
+# 全图中心道路高 0.040 m，八款模型都朝北，按实际比例错开车轮和机翼。
+SHOWCASE = (
+    ('sedan',    (-6.20,-1.20,.040,90.)),
+    ('offroad',  (-3.10,-1.20,.040,90.)),
+    ('rover',    (-.92,0.,.040,90.)),
+    ('car',      ( .42,0.,.040,90.)),
+    ('humanoid', (1.8,0.,HEIGHT['humanoid']+.040,90.)),
+    ('quadruped',(2.88,0.,HEIGHT['quadruped']+.040,90.)),
+    ('quad',     (4.20,0.,.270,90.)),
+    ('plane',    (5.95,0.,.190,90.)),
+)
 
 def child(e,key,text,**attrs):
     a=ET.SubElement(e,key,**attrs);a.text=str(text);return a
@@ -44,22 +54,47 @@ def vehicle_model(kind,config=None):
     if kind=='rover':
         from qinglan_rover.configure import load_config,model
         return model(load_config(config or ROOT/'config/rover.toml'))
-    module=import_module('.'+kind,__package__)
-    m=module.build()
+    if kind in profiles.NEW:
+        if kind in profiles.ROAD:
+            from .road import build
+        else:
+            from .legged import build
+        m=build(kind)
+    else:
+        m=import_module('.'+kind,__package__).build()
     assert m.get('name')==NAME[kind]
-    if kind=='car':
-        cfg=sensors.load_config(config or ROOT/'config/car.toml')
+    if kind=='car' or kind in profiles.NEW:
+        legacy = kind=='car'
+        cfg=sensors.load_config(config or ROOT/'config/car.toml') if legacy else profiles.load(kind,config)
         base=m.find("link[@name='base_link']")
-        for device in cfg['sensors']:sensors.add_sensor(base,device)
-        # 仅驱动执行关节。四轮转向分配、速度反馈、限幅和超时处理均在自编控制器完成。
-        for joint in ('steer_left','steer_right'):
-            plugin(m,'joint-position-controller','JointPositionController',joint_name=joint,
-                   topic='/car/actuator/'+joint,use_velocity_commands='true',cmd_min=-1.5,cmd_max=1.5,initial_position=0.)
-        for joint in ('wheel_rl','wheel_rr'):
-            plugin(m,'joint-controller','JointController',joint_name=joint,topic='/car/actuator/'+joint,
-                   use_force_commands='false',initial_velocity=0.)
+        for device in cfg['sensors']:
+            sensors.add_sensor(base,device,bracket=legacy)
+        prefix='/'+kind
+        if not legacy:
+            imu=ET.SubElement(base,'sensor',name='body_imu',type='imu')
+            for key,val in [('always_on','true'),('update_rate',100),('topic',prefix+'/imu'),
+                            ('gz_frame_id','base_link')]:
+                child(imu,key,val)
+            ET.SubElement(imu,'imu')
+        if kind in profiles.LEGS:
+            from .articulation import joint_table
+            for j in joint_table(kind):
+                # 输出为力矩，关节速度与角限位由模型提供。零位为双足/四足自然站姿。
+                effort=j['effort']
+                plugin(m,'joint-position-controller','JointPositionController',joint_name=j['name'],
+                       topic=prefix+'/actuator/'+j['name'],p_gain=effort*8.,i_gain=0.,
+                       d_gain=effort*.19,cmd_min=-effort,cmd_max=effort,initial_position=0.)
+            plugin(m,'joint-state-publisher','JointStatePublisher',topic=prefix+'/joint_states')
+        else:
+            # 仅驱动执行关节，阿克曼几何与速度反馈由独立控制器处理。
+            for joint in ('steer_left','steer_right'):
+                plugin(m,'joint-position-controller','JointPositionController',joint_name=joint,
+                       topic=prefix+'/actuator/'+joint,use_velocity_commands='true',cmd_min=-1.5,cmd_max=1.5,initial_position=0.)
+            for joint in ('wheel_rl','wheel_rr'):
+                plugin(m,'joint-controller','JointController',joint_name=joint,topic=prefix+'/actuator/'+joint,
+                       use_force_commands='false',initial_velocity=0.)
         plugin(m,'odometry-publisher','OdometryPublisher',odom_frame='odom',robot_base_frame='base_link',
-               odom_publish_frequency=50,odom_topic='/car/odom',tf_topic='/car/tf',dimensions=3)
+               odom_publish_frequency=50,odom_topic=prefix+'/odom',tf_topic=prefix+'/tf',dimensions=3)
     else:
         # 单机作用域位姿只用于同步显示。PX4 和 Gazebo 仍是飞机运动的唯一来源。
         plugin(m,'pose-publisher','PosePublisher',publish_link_pose='true',publish_model_pose='true',
@@ -77,9 +112,10 @@ def model_files(kind,folder,m):
     child(meta,'description',DESCRIPTION[kind])
     xml(folder/'model.config',meta)
 
-def car_files(config,out,with_quad=False):
-    cfg=sensors.load_config(config or ROOT/'config/car.toml')
-    channels,outputs=bridge.interfaces(cfg)
+def car_files(config,out,with_quad=False,kind='car'):
+    cfg=(profiles.load(kind,config) if kind in profiles.NEW else
+         sensors.load_config(config or ROOT/'config/car.toml'))
+    channels,outputs=bridge.interfaces(cfg,kind)
     if with_quad:channels=bridge.aircraft('quad',channels)
     out.mkdir(parents=True,exist_ok=True)
     (out/'bridge.yaml').write_text(bridge.bridge_yaml(channels),encoding='utf8')
@@ -97,7 +133,9 @@ def export(kind):
         return
     m=vehicle_model(kind)
     model_files(kind,folder,m)
-    if kind=='car':
+    if kind in profiles.NEW:
+        car_files(None,folder,kind=kind)
+    elif kind=='car':
         car_files(None,ROOT/'config')
         pad.reference_png(ROOT/'docs/images/QL-PAD-01.png')
     else:
@@ -141,7 +179,7 @@ def ensure_systems(w,kind,px4):
 
 def landing_surface(kind,w,scene):
     # 原图把铺装画在 z=0 地面上方数厘米，为机轮和滑橇补上对应的有效接触高度。
-    if kind in ('car','rover') or scene not in (DEFAULT_SCENE[kind],'qinglan'):return 0.
+    if kind not in AUTOSTART or scene not in (DEFAULT_SCENE[kind],'qinglan'):return 0.
     x,y=offset(DEFAULT_SCENE[kind])[:2] if scene=='qinglan' else (0.,0.)
     z=.032 if kind=='plane' else .072
     if kind=='quad':x+=24.;y+=72.
@@ -156,6 +194,12 @@ def landing_surface(kind,w,scene):
     return z
 
 def spawn_for(kind,scene,extra=0):
+    if kind in profiles.NEW:
+        z=DEFAULT_POSE[kind][2]
+        if scene in ('lab','qinglan'):
+            # 公路车从宽门车道开始，避开 1.20 m 的小车通道。
+            loc=(20.,100. if kind in profiles.ROAD else 78.,z,0.)
+            return list(to_map('lab',loc) if scene=='qinglan' else loc)
     if scene in [DEFAULT_SCENE[kind],'qinglan']:
         x,y,z,a=DEFAULT_POSE[kind]
         if scene=='qinglan':return to_map(DEFAULT_SCENE[kind],(x,y,z+extra,a))
@@ -248,7 +292,7 @@ def build_world(kind,out,world=None,config=None,pose=None,px4=None,overview=Fals
     if kind in ('map','fleet'):
         if kind=='fleet':
             if src!=(ROOT/'worlds/qinglan.sdf').resolve() or pose or config:
-                raise ValueError('四款载具同场展示固定使用 qinglan 全图中心')
+                raise ValueError('八款模型同场展示固定使用 qinglan 全图中心')
             for item,loc in SHOWCASE:
                 model=vehicle_model(item)
                 for link in model.findall('link'):
@@ -256,7 +300,7 @@ def build_world(kind,out,world=None,config=None,pose=None,px4=None,overview=Fals
                         link.remove(sensor)
                 place(w,model,loc[:3],math.radians(loc[3]),fixed=True)
             if not overview:
-                w.find("gui/plugin[@filename='MinimalScene']/camera_pose").text='3.15 5.6 3.4 0 .46 -2.083'
+                w.find("gui/plugin[@filename='MinimalScene']/camera_pose").text='4.8 15 6.7 0 .38 -1.88'
         dest=Path(out)/'sim.sdf'
         xml(dest,root)
         return dest,w.get('name'),None
@@ -270,7 +314,7 @@ def build_world(kind,out,world=None,config=None,pose=None,px4=None,overview=Fals
         pos=quad_pose_on_car([x,y,z,yaw],dock_start,pad_distance)
         place(w,vehicle_model('quad'),pos[:3],heading,fixed)
     if not overview:
-        dist,h,angle={'dock':(4.,2.95,.47),'car':(3.7,2.15,.47),'quad':(2.3,1.45,.56),'plane':(3.6,1.60,.40)}[kind]
+        dist,h,angle={'sedan':(8.,3.35,.29),'offroad':(8.,3.85,.31),'humanoid':(3.,1.25,.39),'quadruped':(2.,.7,.33),'dock':(4.,2.95,.47),'car':(3.7,2.15,.47),'quad':(2.3,1.45,.56),'plane':(3.6,1.60,.40)}[kind]
         a=heading+.6
         for pl in w.findall('gui/plugin'):
             if pl.get('filename')!='MinimalScene':continue
@@ -283,7 +327,7 @@ def build_world(kind,out,world=None,config=None,pose=None,px4=None,overview=Fals
     dest=out/(('demo_'+label+'.sdf') if portable else 'sim.sdf')
     xml(dest,root)
     if not portable:
-        if body=='car' and not fixed:car_files(config,out,dock)
+        if (body=='car' or body in profiles.NEW) and not fixed:car_files(config,out,dock,body)
         else:
             channels=bridge.aircraft('quad' if fixed else kind)
             (out/'bridge.yaml').write_text(bridge.bridge_yaml(channels),encoding='utf8')

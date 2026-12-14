@@ -1,17 +1,21 @@
 # 青岚仿真 · 规划与控制接入指南
 
-> **ROS 1 Noetic / Gazebo 11 Classic** 请先看[原生启动和使用方法](ROS1.md)。使用 `python3 run.py rover --ros1` 等命令。下文原有的 ROS 2 命令适用于 Harmonic 或 Isaac Sim。
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+>
+> 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
 [工程首页](../README.md) · [启动参数](DUAL_SIM.md) · [地图](MAP.md) · [车型与飞控](VEHICLES.md) · [降落标记](LANDING.md) · [ROS 1 兼容架构](ROS_COMPAT.md)
 
-四款载具的全图位姿统一订阅 `/{机型}/map_pose`，类型为 `geometry_msgs/msg/PoseStamped`。这是仿真真值，适合验证规划和控制。真实定位算法评估应独立接入估计位姿，详见 [坐标接口与出生位置](COORDINATES.md)。
+八款模型的全图位姿统一订阅 `/{机型}/map_pose`，类型为 `geometry_msgs/msg/PoseStamped`。这是仿真真值，适合验证规划和控制。真实定位算法评估应独立接入估计位姿，详见 [坐标接口与出生位置](COORDINATES.md)。
 
-**两台车可直接接 ROS 2 规划器。** 读取里程计和传感器，规划出路径后，由轨迹跟踪器持续发布车体速度。底盘负责执行。**两款飞机通过 PX4 控制**，飞行状态与目标值走 PX4 接口，机载感知另走 ROS 2。工程没有把 `nav_msgs/msg/Path` 自动转换成车辆或飞机控制指令的节点。
+**四款车可直接接 ROS 2 规划器。** 读取里程计和传感器，规划出路径后，由轨迹跟踪器持续发布车体速度。底盘负责执行。**两款飞机通过 PX4 控制**，飞行状态与目标值走 PX4 接口，机载感知另走 ROS 2。工程没有把 `nav_msgs/msg/Path` 自动转换成车辆或飞机控制指令的节点。
 
 | 入口 | 规划器可读取 | 跟踪器发送 | 谁执行运动 |
 |---|---|---|---|
 | `rover` 双轮差速车 | `/rover/map_pose`、`/rover/odom`、`/rover/lidar/top/scan` 等 | `/rover/cmd_vel` | Gazebo 差速插件或 Isaac Sim 双轮关节驱动 |
 | `car` 四轮车 | `/car/map_pose`、`/car/odom`、`/car/lidar/front/scan` 等 | `/car/cmd_vel` | 共用 [阿克曼控制器](../fleet/controller.py)，由相应物理后端执行 |
+| `sedan`、`offroad` | `/{机型}/map_pose`、`odom`、顶置点云、前后 RGB-D、四面雷达、IMU | `/{机型}/cmd_vel` | 阿克曼控制器读取本车几何和限速 |
+| `humanoid`、`quadruped` | `/{机型}/joint_states`、`map_pose`、`odom`、IMU、点云及 RGB-D | `/{机型}/joint_targets` | [具名关节位置控制](EMBODIED.md)，平衡和步态由外部策略负责 |
 | `quad` 四旋翼 | `/quad/map_pose`、PX4 状态、上下点云及下视相机 | PX4 支持的位置、速度等设定值 | PX4 SITL 和 Gazebo，Isaac Sim 可同步机体并输出感知 |
 | `plane` 固定翼 | `/plane/map_pose`、PX4 状态、云台图像及关节反馈 | PX4 支持的固定翼目标，云台另有控制接口 | PX4 SITL 和 Gazebo，Isaac Sim 可同步机体和云台 |
 
@@ -78,7 +82,7 @@ python3 run.py rover --world lab --spawn 20 78 0.015 0
 "$ISAAC/python.sh" run_isaac.py car --world cave --site cave_spine --ros
 ```
 
-- **只看环境**可打开 [全图 SDF](../worlds/qinglan.sdf) 或 [全图 USD](../isaac/stages/qinglan.usda)。保留同级网格及 USD 相对目录。调试控制链路请用启动器。两端的 `fleet` 会将四款载具并排静态展示，`map` 仅加载地图。
+- **只看环境**可打开 [全图 SDF](../worlds/qinglan.sdf) 或 [全图 USD](../isaac/stages/qinglan.usda)。保留同级网格及 USD 相对目录。调试控制链路请用启动器。两端的 `fleet` 会将八款模型并排静态展示，`map` 仅加载地图。
 - **放置模型**使用静态场景短名，避免把已有载具的 `demo_*` 再作为底图。`--spawn X Y Z YAW_DEG` 使用所选场景坐标、米和度。`--spawn-map X Y Z YAW_DEG` 使用青岚全图坐标，也可用 `--spawn-file config/spawn.toml` 读取配置。`--site` 从 [试验段表](../terrain/sites.json) 取起点并换算分区偏移，两者不能同时使用。洞口 `cave_spine` 在洞穴局部坐标为 (0, 18, 0.015, 90°)，在全图为 (1500, 18, 0.015, 90°)。
 - **规划地图**与渲染场景分开处理。SDF 和 USD 提供碰撞与几何，车载 ROS 模式自动对齐 `map → odom`。启动器不自动发布 ROS `/map` 栅格或代价地图。在线建图可订阅激光或点云。已有 [局部栅格](../maps) 仅覆盖实验场部分区域，选择 `*_lab.yaml` 或 `*_full.yaml` 对应分区与全图原点，并自行接入地图服务和定位。桥上、桥下或洞穴存在同一平面位置多层高度时，规划应使用能区分高度的地图。
 - **只检查装配**时可用 `python3 run.py car --world cave --generate-only output/gz` 和 `python3 run_isaac.py car --world cave --generate-only output/usd`。前者生成 `sim.sdf`、`bridge.yaml` 和车辆 `devices.json`，后者写 `scene.usda` 及引用。这两条都不启动原生仿真器，也不生成在线话题。

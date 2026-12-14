@@ -346,6 +346,50 @@
           0
         ]
       ]
+    ],
+    "demo_sedan_starter": [
+      [
+        "sedan",
+        [
+          0.0,
+          0.0,
+          0.015,
+          0.0
+        ]
+      ]
+    ],
+    "demo_offroad_starter": [
+      [
+        "offroad",
+        [
+          0.0,
+          0.0,
+          0.015,
+          0.0
+        ]
+      ]
+    ],
+    "demo_humanoid_starter": [
+      [
+        "humanoid",
+        [
+          0.0,
+          0.0,
+          0.895,
+          0.0
+        ]
+      ]
+    ],
+    "demo_quadruped_starter": [
+      [
+        "quadruped",
+        [
+          0.0,
+          0.0,
+          0.475,
+          0.0
+        ]
+      ]
     ]
   }
 }

@@ -12,21 +12,21 @@ def quat(r,p,y):
     a,b,c,d,e,f=cos(r/2),sin(r/2),cos(p/2),sin(p/2),cos(y/2),sin(y/2)
     return b*c*e-a*d*f, a*d*e+b*c*f, a*c*f-b*d*e, a*c*e+b*d*f
 
-def static_transforms(sensors):
+def static_transforms(sensors, *, merge=True):
     cfg = {'sensors': sensors}
-    if scan_merge.merge_enabled(cfg):
+    if merge and scan_merge.merge_enabled(cfg):
         yield 'base_link', scan_merge.FRAME, tuple(map(float,scan_merge.origin(cfg))), quat(0.,0.,0.)
     for s in sensors:
         yield 'base_link',s['frame'],tuple(float(v) for v in s['xyz']),quat(*s['rpy'])
         if s['kind']=='depth':
             yield s['frame'],s['optical'],(0.,0.,0.),quat(-pi/2,0.,-pi/2)
 
-def transforms(node,sensors):
+def transforms(node,sensors,*,merge=True):
     from tf2_ros.static_transform_broadcaster import StaticTransformBroadcaster
     from geometry_msgs.msg import TransformStamped
     tf=StaticTransformBroadcaster(node)
     msgs=[]
-    for parent,name,xyz,q in static_transforms(sensors):
+    for parent,name,xyz,q in static_transforms(sensors,merge=merge):
         msg=TransformStamped()
         msg.header.stamp=node.get_clock().now().to_msg()
         msg.header.frame_id=parent;msg.child_frame_id=name
@@ -92,9 +92,10 @@ def main():
     cfg=json.loads(Path(sys.argv[1]).read_text(encoding='utf8'))
     rclpy.init(args=['--ros-args','-p','use_sim_time:=true'])
     node=rclpy.create_node('ql_car_sensors')
-    tf=transforms(node,cfg['sensors'])
+    merge=cfg['vehicle'].get('kind','car')=='car'
+    tf=transforms(node,cfg['sensors'],merge=merge)
     devices=[]
-    merger = scan_merge.attach(node,cfg)
+    merger = scan_merge.attach(node,cfg) if merge else None
     if merger is not None:devices.append(merger)
     for s in cfg['sensors']:
         if s['kind']=='mmwave':devices.append(radar.attach(node,s))

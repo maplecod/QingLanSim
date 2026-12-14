@@ -41,7 +41,7 @@ def run(folder, *args, quiet=False):
 
 
 def test(root):
-    print("测试四款载具、共享地图及双平台接口", flush=True)
+    print("测试八款模型、共享地图及双平台接口", flush=True)
     run(root, "-m", "unittest", "discover", "-s", "tests")
 
 
@@ -56,7 +56,7 @@ def regenerate(stage, gazebo_only=False, preview=True):
                 sources.add(rel)
     print("1/2  从城市和地形源码生成全图、分区、路线与栅格", flush=True)
     run(stage, "terrain/base/build.py", "--output", str(stage), quiet=True)
-    print("2/2  统一装配四款载具和仿真场景", flush=True)
+    print("2/2  统一装配八款模型和仿真场景", flush=True)
     run(stage, "-c", f"from scripts.rebuild import export_assets; export_assets({gazebo_only}, {preview})", quiet=True)
     return sorted({p.relative_to(stage) for p in stage.rglob("*") if p.is_file()} - sources)
 

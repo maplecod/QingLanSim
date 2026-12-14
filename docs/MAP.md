@@ -1,6 +1,8 @@
 # 青岚 · 统一地图与场景生成
 
-> **ROS 1 Noetic / Gazebo 11 Classic** 请先看[原生启动和使用方法](ROS1.md)。使用 `python3 run.py rover --ros1` 等命令。下文原有的 ROS 2 命令适用于 Harmonic 或 Isaac Sim。
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+>
+> 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
 **完整地图从 `worlds/qinglan.sdf` 启动。** 基础区面积为 4.32 km²，东侧越野区与回音峡占地 0.36 km²，两者相连后共约 4.68 km²。工程采用米制 ENU 坐标，建筑、道路和地形按虚构布局建模。单独打开地图只需 Gazebo Harmonic，无需 ROS 2。
 
@@ -85,7 +87,7 @@ python3 run.py car --world qinglan --spawn-map 1500 18 0.015 90
 "$ISAAC/python.sh" run_isaac.py car --world cave --spawn-map 1500 18 0.015 90 --ros
 ```
 
-启用 ROS 2 后，四款载具统一通过 `/rover/map_pose`、`/car/map_pose`、`/quad/map_pose`、`/plane/map_pose` 提供 `geometry_msgs/msg/PoseStamped`。上例可用 `ros2 topic echo /car/map_pose --once --qos-reliability best_effort` 核对位置。分区已换算至全图的位姿可直接与全图航点比较，避免重复叠加中心坐标。原始里程计的原点和全图原点可能不同。独立世界会从局部原点重新计算地理参考，跨图迁移经纬度任务时需核对地理基准。
+启用 ROS 2 后，八款模型统一通过 `/{机型}/map_pose` 提供 `geometry_msgs/msg/PoseStamped`。上例可用 `ros2 topic echo /car/map_pose --once --qos-reliability best_effort` 核对位置。分区已换算至全图的位姿可直接与全图航点比较，避免重复叠加中心坐标。原始里程计的原点和全图原点可能不同。独立世界会从局部原点重新计算地理参考，跨图迁移经纬度任务时需核对地理基准。
 
 ### 2.3 场景与局部示例
 

@@ -85,6 +85,21 @@ class CaveChecks(TestCase):
             self.assertEqual(line[0],line[-1])
             self.assertGreater(sum(math.dist(p,q) for p,q in zip(line,line[1:])),350)
 
+    def test_full_size_starts(self):
+        # 以越野车含传感器外廓加余量，检查每个地面入口。起点不代表全线可通行。
+        for name, line in self.meta['routes'].items():
+            if name == 'cave_flight':
+                continue
+            (x, y, _), b = line[:2]
+            angle = math.atan2(b[1]-y, b[0]-x)
+            c, s = math.cos(angle), math.sin(angle)
+            pts = [(x+u*c-v*s, y+u*s+v*c) for u in (-1.14, 4.03) for v in (-1.20, 1.20)]
+            span = [(min(axis), max(axis)) for axis in zip(*pts)]+[(.012, 2.08)]
+            for i in _cells(*span[0]):
+                for j in _cells(*span[1]):
+                    for ob in self.index[i,j]:
+                        self.assertTrue(any(hi<u or lo>v for (lo,hi),(u,v) in zip(span,ob)), (name,ob))
+
     def test_route_clearance(self):
         """逐段覆盖整条路线，不仅检查稀疏航点。车体平面包络按后轴左右各 1.1 m。"""
         for name,line in self.meta['routes'].items():

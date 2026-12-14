@@ -5,7 +5,7 @@ from . import channels as ch
 
 GZ_TYPES = {
     "rosgraph_msgs/Clock": "Clock", "nav_msgs/Odometry": "Odometry",
-    ch.TF: "Pose_V", ch.TWIST: "Twist", ch.SCALAR: "Double",
+    "sensor_msgs/Imu": "IMU", ch.TF: "Pose_V", ch.TWIST: "Twist", ch.SCALAR: "Double",
     ch.SCAN: "LaserScan", ch.CLOUD: "PointCloudPacked", ch.IMAGE: "Image",
     ch.INFO: "CameraInfo", "sensor_msgs/JointState": "Model",
 }

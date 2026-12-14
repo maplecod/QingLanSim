@@ -1,0 +1,360 @@
+{
+  "vehicle": {
+    "command_timeout": 0.5,
+    "max_linear": 10.0,
+    "max_angular": 1.0,
+    "speed_kp": 0.12,
+    "speed_ki": 0.15,
+    "max_acceleration": 1.8,
+    "max_deceleration": 4.0,
+    "steer_rate": 0.65,
+    "max_wheel_speed": 32.0,
+    "odometry_timeout": 0.4,
+    "wheelbase": 2.94,
+    "track": 1.69,
+    "radius": 0.415,
+    "steer_limit": 0.64,
+    "name": "ql_offroad",
+    "kind": "offroad"
+  },
+  "sensors": [
+    {
+      "rate": 10.0,
+      "min_range": 0.2,
+      "max_range": 100.0,
+      "noise_std": 0.008,
+      "horizontal_samples": 720,
+      "vertical_samples": 32,
+      "horizontal_fov_deg": 360.0,
+      "vertical_fov_deg": 30.0,
+      "kind": "lidar",
+      "name": "lidar_top",
+      "topic": "/offroad/lidar/top",
+      "xyz": [
+        1.4,
+        0.0,
+        1.98
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frame": "lidar_top",
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gz": "/ql_gz/offroad/lidar/lidar_top"
+    },
+    {
+      "rate": 20.0,
+      "width": 640,
+      "height": 480,
+      "horizontal_fov_deg": 92.0,
+      "min_range": 0.1,
+      "max_range": 25.0,
+      "kind": "depth",
+      "name": "camera_front",
+      "topic": "/offroad/camera/front",
+      "xyz": [
+        3.885,
+        0.0,
+        0.845
+      ],
+      "rpy_deg": [
+        0.0,
+        5.0,
+        0.0
+      ],
+      "frame": "camera_front",
+      "rpy": [
+        0.0,
+        0.08726646259971647,
+        0.0
+      ],
+      "optical": "camera_front_optical",
+      "gz": "/ql_gz/offroad/depth/camera_front"
+    },
+    {
+      "rate": 15.0,
+      "width": 640,
+      "height": 360,
+      "horizontal_fov_deg": 110.0,
+      "min_range": 0.1,
+      "max_range": 15.0,
+      "kind": "depth",
+      "name": "camera_rear",
+      "topic": "/offroad/camera/rear",
+      "xyz": [
+        -1.035,
+        0.0,
+        0.845
+      ],
+      "rpy_deg": [
+        0.0,
+        10.0,
+        180.0
+      ],
+      "frame": "camera_rear",
+      "rpy": [
+        0.0,
+        0.17453292519943295,
+        3.141592653589793
+      ],
+      "optical": "camera_rear_optical",
+      "gz": "/ql_gz/offroad/depth/camera_rear"
+    },
+    {
+      "min_range": 0.25,
+      "max_range": 100.0,
+      "rate": 15.0,
+      "range_resolution": 0.15,
+      "azimuth_resolution_deg": 3.0,
+      "elevation_resolution_deg": 5.0,
+      "noise_std": 0.025,
+      "min_snr_db": 8.0,
+      "velocity_limit": 45.0,
+      "seed": 141,
+      "max_returns": 256,
+      "horizontal_samples": 121,
+      "vertical_samples": 7,
+      "horizontal_fov_deg": 120.0,
+      "vertical_fov_deg": 20.0,
+      "kind": "mmwave",
+      "name": "radar_front",
+      "topic": "/offroad/radar/front",
+      "xyz": [
+        3.88,
+        0.0,
+        0.605
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frame": "radar_front",
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gz": "/ql_gz/offroad/mmwave/radar_front"
+    },
+    {
+      "min_range": 0.25,
+      "max_range": 45.0,
+      "rate": 15.0,
+      "range_resolution": 0.15,
+      "azimuth_resolution_deg": 3.0,
+      "elevation_resolution_deg": 5.0,
+      "noise_std": 0.025,
+      "min_snr_db": 8.0,
+      "velocity_limit": 45.0,
+      "seed": 142,
+      "max_returns": 256,
+      "horizontal_samples": 121,
+      "vertical_samples": 7,
+      "horizontal_fov_deg": 120.0,
+      "vertical_fov_deg": 20.0,
+      "kind": "mmwave",
+      "name": "radar_rear",
+      "topic": "/offroad/radar/rear",
+      "xyz": [
+        -1.03,
+        0.0,
+        0.605
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        180.0
+      ],
+      "frame": "radar_rear",
+      "rpy": [
+        0.0,
+        0.0,
+        3.141592653589793
+      ],
+      "gz": "/ql_gz/offroad/mmwave/radar_rear"
+    },
+    {
+      "min_range": 0.25,
+      "max_range": 45.0,
+      "rate": 15.0,
+      "range_resolution": 0.15,
+      "azimuth_resolution_deg": 3.0,
+      "elevation_resolution_deg": 5.0,
+      "noise_std": 0.025,
+      "min_snr_db": 8.0,
+      "velocity_limit": 45.0,
+      "seed": 143,
+      "max_returns": 256,
+      "horizontal_samples": 121,
+      "vertical_samples": 7,
+      "horizontal_fov_deg": 120.0,
+      "vertical_fov_deg": 20.0,
+      "kind": "mmwave",
+      "name": "radar_left",
+      "topic": "/offroad/radar/left",
+      "xyz": [
+        1.47,
+        1.03,
+        0.7
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        90.0
+      ],
+      "frame": "radar_left",
+      "rpy": [
+        0.0,
+        0.0,
+        1.5707963267948966
+      ],
+      "gz": "/ql_gz/offroad/mmwave/radar_left"
+    },
+    {
+      "min_range": 0.25,
+      "max_range": 45.0,
+      "rate": 15.0,
+      "range_resolution": 0.15,
+      "azimuth_resolution_deg": 3.0,
+      "elevation_resolution_deg": 5.0,
+      "noise_std": 0.025,
+      "min_snr_db": 8.0,
+      "velocity_limit": 45.0,
+      "seed": 144,
+      "max_returns": 256,
+      "horizontal_samples": 121,
+      "vertical_samples": 7,
+      "horizontal_fov_deg": 120.0,
+      "vertical_fov_deg": 20.0,
+      "kind": "mmwave",
+      "name": "radar_right",
+      "topic": "/offroad/radar/right",
+      "xyz": [
+        1.47,
+        -1.03,
+        0.7
+      ],
+      "rpy_deg": [
+        0.0,
+        0.0,
+        -90.0
+      ],
+      "frame": "radar_right",
+      "rpy": [
+        0.0,
+        0.0,
+        -1.5707963267948966
+      ],
+      "gz": "/ql_gz/offroad/mmwave/radar_right"
+    }
+  ],
+  "outputs": [
+    {
+      "topic": "/clock",
+      "msg": "rosgraph_msgs/msg/Clock",
+      "frame": ""
+    },
+    {
+      "topic": "/offroad/odom",
+      "msg": "nav_msgs/msg/Odometry",
+      "frame": "odom"
+    },
+    {
+      "topic": "/offroad/imu",
+      "msg": "sensor_msgs/msg/Imu",
+      "frame": "base_link"
+    },
+    {
+      "topic": "/offroad/lidar/top/points",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "lidar_top"
+    },
+    {
+      "topic": "/offroad/camera/front/depth_image",
+      "msg": "sensor_msgs/msg/Image",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/offroad/camera/front/image",
+      "msg": "sensor_msgs/msg/Image",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/offroad/camera/front/camera_info",
+      "msg": "sensor_msgs/msg/CameraInfo",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/offroad/camera/front/points",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "camera_front_optical"
+    },
+    {
+      "topic": "/offroad/camera/rear/depth_image",
+      "msg": "sensor_msgs/msg/Image",
+      "frame": "camera_rear_optical"
+    },
+    {
+      "topic": "/offroad/camera/rear/image",
+      "msg": "sensor_msgs/msg/Image",
+      "frame": "camera_rear_optical"
+    },
+    {
+      "topic": "/offroad/camera/rear/camera_info",
+      "msg": "sensor_msgs/msg/CameraInfo",
+      "frame": "camera_rear_optical"
+    },
+    {
+      "topic": "/offroad/camera/rear/points",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "camera_rear_optical"
+    },
+    {
+      "topic": "/offroad/radar/front/raw",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_front"
+    },
+    {
+      "topic": "/offroad/radar/front/detections",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_front"
+    },
+    {
+      "topic": "/offroad/radar/rear/raw",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_rear"
+    },
+    {
+      "topic": "/offroad/radar/rear/detections",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_rear"
+    },
+    {
+      "topic": "/offroad/radar/left/raw",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_left"
+    },
+    {
+      "topic": "/offroad/radar/left/detections",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_left"
+    },
+    {
+      "topic": "/offroad/radar/right/raw",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_right"
+    },
+    {
+      "topic": "/offroad/radar/right/detections",
+      "msg": "sensor_msgs/msg/PointCloud2",
+      "frame": "radar_right"
+    }
+  ]
+}
