@@ -18,6 +18,38 @@ from . import GROUND, LEGS, NEW, WHEELED
 from .sensors import convert_sensors
 
 
+# flight.px4_runtime 固定使用实例 0。这里连接 PX4 的伴飞计算机 UDP 端口，
+# 与 Classic 动力学插件连接的 TCP 4560 相互独立。
+SITL_FCU_URL = "udp://:14540@127.0.0.1:14580"
+
+
+def mavros_url(args):
+    """将可选 MAVROS 参数解析为一个字面量地址，不在离线导出时导入 ROS。"""
+    url = getattr(args, "fcu_url", None)
+    if not getattr(args, "mavros", False):
+        if url is not None:
+            raise ValueError("--fcu-url 需要同时指定 --mavros")
+        return None
+    if args.kind not in ("quad", "plane", "dock") or args.no_px4 or args.start == "check":
+        raise ValueError("--mavros 需要启用 PX4 的 quad、plane 或动态 dock 场景")
+    if url is None:
+        return SITL_FCU_URL
+    if not url.strip() or "$(" in url or any(ord(c) < 32 for c in url):
+        raise ValueError("--fcu-url 需要非空的连接地址，不能包含控制字符或 roslaunch 替换表达式")
+    return url.strip()
+
+
+def check_mavros():
+    """仅在实际启动 MAVROS 前检查 Noetic 包，允许 catkin 覆盖系统安装。"""
+    for package in ("mavros", "mavros_msgs"):
+        result = subprocess.run(["rospack", "find", package], capture_output=True, text=True)
+        path = result.stdout.strip()
+        if result.returncode or not path:
+            raise RuntimeError(f"缺少 ROS 1 包 {package}，请加载 Noetic 工作区并按 docs/PX4_MAVROS.md 安装依赖")
+        if package == "mavros" and not (Path(path) / "launch/px4.launch").is_file():
+            raise RuntimeError(f"找不到 {path}/launch/px4.launch，请检查 ROS 1 MAVROS 的安装")
+
+
 def value(parent, key, text):
     child = parent.find(key)
     if child is None:
@@ -114,7 +146,7 @@ def convert_model(model, kind, cfg, *, fixed=False, px4=None):
     return frames
 
 
-def make_launch(folder, kind, ground, fixed, px4, gui, qr, rviz=False):
+def make_launch(folder, kind, ground, fixed, px4, gui, qr, rviz=False, *, fcu_url=None):
     """roslaunch 负责 ROS Master、Gazebo、原生节点退出和进程清理。"""
     root = ET.Element("launch")
     for name, v in (("/use_sim_time", "true"), ("/qinglan/classic_kind", kind)):
@@ -144,6 +176,11 @@ def make_launch(folder, kind, ground, fixed, px4, gui, qr, rviz=False):
                       args=" ".join(shlex.quote(str(v)) for v in (module, *args)))
     if px4:
         node("px4", air, px4)
+        if fcu_url is not None:
+            # 只启动 MAVROS，避免重复创建 Gazebo、机体、飞控或地面站链路。
+            mavros = ET.SubElement(root, "include", file="$(find mavros)/launch/px4.launch")
+            ET.SubElement(mavros, "arg", name="fcu_url", value=fcu_url)
+            ET.SubElement(mavros, "arg", name="gcs_url", value="")
     if ground and not fixed:
         node("ground", ground, folder/"devices.json")
     if kind not in ("map", "fleet"):
@@ -157,6 +194,7 @@ def make_launch(folder, kind, ground, fixed, px4, gui, qr, rviz=False):
 
 
 def generate(args, folder):
+    fcu_url = mavros_url(args)
     folder = Path(folder).resolve()
     folder.mkdir(exist_ok=True, parents=True)
     kind = args.kind
@@ -215,7 +253,8 @@ def generate(args, folder):
     if not display:
         from .rviz import layout
         save("sensors.rviz", layout(members, cfg, fixed, args.no_map_tf))
-    make_launch(folder, kind, ground, fixed, px4, not args.headless, args.qr, args.rviz)
+    make_launch(folder, kind, ground, fixed, px4, not args.headless, args.qr, args.rviz,
+                fcu_url=fcu_url)
     return data
 
 
@@ -225,6 +264,8 @@ def launch(args, folder):
             raise RuntimeError("请在 Ubuntu 20.04 加载 /opt/ros/noetic/setup.bash 和独立 catkin 工作区。")
         if not shutil.which("gzserver"):
             raise RuntimeError("未找到 Gazebo Classic 11 的 gzserver")
+        if mavros_url(args) is not None:
+            check_mavros()
         if args.kind not in ("fleet", "map"):
             found = subprocess.run(["rospack", "find", "qinglan_classic"], capture_output=True)
             if found.returncode:

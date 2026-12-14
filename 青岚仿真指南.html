@@ -194,6 +194,15 @@ nav>div{justify-content:space-between;gap:8px 15px}
 .noetic .flags label,#converter .noetic .flags label{display:flex;align-items:center;gap:6px;justify-content:start;font:14px/1.6 system-ui;color:#204d4b;cursor:pointer;margin-top:6px}
 .noetic .flags label[hidden],#converter .noetic .flags label[hidden]{display:none}
 .noetic .flags input,#converter .noetic .flags input{width:16px;height:16px;padding:0;margin:0}
+.rosOptions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin:14px 0 8px}
+.rosOptions label,#converter .rosOptions label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.rosOptions select,#converter .rosOptions select{width:auto;max-width:100%;padding:6px 9px;height:auto}
+.rosOptions input,#converter .rosOptions input{width:16px;height:16px;margin:0;padding:0;cursor:pointer}
+.rosOptions[hidden],.rosOptions label[hidden],#converter .rosOptions label[hidden]{display:none}
+.pxCheck{margin:12px 0}
+.pxCheck summary{color:var(--ocean);font-weight:600;cursor:pointer}
+.pxCheck .bar{margin-top:8px}
+@media(max-width:480px){.rosOptions label,#converter .rosOptions label{flex-wrap:wrap}}
 #ros1 .bar h3,#ros2 .bar h3{margin:0}
 #ros1 details{margin-top:12px}
 #ros1 .grid{gap:6px 14px;margin-top:10px}
@@ -351,14 +360,16 @@ python3 tools/keyboard.py offroad --ros1</pre>
 <p>单机验收时把 <code>python3 -m ros1.check rover</code> 中的 <code>rover</code> 替换为实际模型名。<a href="#roadModels">轿车和越野车</a>用键盘控制，<a href="#embodied">人形机器人和机器狗</a>用具名关节目标做姿态试验。查看当前话题可运行 <code>rostopic list</code>。</p>
 </details>
 <details><summary>四旋翼、固定翼与车机联合 · PX4 和下视识别</summary>
-<p>四旋翼、固定翼和默认的车机联合场景使用已编译的 PX4 v1.15.4 与对应 Gazebo Classic 机型。按本机目录调整 <code>--px4 "$HOME/PX4-Autopilot"</code>。只想在地面检查传感器时，勾选“仅地面感知”即可改用 <code>--no-px4</code>，此时无飞行动力或飞控。</p>
+<p>四旋翼、固定翼和动态车机联合场景使用已编译的 PX4 v1.15.4 与对应的 Gazebo Classic 机型。可用 <code>PX4_HOME</code> 指定工程目录，需要飞控状态时勾选“启动 MAVROS”。只检查地面传感器时选“仅地面感知”，此时 <code>--no-px4</code> 关闭飞行动力、飞控和 MAVROS。详见<a href="docs/ROS_USAGE.html#mavros">ROS 1 飞控状态接入</a>。</p>
 <p>四旋翼和车机联合场景可勾选“识别降落板”，通过 <code>--qr</code> 在下视相机图像中识别双尺度 ArUco 标记，需要 <code>cv2.aruco</code>。下面的静态验码场景将相机固定在板面上方 1 m，无需飞控。</p>
 <pre>python3 run.py dock --ros1 --world lab --start check --pad-distance 1 --qr</pre>
 </details>
 </div>
 <div class="block" id="ros2">
-<div class="bar"><h3>ROS 2 Jazzy · Gazebo Harmonic 与 Isaac Sim 5.1</h3><a href="docs/ROS_USAGE.html#ros2">ROS 2 详细手册 ↗</a></div>
-<p>在 Ubuntu 24.04 按手册第 2 节安装依赖。Gazebo 可直接从工程根目录启动。每个系统 ROS 2 终端先加载 Jazzy，保持相同的 ROS_DOMAIN_ID。单独的 Isaac Sim 终端按第 9 节准备内置环境。</p>
+<div class="bar"><h3>ROS 2 Humble / Jazzy · Gazebo Harmonic 与 Isaac Sim 5.1</h3><a href="docs/ROS_USAGE.html#ros2">ROS 2 详细手册 ↗</a></div>
+<p>Ubuntu 22.04 选 Humble，配合 Gazebo Harmonic 使用 <code>ros-humble-ros-gzharmonic</code> 和 <code>python3-tomli</code>。Ubuntu 24.04 选 Jazzy。本页示例默认 Jazzy，切换版本后同步更新系统终端的命令。仿真示例使用 <code>ROS_DOMAIN_ID=42</code>，使用其他域时同步替换所有相关终端的域号。实机使用独立域，按飞控配置选择。Isaac Sim 终端单独使用内置环境。</p>
+<p>飞行仿真可按<a href="docs/ROS_USAGE.html#setup">PX4 和 DDS 安装指南</a>准备环境。勾选“启动 DDS Agent”会加载默认安装目录的环境脚本并传入 <code>--dds</code>。已运行外部 Agent 时保持关闭。启动器读取 <code>PX4_HOME</code>，未设置时使用 <code>~/PX4-Autopilot</code>。</p>
+<p>检查<a href="docs/ROS_USAGE.html#px4">共用飞控接口</a>时，在另一个加载相同 ROS 2 与 PX4 消息环境的终端执行 <code>python3 tools/px4_io.py sim plane</code>。四旋翼和动态车机联合改用 <code>python3 tools/px4_io.py sim quad</code>。</p>
 <details><summary>第一次试车 · 空场、订阅、RViz2 与键盘控制</summary>
 <div class="grid">
 <div><div class="bar"><b>终端 A · 启动空场</b><button data-copy="ros2First">复制</button></div>
@@ -376,7 +387,7 @@ ros2 topic echo /rover/map_pose --once --qos-reliability best_effort</pre></div>
 <p><a href="docs/ROS_USAGE.html#topics">按机型查话题和消息类型</a>　·　<a href="docs/ROS_USAGE.html#dev">双版本算法接入与代码示例</a></p>
 </div>
 <div class="block" id="launchPicker">
-<p>全图和 16 个独立场景共用一套地图。选择器只生成命令。进入工程根目录，用 <code>python3 run.py --list</code> 查看入口，选择下方一种环境运行。Noetic 按<a href="#ros1">上方说明</a>准备。Ubuntu 24.04 上的 Gazebo Harmonic 和 Isaac Sim 按<a href="docs/DUAL_SIM.md">双平台运行指南</a>配置。</p>
+<p>进入工程根目录，用 <code>python3 run.py --list</code> 查看入口。选好模型和地图后，只运行下方一种环境的命令。首次配置请查看<a href="#ros1">Noetic</a>、<a href="#ros2">Humble / Jazzy</a>或<a href="docs/DUAL_SIM.md">双平台运行指南</a>。</p>
 <div class="selector">
 <div><label for="pickKind">模型</label><select id="pickKind">
 <option value="rover">双轮差速车 · rover</option><option value="car">四轮阿克曼车 · car</option><option value="sedan">轿车 · sedan</option><option value="offroad">越野车 · offroad</option><option value="humanoid">人形机器人 · humanoid</option><option value="quadruped">机器狗 · quadruped</option><option value="quad">四旋翼 · quad</option><option value="plane">固定翼 · plane</option><option value="dock">车顶起降场景 · dock</option><option value="map">仅查看地图 · map</option><option value="fleet">八款同场展示 · fleet</option></select></div>
@@ -390,12 +401,18 @@ ros2 topic echo /rover/map_pose --once --qos-reliability best_effort</pre></div>
 <div class="bar"><b>ROS 1 Noetic · Gazebo Classic 11</b><button data-copy="ros1Cmd">复制</button></div>
 <div class="flags">
 <label hidden><input type="checkbox" id="ros1CmdGround">仅地面感知，关闭 PX4</label>
+<label hidden><input type="checkbox" id="ros1CmdMavros">启动 MAVROS</label>
 <label hidden><input type="checkbox" id="ros1CmdQr">识别降落板</label>
 <label hidden><input type="checkbox" id="ros1CmdRviz">同时启动 RViz</label>
 </div>
 <pre id="ros1Cmd" aria-live="polite"></pre>
 <p class="tip" id="ros1CmdTip"></p>
 </div>
+<div class="rosOptions" id="pickOptions">
+<label for="pickRos2">系统 ROS 2<select id="pickRos2"><option value="jazzy">Jazzy · Ubuntu 24.04</option><option value="humble">Humble · Ubuntu 22.04</option></select></label>
+<label hidden><input type="checkbox" id="pickDds">启动 DDS Agent</label>
+</div>
+<p class="tip" id="pickRos2Tip"></p>
 <div class="launch" aria-live="polite">
 <div><div class="bar"><b>Gazebo Harmonic</b><button data-copy="gzCmd">复制</button></div>
 <pre id="gzCmd"></pre><a id="sdfLink" href="worlds/bench.sdf">bench.sdf</a></div>
@@ -403,12 +420,16 @@ ros2 topic echo /rover/map_pose --once --qos-reliability best_effort</pre></div>
 <pre id="usdCmd"></pre><a id="usdLink" href="isaac/stages/bench.usda">bench.usda</a></div>
 </div>
 <p class="tip" id="simTip"></p>
+<details class="pxCheck" id="pickCheck" hidden><summary>检查 DDS 飞控接口</summary>
+<div class="bar"><b>另开同域系统终端</b><button data-copy="pickCheckCmd">复制</button></div>
+<pre id="pickCheckCmd"></pre><a href="docs/ROS_USAGE.html#px4">检查项和消息映射 ↗</a></details>
 <div class="note" id="pilot"></div>
 <details style="margin-top:16px"><summary>八款模型同场查看 · 真实比例</summary>
 <p>在全图中心按米制比例布置四款车辆、两款机器人和两款飞机。此模式仅展示尺寸和安装关系，不启动控制器、飞控或传感器数据流。任选一个已配置的仿真环境。</p>
 <pre>python3 run.py fleet --ros1</pre>
 <pre>python3 run.py fleet</pre>
-<pre>"$ISAAC/python.sh" run_isaac.py fleet</pre></details>
+<pre>export ROS_DOMAIN_ID=42
+"$ISAAC/python.sh" run_isaac.py fleet</pre></details>
 <details style="margin-top:16px"><summary>直接打开地图文件</summary>
 <table style="margin:15px 0"><thead><tr><th>范围</th><th>Gazebo Harmonic</th><th>Isaac Sim 5.1</th></tr></thead><tbody>
 <tr><td>全图 · 城市与东区</td><td><a href="worlds/qinglan.sdf">qinglan.sdf</a></td><td><a href="isaac/stages/qinglan.usda">qinglan.usda</a></td></tr>
@@ -433,6 +454,7 @@ ros2 topic echo /rover/map_pose --once --qos-reliability best_effort</pre></div>
 <details id="planner" style="margin:14px 0"><summary>规划接入 · 订阅反馈并发送控制</summary>
 <p>先在上方选择双轮车或四轮车，地图使用 starter，确认前方畅通后启动一个仿真后端。另开终端，进入本工程目录。第一条 Python 命令仅读取 <code>/clock</code> 和 <code>/rover/map_pose</code>，第二条用同一组反馈低速直行 2 m。将 rover 改为 car 可验证四轮车。不要与键盘或其他速度源同时运行。</p>
 <pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
 python3 tools/planner_demo.py rover --observe-only
 python3 tools/planner_demo.py rover --distance 2.0</pre>
 <p>示例从当前朝向建立直线，向 <code>/rover/cmd_vel</code> 连续发送 Twist，不做障碍物检测。需要使用旧里程计时执行 <code>python3 tools/planner_demo.py rover --source odom --observe-only</code>。自己的规划程序可继续订阅 <code>/rover/odom</code> 读取速度，并结合激光、深度做避障。四轮车不能原地转向。飞机由 PX4 接收设定值。详细的控制约束、TF、DDS 和 C++ 订阅方式见 <a href="docs/PLANNING.md">规划接入指南</a>。</p></details>
@@ -440,15 +462,18 @@ python3 tools/planner_demo.py rover --distance 2.0</pre>
 <p><a href="docs/previews/Fleet_3D.html#pad-outer">外码 31 · 560 mm</a>　<a href="docs/previews/Fleet_3D.html#pad-inner">内码 0 · 64 mm</a>　<a href="docs/images/Pad_Render.png">车顶正视图</a></p>
 <p>两码共心且顶边朝车头。固定相机和车辆进行测试，下面两个后端任选一个。把 1.0 改为 0.2 可看中心小码，单位为米。Gazebo 的 --pad-reader 自动启动识别器。</p>
 <pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
 python3 run.py dock --start check --pad-distance 1.0 --pad-reader</pre>
 <p>Isaac Sim 终端使用自带 Python。在另一已加载系统 ROS 2 的终端中单独运行 <code>python3 tools/read_pad.py</code>。</p>
-<pre>"$ISAAC/python.sh" run_isaac.py dock --start check --pad-distance 1.0 --ros</pre>
+<pre>export ROS_DOMAIN_ID=42
+"$ISAAC/python.sh" run_isaac.py dock --start check --pad-distance 1.0 --ros</pre>
 <p>在 ROS 2 终端核对数据，先确认 ID 为 31 或 0，再检查相机光学坐标系的位姿。无标记时 ID 为 −1，禁止继续使用旧位姿。详见 <a href="docs/LANDING.md">识别与标定说明</a>。</p>
 <pre>ros2 topic echo /quad/landing/marker_id --once
 ros2 topic echo /quad/landing/pose --once</pre></details>
 <details id="driving" style="margin:14px 0"><summary>四款轮式车辆 · 在另一个终端启用键盘</summary>
 <p>启动一台车后，用另一个 ROS 2 终端运行对应的键盘控制命令。双轮车可按 J / L 原地转向。按住 W 前进，S 倒车，Q / E 转弯前进，A / D 转弯倒车，空格停车，X 退出。</p>
 <pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
 # 任选对应车型
 python3 tools/keyboard.py car --speed 0.6 --radius 3
 python3 tools/keyboard.py rover --speed 0.3 --radius 1
@@ -535,16 +560,25 @@ ros2 run tf2_ros tf2_echo map odom</pre>
 <div class="bar"><b>ROS 1 Noetic · Gazebo Classic 11</b><button data-copy="coordRos1">复制</button></div>
 <div class="flags">
 <label hidden><input type="checkbox" id="coordRos1Ground">仅地面感知，关闭 PX4</label>
+<label hidden><input type="checkbox" id="coordRos1Mavros">启动 MAVROS</label>
 <label hidden><input type="checkbox" id="coordRos1Qr">识别降落板</label>
 <label hidden><input type="checkbox" id="coordRos1Rviz">同时启动 RViz</label>
 </div>
 <pre id="coordRos1" aria-live="polite"></pre>
 <p class="tip" id="coordRos1Tip"></p>
 </div>
+<div class="rosOptions" id="coordOptions">
+<label for="coordRos2">系统 ROS 2<select id="coordRos2"><option value="jazzy">Jazzy · Ubuntu 24.04</option><option value="humble">Humble · Ubuntu 22.04</option></select></label>
+<label hidden><input type="checkbox" id="coordDds">启动 DDS Agent</label>
+</div>
+<p class="tip" id="coordRos2Tip"></p>
 <div class="launch">
 <div><div class="bar"><b>Gazebo Harmonic</b><button data-copy="coordGz">复制</button></div><pre id="coordGz"></pre></div>
 <div><div class="bar"><b>Isaac Sim</b><button data-copy="coordUsd">复制</button></div><pre id="coordUsd"></pre></div>
 </div>
+<details class="pxCheck" id="coordCheck" hidden><summary>检查 DDS 飞控接口</summary>
+<div class="bar"><b>另开同域系统终端</b><button data-copy="coordCheckCmd">复制</button></div>
+<pre id="coordCheckCmd"></pre><a href="docs/ROS_USAGE.html#px4">检查项和消息映射 ↗</a></details>
 <details id="coordPreset"><summary>复制当前模型的起点配置</summary>
 <p>将下方内容替换到 <a href="config/spawn.toml">config/spawn.toml</a> 的同名区段。每款模型只保留一段。无论上面使用哪一种输入坐标系，文件都保存全图坐标。</p>
 <div class="bar"><b>起点配置 · TOML</b><button data-copy="coordToml">复制</button></div>
@@ -568,13 +602,16 @@ python3 run.py car --spawn-file config/spawn.toml
 <p>基础区的静态试验数据包括 <a href="maps/routes/waypoints.csv">15 条路线航点</a>、<a href="maps/routes/mountain_profile.csv">山道高程</a> 和 <a href="maps/routes/verification.md">净距报告</a>。路线检查采用半径 0.30 m 的小车球体和半径 0.50 m 的飞行器球体，未覆盖山体网格、车体转角扫掠和动力学。</p>
 <p>局部地图切片位于 maps，取 Z=0.35 m 截面，每格 0.05 m，无膨胀。<a href="maps/grids/gates.png">窄门</a>、<a href="maps/grids/detour.png">双通道</a> 和 <a href="maps/grids/maze.png">迷宫</a> 各有两份原点配置。独立试验场使用 *_lab.yaml，全图使用 *_full.yaml。</p></details></div></section>
 <section id="run" class="steps"><h2><span>05</span>双轮差速车 · 标定与轮速<a href="docs/previews/Fleet_3D.html#rover">查看模型 ↗</a></h2>
-<div class="block"><h3>从标定场开始</h3><p>在 Ubuntu 24.04 设置运行环境，命令从工程根目录执行。Gazebo 使用 ROS 2 Jazzy 与 ros_gz，Isaac Sim 使用自己的 Python。下列两个启动命令任选一端。安装和设备说明见 <a href="docs/ROVER.md">差速车文档</a>。</p>
+<div class="block"><h3>从标定场开始</h3><p>从工程根目录执行。Gazebo 使用上方选择的 ROS 2 和对应的 Harmonic 桥，Isaac Sim 使用自己的 Python。下列两个启动命令任选一端。安装和设备说明见 <a href="docs/ROVER.md">差速车文档</a>。</p>
 <div class="launch"><div><b>Gazebo · 系统终端</b><pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
 python3 run.py rover --world bench</pre></div>
-<div><b>Isaac Sim · 独立终端</b><pre>export ISAAC="$HOME/isaacsim"
+<div><b>Isaac Sim · 独立终端</b><pre>export ROS_DOMAIN_ID=42
+export ISAAC="$HOME/isaacsim"
 "$ISAAC/python.sh" run_isaac.py rover --world bench --ros</pre></div></div>
 <h3>在另一个 ROS 2 终端读取反馈</h3>
 <pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
 ros2 topic echo /rover/map_pose --once
 ros2 topic echo /rover/odom --once
 python3 scripts/monitor.py --bench</pre>
@@ -587,7 +624,8 @@ python3 run.py rover --world qinglan --spawn-map -280 78 0.015 0
 python3 run.py rover --world town --config config/multi.toml</pre>
 <div class="note">同一套地图支持八款模型。双轮车可以用 <code>--world cave --site cave_spine</code> 定位洞口，改为 <code>--world qinglan --site cave_spine</code> 可在全图的同一位置开始。两个平台都从工程根目录启动。</div>
 <pre>python3 run.py rover --world cave --site cave_spine</pre>
-<pre>"$ISAAC/python.sh" run_isaac.py rover --world cave --site cave_spine --ros</pre></div>
+<pre>export ROS_DOMAIN_ID=42
+"$ISAAC/python.sh" run_isaac.py rover --world cave --site cave_spine --ros</pre></div>
 <div class="block"><h3 id="motion">从速度指令到左右轮速</h3>
 <p>外部程序向 <code>/rover/cmd_vel</code> 发布 <code>geometry_msgs/msg/Twist</code>。自编节点只读取车体前向速度 linear.x 和绕竖轴的角速度 angular.z。正值分别表示前进、向左旋转。车辆不能直接横移。</p>
 <p>下列步骤展示 Gazebo 的控制链路。Isaac Sim 端通过物理关节驱动，沿用相同的速度入口和里程计话题。</p>
@@ -628,12 +666,15 @@ ros2 topic echo /rover/odom</pre>
 <div class="block"><h3>在空场验证直行与转向</h3>
 <p>选择一个后端启动。空场地面平整，适合先验证控制链路。若要使用全图，改成 <code>--world qinglan --spawn-map -280 78 0.015 0</code> 可从试验场的窄门入口出发。</p>
 <div class="launch"><div><b>Gazebo</b><pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
 python3 run.py car --world starter</pre></div>
-<div><b>Isaac Sim</b><pre>export ISAAC="$HOME/isaacsim"
+<div><b>Isaac Sim</b><pre>export ROS_DOMAIN_ID=42
+export ISAAC="$HOME/isaacsim"
 "$ISAAC/python.sh" run_isaac.py car --world starter --ros</pre></div></div>
 <h3>先看位姿，再发送速度</h3>
 <p>在新终端执行。先检查 <code>/clock</code> 和 <code>/car/map_pose</code> 同步。若要从 <code>/car/odom</code> 读取位姿，在示例命令末尾加 <code>--source odom</code>。前方畅通且没有其他速度发布者时，使用最后一行直行 2 m。该例以起步姿态为参考，不执行避障。</p>
 <pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
 ros2 topic echo /car/map_pose --once
 python3 tools/planner_demo.py car --observe-only
 python3 tools/planner_demo.py car --distance 2.0</pre>
@@ -668,18 +709,21 @@ ros2 topic echo /car/radar/front/detections --once --no-arr --qos-reliability be
 <h3>从立体穿越场 H 点开始</h3>
 <p>默认起点的分区坐标为 (24, 72, 0.312) m，全图坐标为 (−876, 72, 0.312) m。机头朝东。先按 <a href="docs/VEHICLES.md">载具文档</a> 配置 PX4 SITL，确认编译目录。下列两种启动方式任选一端。</p>
 <div class="launch"><div><b>Gazebo 与 PX4</b><pre>source /opt/ros/jazzy/setup.bash
-python3 run.py quad --world aerial --px4 "$HOME/PX4-Autopilot" --ros</pre></div>
+export ROS_DOMAIN_ID=42
+python3 run.py quad --world aerial --ros</pre></div>
 <div><b>Isaac Sim 镜像 · 三个独立终端</b><pre># A · Gazebo 与 PX4
-python3 run.py quad --world aerial --px4 "$HOME/PX4-Autopilot"
+export ROS_DOMAIN_ID=42
+python3 run.py quad --world aerial
 
 # B · 刚体位姿转发
 python3 isaac/flight_link.py quad
 
 # C · Isaac Sim
+export ROS_DOMAIN_ID=42
 export ISAAC="$HOME/isaacsim"
 "$ISAAC/python.sh" run_isaac.py quad --world aerial --ros</pre></div></div>
 <h3>接入飞行状态与控制</h3>
-<p>使用 4001 / X500 配置。PX4 在 Gazebo 环境解算飞行控制，四个电机插件执行转速目标。Isaac Sim 端按收到的刚体位姿渲染。启动器保留未解锁状态。对接飞控需另行建立 <a href="docs/PLANNING.md">PX4 通信链路</a>，根据飞控模式使用支持的位置或速度目标。</p>
+<p>使用 4001 / X500 配置。PX4 在 Gazebo 环境解算飞行控制，四个电机插件执行转速目标。Isaac Sim 端按收到的刚体位姿渲染。启动器保留未解锁状态。本节示例使用已有飞控通信环境。需要启动 DDS Agent 时，在“生成启动命令”中勾选对应选项。<a href="docs/ROS_USAGE.html#px4">查看飞控话题与共用节点示例</a>。</p>
 <p>全图 <code>/quad/map_pose</code> 供仿真对照。使用 <code>/fmu/out/vehicle_local_position</code> 时检查本地 NED 原点、估计状态和时间戳。只有原点一致时，才能直接把 ENU 坐标 (x, y, z) 换为 NED 的 (y, x, −z)。</p>
 </div>
 <div class="block">
@@ -706,6 +750,7 @@ export ISAAC="$HOME/isaacsim"
 <tr><td>板面相对位姿</td><td>/quad/landing/pose</td><td>PoseStamped · 相机光学系</td></tr>
 </tbody></table></div>
 <pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
 ros2 topic echo /quad/map_pose --once
 ros2 topic hz /quad/lidar/down/points
 ros2 topic hz /quad/landing/image</pre>
@@ -717,18 +762,21 @@ ros2 topic hz /quad/landing/image</pre>
 <h3>从机场跑道启动</h3>
 <p>默认跑道起点为机场局部 (−480, 0, 0.197) m，换到全图为 (−1080, −600, 0.197) m。航向 0°，机头沿跑道朝东。请按场景实际道面核对高度，不能把车轮或机体原点放到路面以下。</p>
 <div class="launch"><div><b>Gazebo 与 PX4</b><pre>source /opt/ros/jazzy/setup.bash
-python3 run.py plane --world airport --px4 "$HOME/PX4-Autopilot" --ros</pre></div>
+export ROS_DOMAIN_ID=42
+python3 run.py plane --world airport --ros</pre></div>
 <div><b>Isaac Sim 镜像 · 三个独立终端</b><pre># A · Gazebo 与 PX4
-python3 run.py plane --world airport --px4 "$HOME/PX4-Autopilot"
+export ROS_DOMAIN_ID=42
+python3 run.py plane --world airport
 
 # B · 刚体位姿转发
 python3 isaac/flight_link.py plane
 
 # C · Isaac Sim
+export ROS_DOMAIN_ID=42
 export ISAAC="$HOME/isaacsim"
 "$ISAAC/python.sh" run_isaac.py plane --world airport --ros</pre></div></div>
 <h3>规划接口与飞行限制</h3>
-<p>机型采用 4003 / RC Cessna 配置，PX4 输出电机与舵面控制，Gazebo 更新机体状态。规划使用位置与空速时，分别核对固件支持的目标接口和空速反馈。<code>/plane/map_pose</code> 是全图仿真位姿，既不提供空速，也不负责飞行控制。飞控状态与指令见 <a href="docs/PLANNING.md">PX4 接入说明</a>。</p>
+<p>机型采用 4003 / RC Cessna 配置，PX4 输出电机与舵面控制，Gazebo 更新机体状态。规划使用位置与空速时，分别核对固件支持的目标接口和空速反馈。<code>/plane/map_pose</code> 是全图仿真位姿，既不提供空速，也不负责飞行控制。需要飞控状态时使用已有 Agent 或在 Gazebo 端加 <code>--dds</code>。见 <a href="docs/ROS_USAGE.html#px4">仿真与实机共用节点</a>及<a href="docs/PLANNING.md">飞控接口说明</a>。</p>
 <p>固定翼需要滑跑和转弯空间，不能用小车的速度接口原地转向。当前仿真机体未按特定实机的巡航速度、失速特性和转弯性能标定。只有云台调试需求时，可关闭飞行实例后使用 <code>python3 run.py plane --gazebo-only</code> 做地面检查。</p></div>
 <div class="block">
 <h3>机鼻云台 · 度和弧度换算</h3>
@@ -745,7 +793,9 @@ export ISAAC="$HOME/isaacsim"
 <pre id="gimbalRos"></pre>
 </div>
 <p>Isaac Sim 飞行镜像接收 Gazebo 侧的关节姿态。需要从 ROS 2 控制云台时，在已加载 ROS 2 的系统终端单独桥接指令及关节反馈，再另开终端运行控制窗口。避免重复启动图像桥。</p>
-<pre>ros2 run ros_gz_bridge parameter_bridge --ros-args -p "config_file:=$PWD/config/mirror_gimbal.yaml"</pre>
+<pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
+ros2 run ros_gz_bridge parameter_bridge --ros-args -p "config_file:=$PWD/config/mirror_gimbal.yaml"</pre>
 <pre>python3 tools/gimbal_view.py</pre>
 </div>
 <div class="block"><h3>机体位姿、视频与关节反馈</h3>
@@ -756,6 +806,7 @@ export ISAAC="$HOME/isaacsim"
 <tr><td>云台指令</td><td>/plane/gimbal/yaw_cmd<br>/plane/gimbal/pitch_cmd</td><td>Float64 · rad</td></tr>
 </tbody></table></div>
 <pre>source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
 ros2 topic echo /plane/map_pose --once
 ros2 topic hz /plane/gimbal/image
 ros2 topic echo /plane/gimbal/joint_states --once --qos-reliability best_effort</pre>
@@ -938,20 +989,24 @@ function selectSite(start=''){
  point.value=available.some(([id])=>id===start)?start:'';
  showCommands();
 }
+function flightEnabled(k,opt){
+ return ['quad','plane','dock'].includes(k)&&!/(?:^|\s)--start(?:=|\s+)check(?:\s|$)/.test(opt);
+}
+function availableFlag(id,available){
+ const control=$(id);
+ control.parentElement.hidden=control.disabled=!available;
+ if(!available)control.checked=false;
+ return available&&control.checked;
+}
 function noeticCommand(id,k,opt){
- const air=['quad','plane','dock'].includes(k),display=k==='map'||k==='fleet';
- function flag(suffix,available){
-  const control=$(id+suffix);
-  control.parentElement.hidden=!available;
-  if(!available)control.checked=false;
-  return available&&control.checked;
- }
- const ground=flag('Ground',air),qr=flag('Qr',k==='quad'||k==='dock'),rviz=flag('Rviz',!display);
- const backend=air?(ground?' --no-px4':' --px4 "$HOME/PX4-Autopilot"'):'';
+ const air=flightEnabled(k,opt),display=k==='map'||k==='fleet';
+ const ground=availableFlag(id+'Ground',air),mavros=availableFlag(id+'Mavros',air&&!ground);
+ const qr=availableFlag(id+'Qr',k==='quad'||k==='dock'),rviz=availableFlag(id+'Rviz',!display);
+ const backend=ground?' --no-px4':mavros?' --mavros':'';
  const args=k+' --ros1'+opt.slice(k.length)+backend+(qr?' --qr':'')+(rviz?' --rviz':'');
  $(id).textContent='source /opt/ros/noetic/setup.bash\nsource "$HOME/qinglan_noetic_ws/devel/setup.bash"\npython3 run.py '+args;
  const tip=display?'只加载静态场景，无运动控制。':air?
-  (ground?'仅用于地面感知测试，无飞行动力或飞控。':'先编译 PX4 v1.15.4 的 Classic 机型，并核对 --px4 路径。'):
+  (ground?'仅用于地面感知测试，无飞行动力或飞控。':mavros?'已有外部 MAVROS 时请取消勾选。启动后检查 rostopic echo -n 1 /mavros/state 中的 connected。':'先编译 PX4 v1.15.4 的 Classic 机型，可用 PX4_HOME 指定路径。'):
   '仿真启动后，在另一个已加载 Noetic 和工作区的终端执行 python3 -m ros1.check '+k+'。';
  $(id+'Tip').textContent=tip+(qr?' 双码识别需要 cv2.aruco。':'');
 }
@@ -960,17 +1015,15 @@ function showCommands(){
  const extra=extraModels[k];
  const opt=k==='fleet'?k:k+' --world '+s+(l?' --site '+l:'');
  noeticCommand('ros1Cmd',k,opt);
- const ros='source /opt/ros/jazzy/setup.bash\n', isaac='export ISAAC="$HOME/isaacsim"\n', px4=' --px4 "$HOME/PX4-Autopilot"';
- const gz='python3 run.py '+opt+(air||dock?px4:'');
- const usd='"$ISAAC/python.sh" run_isaac.py '+opt+(noCar?'':' --ros');
- $('gzCmd').textContent=(noCar?'':ros)+gz+(air?' --ros':'');
- $('usdCmd').textContent=(air?'# 终端 A · Gazebo 与 PX4\n'+gz+'\n\n# 终端 B · 转发位姿\npython3 isaac/flight_link.py '+k+'\n\n# 终端 C · Isaac Sim\n':'')+isaac+usd;
+ const [gz,usd]=ros2Commands('pick',k,opt);
+ $('gzCmd').textContent=gz;
+ $('usdCmd').textContent=usd;
  $('sdfLink').href='worlds/'+s+'.sdf';$('sdfLink').textContent=s+'.sdf';
  $('usdLink').href='isaac/stages/'+s+'.usda';$('usdLink').textContent=s+'.usda';
  $('motionTip').textContent=k==='fleet'?'八款模型在全图中心静态展示。':extra?
-   (s==='starter'?'空场适合首次试验。':'切换场景后，请先确认地面高度和周围净空。')+extra.label+'的参考点为'+extra.anchor+'。可用坐标换算器自选位置。试验段只设置初始位姿，全程通行仍需核对净空与运动约束。':noCar?'已列出全部 17 张静态地图。下方文件可直接用对应仿真器查看。':air?'这里只列出推荐起飞场地。请确认 PX4 已编译，并按本机目录修改 PX4-Autopilot 路径。':
+    (s==='starter'?'空场适合首次试验。':'切换场景后，请先确认地面高度和周围净空。')+extra.label+'的参考点为'+extra.anchor+'。可用坐标换算器自选位置。试验段只设置初始位姿，全程通行仍需核对净空与运动约束。':noCar?'已列出全部 17 张静态地图。下方文件可直接用对应仿真器查看。':air||dock?'确认已为所选 Gazebo 版本编译 PX4。启动器优先读取 PX4_HOME。':
   (l?'起点只指定位置和朝向，参考线不会自动下发。':'下拉框列出全部地图。非默认分区请先核对净空，必要时用 --spawn X Y Z YAW_DEG 自定义位置。');
- $('simTip').textContent=(air?'选择 Isaac Sim 时，将 A、B、C 分别放在三个终端，按顺序启动。':noCar?'此模式只加载静态场景。':'Harmonic 与 Isaac Sim 使用相同的 ROS 2 话题。')+'使用 Isaac Sim 时按本机路径修改 ISAAC，在未加载系统 ROS 的新终端启动。';
+  $('simTip').textContent=(air?'选择 Isaac Sim 时，将 A、B、C 分别放在三个终端，按顺序启动。':noCar?'此模式只加载静态场景。':dock?'Isaac Sim 的车机联合仅模拟停放。':'Harmonic 与 Isaac Sim 使用相同的 ROS 2 话题。')+'使用 Isaac Sim 时按本机路径修改 ISAAC，在未加载系统 ROS 的新终端启动。';
  const tip=$('pilot');
  const help=extra?['#'+k,'查看'+extra.label+'示例','订阅 /'+k+'/map_pose，'+extra.help+'发往 /'+k+'/'+extra.control+'。']:{fleet:['#files','查看八款模型','静态展示只用于比较尺寸和安装位置。'],rover:['#run','查看差速标定与轮速','读取 /rover/map_pose，速度发到 /rover/cmd_vel。'],car:['#car','查看阿克曼转角与话题','读取 /car/map_pose，速度发到 /car/cmd_vel。'],quad:['#quad','查看下视相机与飞行接口','读取 /quad/map_pose，飞行由 PX4 控制。'],plane:['#plane','查看机鼻云台和飞行接口','读取 /plane/map_pose，云台指令和飞控分开处理。'],dock:['#landing','打开联合场景与精准降落说明','Gazebo 使用 PX4 控制四旋翼。Isaac Sim 的机体仅停放在平台上。'],map:['#world','查看分区边界与坐标换算','地图为米制，X 向东，Y 向北，Z 向上。']}[k];
  const anchor=document.createElement('a');anchor.href=help[0];anchor.textContent=help[1]+' ↗';
@@ -978,7 +1031,7 @@ function showCommands(){
  document.querySelectorAll('button[data-pick]').forEach(b=>b.classList.toggle('active',b.dataset.pick===[k,s,l].join(',')));
 }
 kind.onchange=()=>selectScene();scene.onchange=()=>selectSite();point.onchange=showCommands;
-for(const suffix of ['Ground','Qr','Rviz']){
+for(const suffix of ['Ground','Mavros','Qr','Rviz']){
  $('ros1Cmd'+suffix).onchange=showCommands;
  $('coordRos1'+suffix).onchange=showPosition;
 }
@@ -993,12 +1046,35 @@ document.querySelectorAll('button[data-copy]').forEach(btn=>btn.onclick=async()=
 });
 selectScene();
 
-function vehicleCommands(k,options) {
-  const air=k==='quad'||k==='plane';
-  const gz='python3 run.py '+options+(air?' --px4 "$HOME/PX4-Autopilot"':'');
-  const usd='"$ISAAC/python.sh" run_isaac.py '+options+' --ros';
-  return ['source /opt/ros/jazzy/setup.bash\n'+gz+(air?' --ros':''),
-    (air?'# 终端 A · Gazebo 与 PX4\n'+gz+'\n\n# 终端 B · 位姿转发\npython3 isaac/flight_link.py '+k+'\n\n# 终端 C · Isaac Sim\n':'')+'export ISAAC="$HOME/isaacsim"\n'+usd];
+function simDomain(){return 'export ROS_DOMAIN_ID=42\n'}
+function ros2Setup(distro,dds){
+ const ros='source /opt/ros/'+distro+'/setup.bash';
+ return dds?ros+' &&\nsource "$HOME/.local/share/qinglan/px4/'+distro+'/setup.bash" &&\n'+simDomain():ros+'\n'+simDomain();
+}
+function vehicleCommands(k,options,distro='jazzy',dds=false) {
+ const air=k==='quad'||k==='plane',display=k==='map'||k==='fleet';
+ const setup=ros2Setup(distro,dds), agent=dds?' --dds':'';
+ const gz='python3 run.py '+options;
+ const usd='"$ISAAC/python.sh" run_isaac.py '+options+(display?'':' --ros');
+ // 镜像时只有 Isaac 发布传感器与 /clock。Gazebo 可以运行 Agent，但不开 ROS 载荷桥。
+ const mirror=air?'# 终端 A · Gazebo 与 PX4\n'+(dds?setup:simDomain())+gz+agent+
+  '\n\n# 终端 B · 转发位姿\npython3 isaac/flight_link.py '+k+'\n\n# 终端 C · Isaac Sim\n':'';
+ return [(display?'':setup)+gz+(air?' --ros':'')+agent,mirror+(display?'':simDomain())+'export ISAAC="$HOME/isaacsim"\n'+usd];
+}
+function ros2Commands(id,k,opt){
+ const display=k==='map'||k==='fleet',flight=flightEnabled(k,opt);
+ const distro=$(id+'Ros2').value==='humble'?'humble':'jazzy';
+ const dds=availableFlag(id+'Dds',flight);
+ $(id+'Options').hidden=display;
+ const hint=$(id+'Ros2Tip');
+ hint.hidden=display;
+ hint.textContent=(distro==='humble'?'Harmonic 需使用 ros-humble-ros-gzharmonic。':'')+
+   (dds?'按 PX4 安装指南加载默认目录。已有 Agent 时取消勾选。':flight?'需要由本次启动器管理飞控通信时勾选 DDS。':'')+
+   (k==='dock'?'DDS 仅用于 Gazebo 的动态车机联合。':flight?'Isaac 镜像由终端 C 发布 /clock，终端 A 不附加 --ros。':'');
+ if(!hint.textContent)hint.hidden=true;
+ $(id+'Check').hidden=!dds;
+ $(id+'CheckCmd').textContent=dds?ros2Setup(distro,true)+'python3 tools/px4_io.py sim '+(k==='plane'?'plane':'quad'):'';
+ return vehicleCommands(k,opt,distro,dds);
 }
 const regions = {};
 for (const row of document.querySelectorAll('tr[data-geo]')) {
@@ -1046,13 +1122,18 @@ function showPosition() {
   const reference=extra?'参考点为'+extra.anchor+'，在平地上放置时，Z 取地表高度加 '+extra.z+' m。':'输入值为模型初始位置，受重力和接触影响，首帧姿态和高度可能略有变化。';
   $('xyTip').textContent=why || ('当前查询 /'+k+'/map_pose。'+reference+(approach?'前方试验门净宽 2.40 m，请先核对含后视镜宽度与转向余量。':''));
   $('coordLaunch').hidden=!!why;
-  if(why){$('coordToml').textContent=$('coordRos1').textContent=$('coordGz').textContent=$('coordUsd').textContent='';return;}
+  if(why){
+    $('coordToml').textContent=$('coordRos1').textContent=$('coordGz').textContent=$('coordUsd').textContent=$('coordCheckCmd').textContent='';
+    $('coordCheck').hidden=true;
+    if(!flightEnabled(k,''))for(const id of ['coordRos1Mavros','coordDds','coordRos1Ground'])availableFlag(id,false);
+    return;
+  }
   const target=$('coordTarget').value;
   const world=target==='map'?'qinglan':name;
   $('coordToml').textContent='['+k+']\nworld = "'+world+'"\npose_map = ['+m.map(showNum).join(', ')+']';
   const args=k+' --world '+world+(target==='local'?' --spawn ':' --spawn-map ')+(target==='local'?l:m).map(showNum).join(' ');
   noeticCommand('coordRos1',k,args);
-  const [a,b]=vehicleCommands(k,args);
+  const [a,b]=ros2Commands('coord',k,args);
   $('coordGz').textContent=a;
   $('coordUsd').textContent=b;
 }
@@ -1089,6 +1170,23 @@ $('coordMode').onchange=()=>{
   showPosition();
 };
 $('coordTarget').onchange=showPosition;
+$('pickDds').onchange=showCommands;
+$('coordDds').onchange=showPosition;
+for(const select of [$('pickRos2'),$('coordRos2')]){
+  select.onchange=()=>{
+    const distro=select.value==='humble'?'humble':'jazzy';
+    $('pickRos2').value=$('coordRos2').value=distro;
+    for(const sample of document.querySelectorAll('pre')){
+      if(!sample.childElementCount&&/^source \/opt\/ros\/(?:jazzy|humble)\//.test(sample.textContent)){
+        sample.textContent=sample.textContent.replace(/^source \/opt\/ros\/(?:jazzy|humble)\//,'source /opt/ros/'+distro+'/');
+      }
+    }
+    renderPair('road',['sedan','offroad']);
+    renderPair('leg',['humanoid','quadruped']);
+    showCommands();
+    showPosition();
+  };
+}
 coordFields.forEach(field=>field.oninput=()=>{touched=true;showPosition()});
 regionChanged('lab','car');
 function carCalc(){
@@ -1130,14 +1228,15 @@ $('pan').oninput=$('tilt').oninput=gimbalCalc;gimbalCalc();
 function renderPair(group,keys){
  const env=$(group+'Backend').value;
  const ros1=env==='noetic',isaac=env==='isaac',driving=group==='road';
- const setup=ros1?'source /opt/ros/noetic/setup.bash\nsource "$HOME/qinglan_noetic_ws/devel/setup.bash"\n':'source /opt/ros/jazzy/setup.bash\n';
+ const distro=$('pickRos2').value, version=distro==='humble'?'Humble':'Jazzy';
+ const setup=ros1?'source /opt/ros/noetic/setup.bash\nsource "$HOME/qinglan_noetic_ws/devel/setup.bash"\n':ros2Setup(distro,false);
  const flag=ros1?' --ros1':'';
- $(group+'Env').textContent=ros1?'已选 Noetic。请先完成上方 ROS 1 环境安装与工作区编译。':isaac?'终端 A 不加载系统 ROS。请按安装位置修改 ISAAC 路径，在终端 B 加载 ROS 2 Jazzy。':'已选 ROS 2 Jazzy。请先安装 Gazebo Harmonic 和 ros_gz。';
+ $(group+'Env').textContent=ros1?'已选 Noetic。请先完成上方 ROS 1 环境安装与工作区编译。':isaac?'终端 A 不加载系统 ROS。请按安装位置修改 ISAAC 路径，在终端 B 加载 ROS 2 '+version+'。':'已选 ROS 2 '+version+'。请先安装 Gazebo Harmonic 和对应的桥接包。';
  for(const k of keys){
   const cmd=driving?'python3 tools/keyboard.py '+k+flag+' --speed 0.5':'python3 tools/posture.py '+k+(k==='humanoid'?' wave':' crouch')+flag;
   const topic='/'+k+(driving?'/map_pose':'/joint_states');
   const read=ros1?'rostopic echo -n 1 '+topic:'ros2 topic echo '+topic+' --once --qos-reliability best_effort';
-  $(k+'Start').textContent=ros1?setup+'python3 run.py '+k+' --ros1 --world starter --rviz':vehicleCommands(k,k+' --world starter')[isaac?1:0];
+  $(k+'Start').textContent=ros1?setup+'python3 run.py '+k+' --ros1 --world starter --rviz':vehicleCommands(k,k+' --world starter',distro)[isaac?1:0];
   $(k+'Action').textContent=setup+read+'\n'+cmd;
   if(!driving)$(k+'Reset').textContent='python3 tools/posture.py '+k+' stand'+flag;
  }

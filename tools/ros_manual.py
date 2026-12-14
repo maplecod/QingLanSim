@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从项目内三份 Markdown 和默认模型接口生成可离线查看的双版本手册。"""
+"""从 ROS、PX4 分册与项目默认接口生成离线使用手册。"""
 from html import escape
 import json
 from pathlib import Path
@@ -12,10 +12,12 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from qinglan_io.compat import manifest
+from qinglan_io.px4 import bindings
 from tools.ros_interfaces import ports_for
 
 DOCS = ROOT / "docs"
-SOURCES = {"ROS1.md": "ros1", "ROS2.md": "ros2", "ROS_DEVELOPMENT.md": "dev"}
+SOURCES = {"ROS1.md": "ros1", "ROS2.md": "ros2", "ROS_DEVELOPMENT.md": "dev",
+           "PX4_IO.md": "px4", "PX4_SETUP.md": "setup", "PX4_MAVROS.md": "mavros"}
 LABELS = {"rover": "双轮差速车", "car": "四轮巡检车", "sedan": "轿车", "offroad": "越野车",
           "humanoid": "人形机器人", "quadruped": "机器狗", "quad": "四旋翼", "plane": "固定翼"}
 TOKEN = re.compile(r"`([^`]+)`|(!?)\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*")
@@ -120,6 +122,23 @@ def topics():
         result[kind] = dict(name=label, rows=[
             [r["topic"], r["ros1_type"], r["ros2_type"], r["group"], r["frame_id"] or ""]
             for r in rows])
+        if kind in ("quad", "plane"):
+            # 飞控接口只加入手册，不能作为通用跨版本网关的转发清单。
+            display = result[kind]["rows"]
+            _, routes = bindings(ROOT / "config/px4_io.json", "sim", kind)
+            for binding in routes:
+                p = binding.port
+                if p.group == "extra":
+                    group = "extra"
+                elif p.topic.startswith("/fmu/"):
+                    group = "px4_cmd" if p.input_to_sim else "px4_state"
+                else:
+                    continue
+                display.append([p.topic, None, p.ros2_type, group, ""])
+            for topic, message in (("state", "mavros_msgs/State"),
+                                   ("local_position/pose", "geometry_msgs/PoseStamped"),
+                                   ("imu/data", "sensor_msgs/Imu")):
+                display.append(["/mavros/" + topic, message, None, "mavros", ""])
     return result
 
 

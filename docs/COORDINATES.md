@@ -1,6 +1,6 @@
 # 青岚 · 统一地图坐标接口
 
-> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Humble / Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
 
 [交互式换算器](../青岚仿真指南.html#converter) · [12 区边界表](MAP.md) · [起点配置](../config/spawn.toml) · [规划器接线](PLANNING.md)
 
@@ -49,7 +49,7 @@ ros2 run tf2_ros tf2_echo map base_link
 - 消息均为 `geometry_msgs/msg/PoseStamped`，使用仿真时间戳，`header.frame_id = map`。位置单位为米，X 向东、Y 向北、Z 向上，姿态为车体或机体 FLU 相对地图的四元数，顺序 x、y、z、w。
 - 发布端使用 Reliable、Volatile、队列深度 5。订阅可用 Sensor Data QoS。速度仍从原始里程计或飞控状态获取。规划器要核对时间戳和数据新鲜度，暂停仿真、飞行镜像中断后不要沿用过期观测。
 - Classic 统一用 `--ros1`。Harmonic 的六款地面模型和普通 `dock` 默认接入 ROS 2，飞机单独运行时加 `--ros`。Isaac Sim 接入 ROS 2 需要 `--ros`。车机组合各发自己的位姿。静态验码使用已知固定姿态和仿真时钟，`map` 和 `fleet` 纯展示模式不发布动态接口。
-- `map_pose` 是仿真世界真值加分区偏移，用来检查规划和跟踪。它独立于车轮累计误差、SLAM 与 PX4 的 EKF 估计。飞控控制依然走 PX4，不能将世界 ENU 位姿直接当作飞控 NED 设定值。飞行镜像模式只让 Isaac 端发布 ROS 数据，起点、机型、场景必须和 Gazebo 端一致。
+- `map_pose` 是仿真世界真值加分区偏移，用来检查规划和跟踪。它独立于车轮累计误差、SLAM 与 PX4 的 EKF 估计。飞控控制依然走 PX4，不能将世界 ENU 位姿直接当作飞控 NED 设定值。飞行镜像模式由 Isaac 端发布图像、位姿和时钟。飞控数据仍走 PX4，固定翼云台关节另用[专用桥](DUAL_SIM.md)。两个仿真器的起点、机型、场景必须一致。
 - `map` 是坐标系名。启动器不会凭空生成 `/map` 栅格或代价地图。需要占据栅格时，使用 [栅格资源](../maps) 或自己的建图节点。带 `_full.yaml` 的实验场栅格采用全图原点，覆盖范围仍是该局部区域。
 
 ## 3. 选择起点

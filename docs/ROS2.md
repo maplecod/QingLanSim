@@ -2,7 +2,7 @@
 
 [双版本使用手册](ROS_USAGE.html) · [ROS 1](ROS1.md) · [算法接入](ROS_DEVELOPMENT.md) · [工程首页](../README.md)
 
-本册以 **Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic** 为主，也覆盖 **Isaac Sim 5.1**。已有 Ubuntu 20.04、Noetic 和 Gazebo 11 的机器可以继续用 [ROS 1 原生入口](ROS1.md)。两个版本分别运行，使用本册无需启动 roscore 或跨版本桥。
+本册覆盖 **Ubuntu 22.04 + ROS 2 Humble**、**Ubuntu 24.04 + ROS 2 Jazzy**。两套系统都使用 Gazebo Harmonic，也可以用 Isaac Sim 5.1。Ubuntu 20.04 + Noetic + Gazebo Classic 11 见 [ROS 1 原生入口](ROS1.md)。本册的 ROS 2 示例无需启动 roscore 或跨版本桥。
 
 | 现在想做什么 | 从哪里开始 | 做到哪一步算成功 |
 |---|---|---|
@@ -36,7 +36,7 @@ python3 run.py fleet
 python3 run.py plane --world airport --gazebo-only
 ```
 
-`map` 只开地图，`fleet` 在全图中心按真实比例静态陈列八款模型。两者不接 ROS。`--gazebo-only` 可在没有 PX4 时检查单机外形和 Gazebo 原始话题，物理仍会运行，跳过 ROS 节点与 PX4，不能再加 `--ros` 或 `--pad-reader`。
+`map` 只开地图，`fleet` 在全图中心按真实比例静态陈列八款模型。两者不接 ROS。`--gazebo-only` 可在没有 PX4 时检查单机外形和 Gazebo 原始话题，物理仍会运行，跳过 ROS 节点与 PX4，不能再加 `--ros`、`--dds` 或 `--pad-reader`。
 
 Isaac Sim 可用 File → Open 打开 [全图 USD](../isaac/stages/qinglan.usda) 或 [轿车示例](../isaac/stages/demo_sedan_starter.usda)，保留相邻的 `assets` 及 `stages` 目录。要在系统终端订阅数据，使用第 9 节带 `--ros` 的启动命令。
 
@@ -44,7 +44,22 @@ Isaac Sim 可用 File → Open 打开 [全图 USD](../isaac/stages/qinglan.usda)
 
 ### Gazebo 与系统 ROS 终端
 
-先按 [Jazzy Ubuntu 安装说明](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)配置 Ubuntu 24.04 的 ROS 2 软件源。若已安装桌面版，可保留现有环境，只补缺失组件。`ros-jazzy-ros-gz` 对应 [Harmonic 配套版本](https://gazebosim.org/docs/harmonic/ros_installation/)。
+按系统选择一行，配置对应的 ROS 软件源和 Gazebo 依赖。已有运行环境可只补缺失包。
+
+| 操作系统 | 系统 ROS 2 与 Python | Harmonic 桥接包 | 额外依赖 |
+|---|---|---|---|
+| Ubuntu 22.04 | [Humble](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html) · Python 3.10 | `ros-humble-ros-gzharmonic` | `python3-tomli` 用于读取 TOML |
+| Ubuntu 24.04 | [Jazzy](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) · Python 3.12 | `ros-jazzy-ros-gz` | Python 标准库含 `tomllib` |
+
+**Ubuntu 22.04** 先按 [Harmonic 安装说明](https://gazebosim.org/docs/harmonic/install_ubuntu/) 配置 OSRF 软件源。Humble 默认桥接包面向 Fortress，与 [Harmonic 适配包](https://gazebosim.org/docs/harmonic/ros_installation/) 冲突。若 apt 计划移除已有依赖，请先核对受影响的工程。
+
+```bash
+sudo apt update
+sudo apt install ros-humble-desktop gz-harmonic ros-humble-ros-gzharmonic \
+  ros-humble-tf2-ros-py ros-humble-rosbag2 python3-tomli python3-numpy python3-opencv
+```
+
+**Ubuntu 24.04** 使用 Jazzy 的配套包。
 
 ```bash
 sudo apt update
@@ -52,31 +67,34 @@ sudo apt install ros-jazzy-desktop ros-jazzy-ros-gz ros-jazzy-tf2-ros-py \
   ros-jazzy-rosbag2 python3-numpy python3-opencv
 ```
 
-**每个系统 ROS 2 终端**先加载环境。以下选用示例域 42，已有自己的域时保持启动器、RViz2、算法端一致。不要在已加载 Noetic 的终端叠加 Jazzy。Isaac Sim 自带 Python 的终端使用第 9 节单独的环境。
+**每个系统 ROS 2 终端**先完成以下设置。按系统只选一条 `source`。Gazebo、算法、RViz2 和飞控状态检查在同一仿真域运行。本文使用 42 作为仿真示例，实机示例用 0，实际以各自的配置为准。两套系统需要隔离。Isaac Sim 的独立终端跳过这一步，改用第 9 节环境。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
+# Ubuntu 22.04
+source /opt/ros/humble/setup.bash
+# Ubuntu 24.04 请改用下行，跳过上面的 Humble 命令
+# source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID=42
 ```
 
-第一次运行前逐项检查。
+首次运行前在系统终端检查依赖和模型清单。
 
 ```bash
 echo "$ROS_DISTRO"
 python3 --version
-python3 -c "import rclpy, tf2_ros, numpy, tomllib"
+python3 -c "import rclpy, tf2_ros, numpy; from fleet.sensors import tomllib; print(tomllib.__name__)"
 ros2 pkg prefix ros_gz_bridge
 gz sim --versions
 python3 run.py --list
 ```
 
-预期发行版为 `jazzy`，系统 Python 为 3.12，导入无报错，能找到桥接包，Gazebo Sim 主版本为 8，清单中有八款模型和 17 张静态地图。图像和 GPU 雷达需要可用的图形驱动。`--headless` 关闭 Gazebo 窗口，离屏渲染仍需要 EGL。OpenCV 用于云台显示与标记识别，标记还要检查 `python3 -c "import cv2; print(hasattr(cv2, 'aruco'))"` 输出为 True。
+预期 Python 版本与表格一致，TOML 模块为 `tomli` 或 `tomllib`，Gazebo Sim 主版本为 8，清单包含八款模型和 17 张静态地图。图像和 GPU 雷达需要可用的图形驱动。`--headless` 关闭 Gazebo 窗口，离屏渲染仍需要 EGL。OpenCV 用于云台显示与标记识别，标记还要检查 `python3 -c "import cv2; print(hasattr(cv2, 'aruco'))"` 输出为 True。
 
 ### 直接运行和安装差速车包如何选
 
 **日常使用全部模型，直接运行根目录的 [run.py](../run.py)。** 它为本次会话装配 SDF、桥接和节点，不要求先执行 colcon。第 3 节起都用这一入口。
 
-需要 `ros2 launch` 管理独立差速车时，可选下面的安装步骤。根目录的 [setup.py](../setup.py)安装 `qinglan_rover`、共享地图和坐标模块。其他七款模型及 Isaac Sim 继续从工程根目录启动。下面从源码根目录开始，使用独立构建目录，不把 ROS 1 的 catkin 子包一起编译。
+以下为 **Jazzy 的可选步骤**，适用于希望用 `ros2 launch` 管理独立差速车的用户。当前安装包要求 Python 3.11 及以上。Humble 的系统 Python 3.10 直接使用 `python3 run.py rover`，保留与系统 `rclpy` 匹配的解释器。根目录的 [setup.py](../setup.py)安装 `qinglan_rover`、共享地图和坐标模块。其他七款模型及 Isaac Sim 继续从工程根目录启动。下面从源码根目录开始，使用独立构建目录，不把 ROS 1 的 catkin 子包一起编译。
 
 ```bash
 sudo apt install python3-colcon-common-extensions
@@ -93,11 +111,11 @@ ros2 launch qinglan_rover sim.launch.py world:=bench
 
 ## 3. 第一次运行，先观察再试车
 
+终端 A 和 B 均先按第 2 节加载本机 ROS 2 环境和仿真域。
+
 ### 终端 A 打开空场
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-export ROS_DOMAIN_ID=42
 python3 run.py rover --world starter
 ```
 
@@ -106,8 +124,7 @@ python3 run.py rover --world starter
 ### 终端 B 只读检查
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-export ROS_DOMAIN_ID=42
+ros2 topic info -v /clock
 ros2 topic list -t
 ros2 topic info -v /rover/cmd_vel
 ros2 topic echo /clock --once --qos-reliability best_effort
@@ -116,7 +133,7 @@ ros2 topic echo /rover/odom --once --qos-reliability best_effort
 python3 tools/planner_demo.py rover --observe-only
 ```
 
-确认速度话题已有订阅者、时间戳向前推进、`map_pose.header.frame_id` 为 `map`。最后一条收到时间同步的时钟和位姿后退出，不下发速度。若一直等待，先看第 11 节。
+确认 `/clock` 只有一个发布者、速度话题已有订阅者、时间戳向前推进、`map_pose.header.frame_id` 为 `map`。最后一条收到时间同步的时钟和位姿后退出，不下发速度。若一直等待，先看第 11 节。
 
 ### 终端 B 验证短距离闭环
 
@@ -169,11 +186,11 @@ python3 run.py quadruped --world course --site steps_05
 
 ### 选择正确的数据
 
-表中 `K` 换成机型英文名，`D` 换成方向。命令使用实际话题名。数据类型均为 ROS 2 标准消息。
+表中 `K` 换成机型英文名，`D` 换成方向。命令使用实际话题名。下表列出场景与载荷的标准 ROS 2 消息。PX4 自定义飞控消息见第 8 节。
 
 | 话题 | 类型 | 适用对象与用途 |
 |---|---|---|
-| `/clock` | `rosgraph_msgs/msg/Clock` | 仿真时间，自己的节点设 `use_sim_time:=true` |
+| `/clock` | `rosgraph_msgs/msg/Clock` | 跟随场景的节点设 `use_sim_time:=true`。使用 PX4 DDS 的算法按第 8 节选时钟 |
 | `/K/map_pose` | `geometry_msgs/msg/PoseStamped` | 八款模型的仿真真值，独立场地使用本地参考 |
 | `/K/odom` | `nav_msgs/msg/Odometry` | 六款地面模型的里程计和机体速度 |
 | `/K/imu` | `sensor_msgs/msg/Imu` | 轿车、越野车、人形和机器狗的基座 IMU |
@@ -298,27 +315,57 @@ python3 tools/posture.py quadruped stand
 
 ## 8. PX4、机载感知和车机联合
 
+### 准备 PX4 和 ROS 2 消息
+
+先按 [PX4 准备说明](PX4_SETUP.md) 配好 SITL 工具链和 Harmonic 开发库。需要原生飞控状态时，在第 2 节的系统终端首次执行以下步骤。安装工具默认在用户目录构建 PX4 和匹配的 `px4_msgs`，当前标签均为 v1.16.2。Humble 配 Agent v2.4.2，Jazzy 配 v2.4.3。已有构建和自定义目录的用法见准备说明。
+
+```bash
+python3 tools/px4_setup.py
+python3 tools/px4_setup.py --install
+```
+
+后续在启动仿真、检查飞控或运行算法的系统终端中，先加载对应版本 ROS 2，再加载已生成的环境。以下按默认安装目录示范。
+
+```bash
+source "$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash"
+export ROS_DOMAIN_ID=42
+test -x "$PX4_HOME/build/px4_sitl_default/bin/px4"
+command -v MicroXRCEAgent
+ros2 pkg prefix px4_msgs
+```
+
+仅查看 Gazebo 载荷时可复用已编译的 PX4，设置 `PX4_HOME` 后省略 Agent、消息包和下文的 `--dds`。启动器优先使用显式 `--px4`，其次为 `PX4_HOME`，最后才是 `~/PX4-Autopilot`。
+
 ### 启动飞行器并读取状态
 
-按 [PX4 v1.16 开发环境](https://docs.px4.io/v1.16/en/dev_setup/dev_env_linux_ubuntu.html)准备带子模块的源码和 Gazebo 支持。以下以 `$HOME/PX4-Autopilot` 为例，工程内没有 PX4 可执行文件。第一次编译后任选一个机型，切换前退出前一实例。
+以下两条命令只选一条。切换机型前退出上一实例。
 
 ```bash
-export PX4_HOME="$HOME/PX4-Autopilot"
-make -C "$PX4_HOME" px4_sitl
-test -x "$PX4_HOME/build/px4_sitl_default/bin/px4"
+python3 run.py quad --world aerial --ros --dds
+python3 run.py plane --world airport --ros --dds
 ```
+
+[启动器](../run.py)先打开 Gazebo，等待 IMU、卫星定位和气压计话题出现，再让 PX4 绑定已有机体。四旋翼对应 4001，固定翼对应 4003。看到 `pxh>` 后在 PX4 控制台执行 `commander status`、`listener vehicle_local_position` 和 `uxrce_dds_client status`。也可用 QGroundControl 查看仿真机型和估计器状态。不要并行启动另一套默认 Gazebo 飞行示例。
+
+| 选项 | 负责的接口 | 如何核对 |
+|---|---|---|
+| `--ros` | Gazebo 载荷、`/clock`、`/tf`、`/quad/map_pose` 或 `/plane/map_pose`，以及固定翼云台桥接 | `ros2 topic info -v /clock` 及下方载荷命令 |
+| `--dds` | 本次 SITL 的 Micro XRCE-DDS Agent，默认 UDP 8888。已有外部 Agent 时省略 | `ros2 topic list -t \| grep /fmu/`，再运行共用接口检查 |
+
+**飞行控制由 PX4 执行。** 飞机没有默认的 `cmd_vel` 速度入口或 `odom` 里程计输出。`map_pose` 是地图系仿真真值。算法需要飞控估计时读取 PX4 局部位置、姿态与状态，注意 NED / FRD 和 ENU / FLU 的区别。另开同域系统终端，加载相同的 PX4 消息环境，按机型执行一条只读检查。
 
 ```bash
-python3 run.py quad --world aerial --px4 "$HOME/PX4-Autopilot" --ros
+python3 tools/px4_io.py sim quad
+python3 tools/px4_io.py sim plane
 ```
 
-```bash
-python3 run.py plane --world airport --px4 "$HOME/PX4-Autopilot" --ros
-```
+默认检查 `/fmu/out/vehicle_local_position`、`/fmu/out/vehicle_attitude` 和 `/fmu/out/vehicle_status`。检查器按本机 `px4_msgs` 解析消息版本后缀。加 `--payload` 可同时要求对应载荷出帧。若已有自定义飞控通信节点，按 [共用接口说明](PX4_IO.md) 选择 `--state-topic`。检查通过只说明所需话题和数据可用。完整的接入方式见[规划与飞控](PLANNING.md)和 [PX4 Gazebo 机型](https://docs.px4.io/v1.16/en/sim_gazebo_gz/)。
 
-[启动器](../run.py)先打开 Gazebo，等待 IMU、卫星定位和气压计话题出现，再让 PX4 绑定已有机体。四旋翼对应 4001，固定翼对应 4003。看到 `pxh>` 后在 PX4 控制台执行 `commander status` 和 `listener vehicle_local_position`，也可用 QGroundControl 查看仿真机型和估计器状态。不要并行启动另一套默认 Gazebo 飞行示例。
+### 选择算法时钟
 
-**飞行控制由 PX4 执行。** `--ros` 开启本工程的 ROS 2 感知、位姿及相应云台桥接，不自动启动飞行任务或配置 `/fmu/*`。要向 PX4 发送规划目标，需要另外部署匹配的 PX4 接口，核对消息版本、时间、原点与 ENU / NED 转换。飞机没有默认的 `cmd_vel` 和 `odom` 接口。详见 [PX4 Gazebo 机型](https://docs.px4.io/v1.16/en/sim_gazebo_gz/)和[飞控对接](PLANNING.md)。
+- 跟随场景的 RViz2、建图和回放节点可使用 `use_sim_time:=true`，并检查 `/clock` 只有一个发布者。
+- [共用飞控配置](../config/px4_io.json) 中 `sim.use_sim_time` 默认是 `false`，沿用 PX4 DDS 时间同步。这条路径适合仿真速度接近实时的情况。飞控和载荷融合前应核对两者的时间基准。
+- 若要让 SITL 与算法统一使用场景时钟，按 [PX4 时间同步说明](https://docs.px4.io/v1.16/en/ros2/user_guide) 在仿真端关闭 `UXRCE_DDS_SYNCT`，并将仿真配置的 `sim.use_sim_time` 设为 `true`。此时检查器还会等待 `/clock`。实机保持 `real.use_sim_time=false`，按实际飞控设置核对域号。
 
 ### 四旋翼和固定翼分别看什么
 
@@ -330,7 +377,7 @@ ros2 topic echo /quad/lidar/down/points --once --no-arr --qos-reliability best_e
 python3 tools/verify_native.py --payload quad
 ```
 
-固定翼启动后，在 RViz2 中订阅 `/plane/gimbal/image`。可以运行 `python3 tools/gimbal_view.py` 使用滑杆，也可以退出滑杆窗口后用以下话题把机鼻云台置于水平前视，再下俯约 30° 并读取反馈。
+固定翼启动后，在 RViz2 中订阅 `/plane/gimbal/image`，内参见 `/plane/gimbal/camera_info`。可以运行 `python3 tools/gimbal_view.py` 使用滑杆，也可以退出滑杆窗口后用以下话题把机鼻云台置于水平前视，再下俯约 30° 并读取反馈。
 
 ```bash
 ros2 topic pub --once /plane/gimbal/yaw_cmd std_msgs/msg/Float64 '{data: 0.0}'
@@ -361,26 +408,25 @@ ros2 topic echo /quad/landing/pose --once
 
 默认外码为 ID 31，内码 ID 0 同样有效。重启并将 `--pad-distance` 换成 `0.2` 可测试近距离内码。`-1` 表示未检测到。仅在 `pose_valid` 为真且测量新鲜时使用相机光学系位姿，否则可能收不到新的 `pose`。观测节点不接管降落。
 
-需要动态联合仿真时，退出静态场景，运行 `python3 run.py dock --start beside --px4 "$HOME/PX4-Autopilot" --pad-reader`。四旋翼从车旁开始，改成 `--start pad` 可从车顶开始。车辆接受 `/car/cmd_vel`，飞机由 PX4 管理，两个模型各发自己的 `map_pose`。更多验收方法见[降落标记说明](LANDING.md)。
+需要动态联合仿真时，退出静态场景，按本节加载 PX4 环境后运行 `python3 run.py dock --start beside --pad-reader`。动态 `dock` 默认桥接车辆和飞机载荷，需要启动飞控 Agent 时另加 `--dds`，按 `sim quad` 检查。静态 `--start check` 不使用 `--dds`。四旋翼从车旁开始，改成 `--start pad` 可从车顶开始。车辆接受 `/car/cmd_vel`，飞机由 PX4 管理，两个模型各发自己的 `map_pose`。更多验收方法见[降落标记说明](LANDING.md)。
 
 ## 9. Isaac Sim 5.1 如何复用同一套算法
 
 ### 单独准备 Isaac 终端
 
-以下按 Linux 解压版和 [Isaac Sim 5.1 内置 Jazzy 环境](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_ros.html)编写。新开一个没有加载系统 ROS、Conda 或工作区环境的终端，确认没有从启动脚本自动加载这些环境。按实际安装位置修改 `ISAAC`。每个新终端只设置一次库路径。
+按 [Isaac Sim 5.1 内置 ROS 2 环境](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_ros.html) 准备 Linux 解压版。新开一个未加载系统 ROS、Conda、PX4 消息或其他工作区的终端。Isaac Sim 使用自己的 Python 3.11，`run_isaac.py --ros` 会启用内置桥。Ubuntu 22.04 默认加载内置 Humble，Ubuntu 24.04 默认加载内置 Jazzy。按实际路径设置 `ISAAC`，域号与外部 ROS 2 终端保持一致。
 
 ```bash
 export ISAAC="$HOME/isaacsim"
 test -x "$ISAAC/python.sh"
 export ROS_DOMAIN_ID=42
-export ROS_DISTRO=jazzy
-export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
-export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$ISAAC/exts/isaacsim.ros2.bridge/jazzy/lib"
 ```
+
+若此终端运行 `echo "$ROS_DISTRO"` 已显示系统发行版，请先排除 shell 启动脚本自动加载 ROS 的情况。常规启动使用内置库自动选择机制。若需手动选择内置库，按 NVIDIA 文档在干净终端设置一次，避免反复追加库路径。
 
 ### 地面模型、静态展示和验码
 
-在 Isaac 终端按需选一行。使用自带 Python 3.11，勿在此终端执行系统的 `source /opt/ros/jazzy/setup.bash`。另开系统 ROS 终端，按第 2 节加载 Jazzy，同样设置域 42。下列启动命令以外的 `ros2`、键盘、姿态和验码脚本均放在系统终端执行。
+在 Isaac 终端任选一条。另开系统终端，按第 2 节加载 Humble 或 Jazzy 和相同仿真域。所有 `ros2`、键盘、姿态、飞控检查和验码命令均在系统终端执行。
 
 ```bash
 "$ISAAC/python.sh" run_isaac.py fleet
@@ -400,27 +446,37 @@ export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$ISAAC/exts/isaacsi
 
 ### 飞机使用 Gazebo 与 PX4 求解，Isaac 负责镜像和感知
 
-保持两端机型、地图和起点一致。以下是同一主机的三个终端，A 和 B 采用第 2 节环境并保持相同 `GZ_PARTITION`，C 采用第 9 节 Isaac 环境。
+同一主机上按 A、B、C 顺序运行。两端机型、地图和起点要一致。终端 A 和 B 使用相同 `GZ_PARTITION`。以下示范同时检查飞控 DDS 和 Isaac 载荷。
 
 ```bash
-# A，启用 PX4，省略 --ros，避免重复发布感知和时钟
-python3 run.py quad --world aerial --px4 "$HOME/PX4-Autopilot"
+# A · 系统终端。按第 2 节加载 ROS 2，按第 8 节完成首次安装
+source "$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash"
+export ROS_DOMAIN_ID=42
+python3 run.py quad --world aerial --dds
 ```
 
 ```bash
-# B，先检查 Harmonic 的 Python 绑定，再发送机体和刚体位姿
+# B · 系统 Python。先确认 Harmonic 的 Python 绑定可用
 python3 -c "from gz.transport13 import Node; from gz.msgs10.pose_v_pb2 import Pose_V"
 python3 isaac/flight_link.py quad
 ```
 
 ```bash
-# C，接收位姿并发布 ROS 2 数据
+# C · 仅使用本节的 Isaac 独立终端
 "$ISAAC/python.sh" run_isaac.py quad --world aerial --ros
 ```
 
-再开系统终端检查 `ros2 topic hz /quad/landing/image`。姿态镜像默认走本机 UDP 19460。若选择自定义端口，B 和 C 的 `--port` 必须一致。姿态流停止时，镜像时钟和感知会停止更新。
+A 启动 Gazebo 与 PX4，省略 `--ros`，由 C 单独发布载荷、地图位姿和 ROS 2 `/clock`。已有外部 Agent 或只验证姿态镜像时，A 省略 `--dds`。B 默认经本机 UDP 19460 转发姿态，与 Agent 的 UDP 8888 分开。若改端口，B 和 C 的 `--port` 必须一致。镜像时钟取自 Gazebo 的姿态帧，姿态流停止时，C 的时钟和感知也停止更新。
 
-固定翼将 A、C 的机型和地图换成 `plane --world airport`，B 改成 `python3 isaac/flight_link.py plane`。云台由 Gazebo 端执行，Isaac 端只输出镜像画面。要用 ROS 滑杆，另开系统 ROS 终端运行 `ros2 run ros_gz_bridge parameter_bridge --ros-args -p "config_file:=$PWD/config/mirror_gimbal.yaml"`，再开一个运行 `python3 tools/gimbal_view.py`。该配置只桥接两轴指令和关节反馈。详见[双平台说明](DUAL_SIM.md)。
+另开系统终端加载同一 ROS 2 环境、仿真域和 PX4 消息。确认时钟发布者为一个，再检查机载图像。启用了原生 DDS 时，可以连同载荷一起检查。
+
+```bash
+ros2 topic info -v /clock
+ros2 topic echo /quad/landing/image --once --no-arr --qos-reliability best_effort
+python3 tools/px4_io.py sim quad --payload
+```
+
+固定翼将 A、C 的机型和地图换成 `plane --world airport`，B 改成 `python3 isaac/flight_link.py plane`。云台由 Gazebo 端执行，Isaac 端只输出镜像画面。要用 ROS 滑杆，另开系统 ROS 终端运行 `ros2 run ros_gz_bridge parameter_bridge --ros-args -p "config_file:=$PWD/config/mirror_gimbal.yaml"`，再开一个运行 `python3 tools/gimbal_view.py`。该配置只桥接两轴指令和关节反馈。固定翼 `--payload` 检查包含关节反馈，需先启动这条桥。若只想在原生飞控检查之外增加图像，使用 `python3 tools/px4_io.py sim plane --require /plane/gimbal/image`。详见[双平台说明](DUAL_SIM.md)。
 
 ## 10. 用 rosbag2 录制和回放
 
@@ -441,10 +497,9 @@ ros2 bag info "$BAG"
 
 检查传感器消息数大于 0，静态 TF 至少有相应的外参记录。`--use-sim-time` 使录制时间跟随仿真时钟，未收到时钟前不会开始写消息。若需复现图像算法，额外录制 `/rover/camera/front/image` 和 `/rover/camera/front/camera_info`，短时试录后按实际吞吐量估算磁盘空间。
 
-**隔离回放**时先停仿真和控制端。另开系统终端，在独立域 43 中先启动 RViz2 或算法订阅者。
+**隔离回放**时先停仿真和控制端。另开系统终端，按第 2 节加载对应的 ROS 2，再切到独立回放域 43 启动 RViz2 或算法订阅者。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID=43
 rviz2 -d ros2/example/sensors.rviz --ros-args -p use_sim_time:=true
 ```
@@ -456,7 +511,7 @@ export ROS_DOMAIN_ID=43
 ros2 bag play "$BAG" --clock 50
 ```
 
-回放利用仿真时间记录重建 `/clock`。可在 RViz2 看激光与 TF，其他未录话题不会出现。回放不会重建物理场景。下一次实时报文试验再切回域 42。参考 [Jazzy 录放教程](https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html)及 [rosbag2](https://github.com/ros2/rosbag2/tree/jazzy)。
+回放利用仿真时间记录重建 `/clock`。可在 RViz2 看激光与 TF，其他未录话题不会出现。回放不会重建物理场景。下一次在线仿真前恢复原仿真域。参考 [Humble 录放工具](https://github.com/ros2/rosbag2/tree/humble)、[Jazzy 录放教程](https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html)及 [rosbag2](https://github.com/ros2/rosbag2/tree/jazzy)。
 
 ## 11. 验收与故障排查
 
@@ -464,7 +519,7 @@ ros2 bag play "$BAG" --clock 50
 
 | 目标 | 命令 | 要看什么 |
 |---|---|---|
-| 离线检查工程 | `python3 workspace.py check` | 在临时目录重建后核对文件并运行测试 |
+| 离线检查工程 | `python3 workspace.py check` | 使用 Python 3.11+ 和 NumPy，在临时目录重建、比对并运行测试。Humble 的系统 Python 3.10 可直接运行场景 |
 | 只看一份配置的装配结果 | `python3 run.py sedan --world starter --generate-only sim-output/sedan_gz` | 检查 `sim.sdf`、`bridge.yaml`、`devices.json` 与 `coordinates.json` |
 | 离线检查同起点的 USD | `python3 run_isaac.py sedan --world starter --generate-only sim-output/sedan_usd` | 比对 `scene.usda` 和 `coordinates.json`，保留引用路径 |
 | 用 Harmonic 检查 SDF | `python3 tools/verify_native.py` | 调用 `gz sdf -k` 解析模型与演示场景，不启动仿真 |
@@ -478,8 +533,9 @@ ros2 bag play "$BAG" --clock 50
 
 | 现象 | 先检查 | 下一步 |
 |---|---|---|
-| 打开窗口却没有 ROS 话题 | 是否只打开了静态场景、`--gazebo-only` 或 `--generate-only` | 回到动态启动器，飞机和 Isaac 加 `--ros`，核对各终端 `ROS_DOMAIN_ID` |
-| Gazebo 有数据，ROS 没有 | `gz topic -l`、`ros2 topic list -t`、`ros2 pkg prefix ros_gz_bridge` | 查桥接进程日志及实际配置，避免手工重复启动全量桥 |
+| 打开窗口却没有 ROS 话题 | 是否只打开了静态场景、`--gazebo-only` 或 `--generate-only` | 单独使用 Gazebo 飞行器时给 `run.py` 加 `--ros`，镜像时只给 `run_isaac.py` 加 `--ros`。核对 `ROS_DOMAIN_ID` |
+| Gazebo 有数据，ROS 没有 | `gz topic -l`、`ros2 topic list -t`、`ros2 pkg prefix ros_gz_bridge` | Humble 核对已安装 `ros-humble-ros-gzharmonic`。检查日志，避免重复启动全量桥 |
+| 有地图位姿但没有飞控状态 | `uxrce_dds_client status`、Agent、域和 `px4_msgs` 版本 | 按第 8 节检查 `/fmu/` 话题、命名空间与消息版本后缀，确认只有一个 Agent 占用对应端口 |
 | RViz2 能选话题却没有画面 | `ros2 topic info -v` 中发布者的 QoS、消息坐标系、时间 | 传感器改 Best Effort，先用原始帧，再逐段排查 TF |
 | 点云有帧但没有障碍物 | 空场、视场、传感器方向、量程 | 差速车重启到 `bench`，静止时运行 `python3 scripts/monitor.py --bench`，前向激光中心约 4 m |
 | 车不动或一动就停 | 播放状态、速度话题的订阅者和发布者、里程计 | 只留一个连续速度源，检查超时和实际位移。阿克曼车不能原地旋转 |

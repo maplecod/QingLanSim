@@ -155,7 +155,7 @@ dialog::backdrop{background:#0d253861}
 <body>
 <header><div class="top">
 <a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#006b60"/><path fill="none" stroke="#caf9e4" stroke-width="2.7" d="M7 24L15 11 22 22 26 16 31 24M9 28H26"/><circle cx="24" cy="9" r="2" fill="white"/></svg>青岚 <span>ROS 使用手册</span></a>
-<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#topics">话题查询</a></nav>
+<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#topics">话题查询</a></nav>
 <a class="button" href="../青岚仿真指南.html#start">仿真指南 ↗</a>
 </div></header>
 <div class="frame">
@@ -201,13 +201,19 @@ dialog::backdrop{background:#0d253861}
 <h2 id="operate"><span>02</span>按系统启动仿真</h2>
 <div class="choices">
 <a href="#ros1" class="card"><div class="kicker">UBUNTU 20.04</div><h3>ROS 1 · Noetic</h3><p>Gazebo Classic 11</p><p>编译插件，打开 RViz，检查话题和实测反馈。</p><b>进入 ROS 1 分册　→</b></a>
-<a href="#ros2" class="card"><div class="kicker">UBUNTU 24.04</div><h3>ROS 2 · Jazzy</h3><p>Gazebo Harmonic 或 Isaac Sim 5.1</p><p>配置桥接与 RViz2，检查 QoS 和仿真时钟。</p><b>进入 ROS 2 分册　→</b></a>
+<a href="#ros2" class="card"><div class="kicker">UBUNTU 22.04 / 24.04</div><h3>ROS 2 · Humble / Jazzy</h3><p>Gazebo Harmonic 或 Isaac Sim 5.1</p><p>按系统选桥接包，检查 QoS 和仿真时钟。</p><b>进入 ROS 2 分册　→</b></a>
 </div>
 <p class="note">只看外观可直接打开三维预览。要收数据或控制运动，请选择一台动态模型。<code>map</code> 只加载地图，<code>fleet</code> 只做静态陈列。</p>
 <h2 id="experiment"><span>03</span>用程序读数据、发指令</h2>
 <div class="choices">
 <a class="card" href="#dev"><h3>山洞入口定位实验</h3><p>把巡检车放在洞口，运行 Python 订阅示例。核对全图坐标、朝向和前进方向，再测试短距离闭环。</p><b>打开双版本实验　→</b></a>
 <a class="card" href="#topics"><h3>按机型查话题</h3><p>选择车辆、机器人或飞行器。对照 ROS 1 与 ROS 2 的消息类型，区分观测和控制，复制话题名。</p><b>打开接口清单　→</b></a>
+</div>
+<h2 id="flight"><span>04</span>仿真与实机共用飞行算法</h2>
+<div class="quick">
+<a class="card" href="#setup"><b>准备 PX4 SITL →</b><p>安装或复用 PX4、Agent 和消息包。</p></a>
+<a class="card" href="#px4"><b>ROS 2 共用节点 →</b><p>切换 sim 和 real，核对飞控与传感器输入。</p></a>
+<a class="card" href="#mavros"><b>ROS 1 MAVROS →</b><p>连接 Classic 飞控，确认心跳和局部位姿。</p></a>
 </div>
 <p class="jump"><a href="../青岚仿真指南.html#launchPicker">按地图生成启动命令</a><a href="../青岚仿真指南.html#world">按坐标放置模型</a><a href="ROS_COMPAT.md">跨版本通信</a></p>
 </section>
@@ -220,8 +226,20 @@ dialog::backdrop{background:#0d253861}
 <section id="dev" class="manual"><div class="crumb">03　/　双版本实验<a href="ROS_DEVELOPMENT.md">Markdown 原文 ↗</a></div>
 {{dev}}
 </section>
+<section id="px4" class="manual"><div class="crumb">04　/　PX4 · 共用节点<a href="PX4_IO.md">Markdown 原文 ↗</a></div>
+<p class="jump"><a href="#setup">ROS 2 安装</a><a href="#mavros">ROS 1 MAVROS</a><a href="#topics">话题查询</a></p>
+{{px4}}
+</section>
+<section id="setup" class="manual"><div class="crumb">04　/　PX4 · 安装<a href="PX4_SETUP.md">Markdown 原文 ↗</a></div>
+<p class="jump"><a href="#px4">ROS 2 共用节点</a><a href="#mavros">ROS 1 MAVROS</a></p>
+{{setup}}
+</section>
+<section id="mavros" class="manual"><div class="crumb">04　/　PX4 · MAVROS<a href="PX4_MAVROS.md">Markdown 原文 ↗</a></div>
+<p class="jump"><a href="#ros1">ROS 1 启动</a><a href="#px4">ROS 2 共用节点</a></p>
+{{mavros}}
+</section>
 <section id="topics">
-<div class="crumb">04　/　默认配置<a href="../tools/ros_interfaces.py">清单生成器 ↗</a></div>
+<div class="crumb">05　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
 <h1>按机型查话题</h1>
 <p>方向从算法节点的角度读取。订阅仿真观测，发布控制目标。点击话题名即可复制。清单来自工程默认配置，实际连接请用下方命令确认。</p>
 <div class="filter">
@@ -233,8 +251,12 @@ dialog::backdrop{background:#0d253861}
 <div id="hits" role="status"></div>
 <div class="scroll" id="topicRows"><table><thead><tr><th>方向</th><th>话题 / 参考帧</th><th>ROS 1 与 ROS 2 消息类型</th></tr></thead><tbody id="rows"></tbody></table></div>
 <h2 id="inspect">核对本机配置</h2>
-<p>在工程根目录离线运行。换过地面传感器时，在命令末尾加上与启动器相同的 <code>--config</code> 参数。<code>--control</code> 仅列出控制入口，不会发送消息。</p>
+<p>下方命令列出仿真接口。更换地面传感器时加上与启动器相同的 <code>--config</code> 参数。<code>--control</code> 追加底盘、关节或云台输入，不含飞控指令。</p>
 <pre data-lang="bash"><code id="offline"></code></pre>
+<div id="flightCheck" hidden>
+<p>飞控另行接入。表中列出算法侧基础名，实际名称还受命名空间、消息版本和载荷映射影响。以下命令预览 <a href="#px4">ROS 2 接口</a>，去掉 <code>--dry-run</code> 才会检查实时数据。实机改用 <code>real</code>。ROS 1 见 <a href="#mavros">MAVROS 状态检查</a>。</p>
+<pre data-lang="bash"><code id="flightPreview"></code></pre>
+</div>
 <p>启动对应模型后，以下命令任选其一，检查该模型的位姿发布端。清单中的跨版本方向仅供网关配置使用。</p>
 <pre data-lang="bash"><code id="online1"></code></pre>
 <pre data-lang="bash"><code id="online2"></code></pre>
@@ -250,7 +272,7 @@ dialog::backdrop{background:#0d253861}
 const $=id=>document.getElementById(id);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const ports=JSON.parse($('ports').textContent);
-const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',topics:'话题查询'};
+const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',topics:'话题查询'};
 function el(tag,txt,cls){
  const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;
 }
@@ -270,7 +292,7 @@ all('pre[data-lang]').forEach(pre=>{
  const btn=el('button','复制本段','copy');
  btn.onclick=()=>copy(code.textContent);
  const lines=code.textContent.trim().split('\n');
- const alternatives=lines.length>1&&lines.every(line=>/^(?:python3 run\.py |python3 tools\/keyboard\.py |"\$ISAAC\/python\.sh" run_isaac\.py )/.test(line));
+ const alternatives=lines.length>1&&lines.every(line=>/^(?:python3 run\.py |python3 tools\/(?:keyboard|px4_io)\.py |"\$ISAAC\/python\.sh" run_isaac\.py )/.test(line));
  bar.append(el('span',pre.dataset.lang.toUpperCase()));
  if(alternatives){
   bar.append(el('span','任选一行，点击复制'));code.replaceChildren();code.className='alternatives';
@@ -293,10 +315,14 @@ const notes={
  offroad:'越野车按本车轴距和轮距分配转角与轮速。默认顶置多线雷达只提供 points。',
  humanoid:'26 个关节按名字配对，位置目标使用弧度。需要另接平衡与步态策略。',
  quadruped:'12 个关节按名字配对，未更新的关节保持原目标。步态由外部策略计算。',
- quad:'飞机运动由 PX4 控制。标有“可选”的输出需要开启降落板识别器。识别结果只用于观测。',
- plane:'发布指令只控制云台，单位 rad。飞机运动由 PX4 控制。Harmonic 的 gimbal.py 单独使用度。'
+ quad:'降落板观测需要识别器。PX4 原生话题、MAVROS 和自定义状态按接入方式选择，仿真真值仅用于对照。',
+ plane:'云台角度话题使用 rad，gimbal.py 接受度。PX4 话题是否可用取决于固件与机型，列出接口不代表固定翼支持全部目标类型。'
 };
 function describe(path,group){
+ if(group==='px4_cmd')return 'PX4 · DDS 飞控输入';
+ if(group==='px4_state')return 'PX4 · DDS 飞控输出';
+ if(group==='mavros')return 'MAVROS · 可选状态';
+ if(group==='extra')return '外部状态 · 需已有发布节点';
  if(group==='pad')return '可选 · 降落板识别';
  const name=path.split('/').pop();
  const map={clock:'仿真时钟',tf:'动态变换',tf_static:'静态外参',map_pose:'地图位姿真值',odom:'里程计',imu:'惯性测量',cmd_vel:'车速与横摆角速度',joint_states:'关节反馈',joint_targets:'关节位置目标',pitch_cmd:'云台俯仰角',yaw_cmd:'云台偏航角',image:'相机图像',depth_image:'相机深度图',camera_info:'相机内参',scan:'激光扫描',detections:'毫米波检测',points:path.includes('/camera/')?'相机深度点云':'激光点云'};
@@ -308,7 +334,7 @@ function renderTopics(){
  $('rows').replaceChildren();
  let n=0;
  for(const [path,a,b,group,frame] of ports[k].rows){
-  const tx=group==='command', desc=describe(path,group);
+  const tx=group==='command'||group==='px4_cmd', desc=describe(path,group);
   if(dir&&dir!==(tx?'tx':'rx'))continue;
   if(![path,a,b,frame,desc].join(' ').toLowerCase().includes(term))continue;
   const tr=el('tr',''),d=tr.insertCell(),p=tr.insertCell(),t=tr.insertCell();
@@ -316,12 +342,15 @@ function renderTopics(){
   const btn=el('button',path);btn.title='复制话题名';btn.onclick=()=>copy(path);
   p.append(btn,el('small',desc+(frame?'　·　'+frame:'')));
   for(const [label,type] of [['ROS 1',a],['ROS 2',b]]){
+   if(!type)continue;
    const row=el('small',label+'　');row.append(el('code',type));t.append(row);
   }
   $('rows').append(tr);n++;
  }
  $('hits').textContent=n?'显示 '+n+' / '+ports[k].rows.length+' 个接口':'未找到匹配项，请调整筛选条件。';
  $('topicNote').textContent=notes[k];
+ $('flightCheck').hidden=!['quad','plane'].includes(k);
+ $('flightPreview').textContent='python3 tools/px4_io.py sim '+k+' --dry-run';
  $('offline').textContent='python3 tools/ros_interfaces.py '+k+' --sensors '+(k==='quad'?'--pad':'--control');
  $('online1').textContent='rostopic info /'+k+'/map_pose';
  $('online2').textContent='ros2 topic info /'+k+'/map_pose -v';
@@ -342,7 +371,7 @@ function navigate(){
  current=panel?panel.id:'home';
  Object.keys(titles).forEach(k=>$(k).hidden=k!==current);
  all('nav a').forEach(a=>{
-  if(a.hash==='#'+current){a.setAttribute('aria-current','page');if(a.offsetParent){const n=a.parentElement;n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2}}
+  if(a.hash==='#'+(['setup','mavros'].includes(current)?'px4':current)){a.setAttribute('aria-current','page');if(a.offsetParent){const n=a.parentElement;n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2}}
   else a.removeAttribute('aria-current');
  });
  document.title=titles[current]+' · 青岚 ROS 使用手册';
@@ -359,8 +388,9 @@ function navigate(){
 window.addEventListener('hashchange',navigate);window.addEventListener('scroll',activeSection,{passive:true});
 $('jump').onchange=()=>location.hash=$('jump').value;
 const index=[];
-for(const k of ['ros1','ros2','dev']){
- let part,serial=0;
+for(const section of all('main section.manual')){
+ const k=section.id;
+ let part=section.querySelector('h1'),serial=0;
  for(const e of all('h2,h3,h4,p,li,tr,pre,blockquote',$(k))){
   if(e.matches('h2,h3,h4'))part=e;
   if(!part)continue;

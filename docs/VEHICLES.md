@@ -1,6 +1,6 @@
 # 青岚 · Gazebo 与 Isaac Sim 双平台仿真
 
-> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Humble / Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
 >
 > 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
@@ -80,7 +80,7 @@ python3 run.py dock --start check --pad-distance 1.0 --pad-reader
 
 按模型的水平零位检查，画面上缘低于桨叶完整旋转包络，余量约 2.5 mm。相机朝向侧后方时，机体或起落架仍可能入画。云台全行程的平地离地间隙约 10 mm，适合平整跑道。查看 [三维图册](previews/Fleet_3D.html) 的“机鼻侧视”可对照镜头光轴和桨叶扫掠区域。
 
-**图形控制。** 在两个终端分别加载 ROS 2 Jazzy 环境。第一个终端运行 `python3 run.py plane --ros`。第二个终端运行 `python3 tools/gimbal_view.py`。实时窗口使用支持图形显示的 OpenCV，拖动两条滑杆调节角度，水平条 120 为正前方，越大越向左。R 回正，V 正下视，Esc 退出。状态栏显示关节反馈，`nan` 表示尚无反馈。离线网页的滑杆仅用于几何预览。
+**图形控制。** 在两个终端分别加载同一 ROS 2 环境。第一个终端运行 `python3 run.py plane --ros`。第二个终端运行 `python3 tools/gimbal_view.py`。实时窗口使用支持图形显示的 OpenCV，拖动两条滑杆调节角度，水平条 120 为正前方，越大越向左。R 回正，V 正下视，Esc 退出。状态栏显示关节反馈，`nan` 表示尚无反馈。离线网页的滑杆仅用于几何预览。
 
 **命令行控制。** [gimbal.py](../tools/gimbal.py) 使用 Gazebo Transport，无需 ROS 2。可先用 `python3 run.py plane --gazebo-only` 做地面检查，再在相同 Gazebo 环境执行以下命令。脚本参数采用度，只修改指定轴，越界会拒绝。
 
@@ -103,7 +103,7 @@ gz topic -e -t /plane/gimbal/joint_states -n 1
 
 ## 1　第一次运行
 
-使用 Ubuntu 24.04、系统 Python 3.12、Gazebo Harmonic（gz-sim 8）。六款地面模型默认接入 ROS 2 Jazzy。飞行器使用本机编译的 PX4 SITL，按 PX4 v1.16 的 Gazebo 机型编号配置。另需本机有图形环境或可用的离屏渲染驱动。下方命令均在工程根目录执行。
+下方示例使用 Ubuntu 24.04、系统 Python 3.12、ROS 2 Jazzy 与 Gazebo Harmonic（gz-sim 8）。Ubuntu 22.04 使用 Humble、系统 Python 3.10、`python3-tomli` 和 `ros-humble-ros-gzharmonic`，依赖及环境加载见 [ROS 2 手册](ROS2.md)。飞行器使用本机编译的 PX4 SITL，按 PX4 v1.16 的 Gazebo 机型编号配置。另需本机有图形环境或可用的离屏渲染驱动。下方命令均在工程根目录执行。
 
 ### 双轮差速车
 
@@ -141,7 +141,9 @@ ros2 topic echo /car/radar/front/detections --once --no-arr
 
 ### 四旋翼与固定翼
 
-工程不包含 PX4 可执行文件。按 [PX4 开发环境说明](https://docs.px4.io/v1.16/en/dev_setup/dev_env_linux_ubuntu.html) 准备好支持 Gazebo 的环境和带子模块的 PX4 源码。首次构建时执行下列命令。已有构建时只需指定路径。
+工程提供[独立安装助手](PX4_SETUP.md)，下载和构建在工程外完成。使用助手时先加载生成的 `setup.bash`，再执行 `python3 run.py quad --ros --dds` 或 `python3 run.py plane --ros --dds`。已有外部 Agent 时去掉 `--dds`。ROS 1 的 Classic 机型按 [MAVROS 指南](PX4_MAVROS.md) 单独准备。
+
+**手动编译方式**适用于已有源码的用户。按 [PX4 开发环境说明](https://docs.px4.io/v1.16/en/dev_setup/dev_env_linux_ubuntu.html) 准备好支持 Gazebo 的环境和带子模块的 PX4 源码。首次构建时执行下列命令。已有构建时只需指定路径。
 
 ```bash
 export PX4_HOME="$HOME/PX4-Autopilot"
@@ -152,12 +154,12 @@ python3 run.py quad --px4 "$PX4_HOME"
 退出四旋翼仿真后启动固定翼。
 
 ```bash
-python3 run.py plane --px4 "$HOME/PX4-Autopilot"
+python3 run.py plane --px4 "$PX4_HOME"
 ```
 
 [run.py](../run.py) 先将自建模型载入地图，等到 Gazebo 广告 IMU、卫星定位和气压计话题，再启动本地 `build/px4_sitl_default/bin/px4`。命令行保留 PX4 控制台。可在出现的 `pxh>` 提示符检查 `commander status`、`listener vehicle_attitude` 和 `listener vehicle_local_position`。用 QGroundControl 连接仿真飞控并确认机型、估计状态和健康检查。启动器不会自动解锁、滑跑或起飞。检查完成可以在 PX4 控制台执行 `shutdown`，也可在原终端按 Ctrl+C 关闭本次仿真。
 
-启动时使用 `PX4_GZ_STANDALONE=1`、`PX4_SIMULATOR=gz` 和实际 SDF 世界名 `PX4_GZ_WORLD`。机型由 `PX4_SYS_AUTOSTART` 选择，`PX4_GZ_MODEL_NAME` 绑定已存在的同名模型。启动器在子进程里清除旧的生成模型变量，避免重复生成。无需手动再启动 `make px4_sitl gz_x500` 或 `make px4_sitl gz_rc_cessna`。飞行器通过 PX4 自带的 gz_bridge 通信，飞行控制本身不依赖 ROS 2。PX4 的 ROS 2 DDS 数据发布需另行配置。
+启动时使用 `PX4_GZ_STANDALONE=1`、`PX4_SIMULATOR=gz` 和实际 SDF 世界名 `PX4_GZ_WORLD`。机型由 `PX4_SYS_AUTOSTART` 选择，`PX4_GZ_MODEL_NAME` 绑定已存在的同名模型。启动器在子进程里清除旧的生成模型变量，避免重复生成。无需手动再启动 `make px4_sitl gz_x500` 或 `make px4_sitl gz_rc_cessna`。飞行器通过 PX4 自带的 gz_bridge 通信，飞行控制本身不依赖 ROS 2。需要 ROS 2 飞控话题时可加 `--dds`，详见[共用算法指南](PX4_IO.md)。
 
 ### 只检查模型
 

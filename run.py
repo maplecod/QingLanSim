@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -40,6 +41,24 @@ def check_px4(root, kind):
     return executable
 
 
+def dds_command(env):
+    """只启动属于本次 SITL 的 Agent。已有外部 Agent 时省略 --dds。"""
+    exe = shutil.which('MicroXRCEAgent') or shutil.which('micro-xrce-dds-agent')
+    if not exe:
+        raise RuntimeError('找不到 MicroXRCEAgent。请加载 tools/px4_setup.py 生成的环境，'
+                           '或先自行运行 Agent 并去掉 --dds。')
+    raw = env.get('PX4_UXRCE_DDS_PORT') or '8888'
+    if not raw.isascii() or not raw.isdecimal() or not 1 <= int(raw) <= 65535:
+        raise ValueError('PX4_UXRCE_DDS_PORT 必须是 1 至 65535 的 UDP 端口')
+    port = int(raw)
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.bind(('0.0.0.0', port))
+    except OSError as exc:
+        raise RuntimeError(f'无法绑定 UDP {port}。已有 Agent 时去掉 --dds。{exc}') from exc
+    return [exe, 'udp4', '-p', str(port)]
+
+
 def bridge_command(folder):
     try:
         import rclpy, tf2_ros, numpy
@@ -49,7 +68,7 @@ def bridge_command(folder):
         from geometry_msgs.msg import Twist
         prefix = get_package_prefix('ros_gz_bridge')
     except (ImportError, LookupError) as err:
-        raise RuntimeError(f'请加载 /opt/ros/jazzy/setup.bash，确认 ros_gz_bridge、tf2_ros 和 numpy 已安装。{err}') from err
+        raise RuntimeError(f'请加载 Humble 或 Jazzy 环境，确认已安装适用于 Harmonic 的 ros_gz_bridge、tf2_ros 和 numpy。{err}') from err
     exe = Path(prefix) / 'lib/ros_gz_bridge/parameter_bridge'
     if not exe.is_file():
         raise RuntimeError(f'找不到 ROS 2 桥接程序 {exe}')
@@ -177,6 +196,7 @@ def launch(args, folder):
     resources = [str(source.parent), str(ROOT / 'models'), env.get('GZ_SIM_RESOURCE_PATH', '')]
     env['GZ_SIM_RESOURCE_PATH'] = os.pathsep.join(filter(None, resources))
     env['PYTHONDONTWRITEBYTECODE'] = '1'
+    agent = dds_command(env) if need_px4 and getattr(args, 'dds', False) else None
     children = []
 
     def start(label, argv, cwd=ROOT, settings=env, console=False):
@@ -202,6 +222,9 @@ def launch(args, folder):
             start('QR', [sys.executable, str(ROOT / 'tools/read_pad.py')])
         if need_px4:
             wait_sensors(gz, env, NAME[aircraft], world, args.timeout)
+            if agent:
+                print(f'启动 PX4 DDS Agent，UDP {agent[-1]}，ROS_DOMAIN_ID={env.get("ROS_DOMAIN_ID", "0")}', flush=True)
+                start('MicroXRCEAgent', agent)
             print('已发现 IMU、气压计和卫星定位话题，正在启动 PX4。默认保持未解锁。', flush=True)
             start('PX4', [str(executable)], cwd=px4,
                   settings=px4_env(env, aircraft, world), console=True)
@@ -225,6 +248,9 @@ def main(argv=None):
     ap.add_argument('--ros1', action='store_true', help='使用 ROS 1 Noetic + Gazebo Classic 11，自动启用原生话题')
     ap.add_argument('--rviz', action='store_true', help='Classic 同时打开 RViz 1，按当前传感器配置生成显示项')
     ap.add_argument('--no-px4', action='store_true', help='Classic 飞行器地面传感器试验，不启动 PX4、动力和飞行控制')
+    ap.add_argument('--dds', action='store_true', help='为 PX4 SITL 启动 ROS 2 DDS Agent，默认 UDP 8888。载荷另加 --ros')
+    ap.add_argument('--mavros', action='store_true', help='在 --ros1 飞行仿真中同时启动 MAVROS')
+    ap.add_argument('--fcu-url', help='覆盖 --mavros 的 SITL 连接地址')
     ap.add_argument('--ros', action='store_true',help='开启机载传感器 ROS 2 桥接，dock 运行车辆时自动开启')
     ap.add_argument('--qr','--pad-reader', action='store_true',help='启动四旋翼双尺度标记识别及 ROS 2 桥接')
     ap.add_argument('--pad-distance', type=float, help='仅用于 dock --start check，下视镜头至板面距离 0.1 到 15 米')
@@ -263,6 +289,13 @@ def main(argv=None):
         ap.error('--rviz 需要 --ros1 动态载具及图形环境')
     if args.no_px4 and (not args.ros1 or args.kind not in ('quad','plane','dock')):
         ap.error('--no-px4 仅适用于 --ros1 quad/plane/dock')
+    flight = args.kind in ('quad', 'plane', 'dock') and args.start != 'check'
+    if args.dds and (args.ros1 or args.gazebo_only or not flight):
+        ap.error('--dds 需要启用 PX4 的 Harmonic 飞行仿真，支持 quad、plane 和动态 dock')
+    if args.mavros and (not args.ros1 or args.no_px4 or not flight):
+        ap.error('--mavros 需要启用 PX4 的 --ros1 飞行仿真，支持 quad、plane 和动态 dock')
+    if args.fcu_url is not None and not args.mavros:
+        ap.error('--fcu-url 需要 --mavros')
     resolve_arguments(ap,args)
     if args.site:
         from terrain.sites import select

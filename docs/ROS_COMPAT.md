@@ -2,11 +2,12 @@
 
 [工程首页](../README.md) · [双平台启动](DUAL_SIM.md) · [规划与控制](PLANNING.md) · [地图坐标](COORDINATES.md) · [接口清单工具](../tools/ros_interfaces.py)
 
-日常使用可查[双版本使用手册](ROS_USAGE.html)、[ROS 1 Noetic](ROS1.md) 或 [ROS 2 Jazzy](ROS2.md)。 本工程提供两个独立的 Gazebo 运行入口。以下跨版本桥的设计只适用于需要连接现有 ROS 2 仿真机的情况。Noetic 本机运行 Classic 时无需部署网关。
+日常使用可查[双版本使用手册](ROS_USAGE.html)、[ROS 1 Noetic](ROS1.md) 或 [ROS 2 Humble / Jazzy](ROS2.md)。本工程提供两个独立的 Gazebo 运行入口。以下跨版本桥的设计只适用于需要连接现有 ROS 2 仿真机的情况。Noetic 本机运行 Classic 时无需部署网关。
 
 | 系统 | 运行入口 | 通信链路 |
 |---|---|---|
 | Ubuntu 20.04、Noetic、Gazebo 11 | `python3 run.py rover --ros1` | Classic 插件与 rospy 原生 ROS 1 |
+| Ubuntu 22.04、Humble、Gazebo Harmonic | `python3 run.py rover` | `ros-humble-ros-gzharmonic` 和 rclpy |
 | Ubuntu 24.04、Jazzy、Gazebo Harmonic | `python3 run.py rover` | ros_gz_bridge 和 rclpy |
 | Isaac Sim 5.1 | `run_isaac.py` 的 `--ros` | Isaac ROS 2 适配器 |
 | ROS 1 规划器跨机连接 ROS 2 仿真 | 下文第 5 节 | 仍需单独部署跨版本网关 |
@@ -19,7 +20,7 @@
 | 两端都要运行同一套规划算法 | 纯算法接收数值结构，ROS 1 和 ROS 2 各自负责消息读写。每台车只启用一个控制源 | 新增两套薄节点，共用轨迹跟踪、约束和坐标计算 |
 | 运行环境完全不能有 ROS 2 | 使用已实现的原生 Classic 后端 | 见第 6 节。Isaac 原生 ROS 1 未实现 |
 
-ROS 2 主机面向 **Ubuntu 24.04 + Jazzy + Gazebo Harmonic**。Isaac Sim 5.1 的现有入口加载 `isaacsim.ros2.bridge`。Noetic 已于 2025-05-31 结束官方支持，官方 `ros1_bridge` 不支持在 Ubuntu 24.04 上直接搭建。Ubuntu 22.04 上的 ROS 1 方案也只受部分支持，并需源码构建。
+Gazebo Harmonic 可搭配 Ubuntu 22.04 的 Humble 或 24.04 的 Jazzy。Humble 的默认桥适配 Fortress，按 [ROS 2 安装说明](ROS2.md) 选择 Harmonic 桥。Isaac Sim 5.1 的现有入口加载 `isaacsim.ros2.bridge`。Noetic 已于 2025-05-31 结束官方支持，官方 `ros1_bridge` 不支持在 Ubuntu 24.04 上直接搭建。Ubuntu 22.04 上的 ROS 1 方案也只受部分支持，并需源码构建。
 
 ### 可选的跨版本部署
 
@@ -123,9 +124,9 @@ python3 tools/ros_interfaces.py plane --sensors --control
 
 ### 两架飞机怎样执行
 
-[run.py](../run.py) 中 `px4_env`、`wait_sensors`、`launch` 负责 PX4 SITL 和 Gazebo 接入。`--ros` 打开感知和位姿接口，工程没有因为这个参数就自动建立 `/fmu/*` 或 Offboard 控制。
+[run.py](../run.py) 中 `px4_env`、`wait_sensors`、`launch` 负责 PX4 SITL 和 Gazebo 接入。`--ros` 打开感知和位姿接口，`--dds` 启动飞控 Agent。已有通信节点时可复用原状态话题，详见[共用算法指南](PX4_IO.md)。开启通信不会自动进入 Offboard。
 
-- 已有 ROS 2 飞控管理节点时，保留该节点；旧算法只向唯一的飞行管理端提供规划结果。若旧算法本来使用 ROS 1 MAVROS，可以单独评估 MAVLink 接入。两条路径只能选一个负责下发飞行目标。
+- 已有 ROS 2 飞控管理节点时，保留该节点。旧算法只向唯一的飞行管理端提供规划结果。使用 ROS 1 MAVROS 时可以用 [MAVROS 联合启动](PX4_MAVROS.md) 启动。两条路径只能选一个负责下发飞行目标。
 - 验证 PX4 局部原点、位置和机体坐标系、空速单位、时基。`map_pose` 用 ENU，PX4 原生接口常用 NED / FRD。MAVROS 已转换的量不得再次交换坐标轴。固定翼的位置目标与空速目标分别验收。
 - [飞行镜像](../isaac/flight_link.py) 用本机 UDP 同步位姿。按[双平台指南](DUAL_SIM.md)由 Gazebo 和 PX4 解算、Isaac 输出观测。镜像时避免 Gazebo 端再次开启全量 ROS 感知。固定翼需要云台反馈时另用 [mirror_gimbal.yaml](../config/mirror_gimbal.yaml) 的三条接口。每个 ROS 图只有一个有效时钟源。
 

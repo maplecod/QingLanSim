@@ -1,10 +1,10 @@
 # 青岚 · ROS 1 Noetic 与 Gazebo Classic 11 使用手册
 
-[双版本使用手册](ROS_USAGE.html) · [ROS 2](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+[双版本使用手册](ROS_USAGE.html) · [ROS 2](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md) · [PX4 与 MAVROS](PX4_MAVROS.md)
 
 [工程首页](../README.md) · [交互式启动指南](../青岚仿真指南.html) · [地图与起点](MAP.md) · [坐标约定](COORDINATES.md) · [代码入口](../ros1/classic.py)
 
-在 Ubuntu 20.04 上，**只安装 ROS 1 的机器可以独立完成本章的仿真**。先把完整工程保存在本地，命令均从包含 `run.py` 的根目录执行。使用系统 Python 3.8，另开终端时重新加载 Noetic 环境。
+本章适用于 **Ubuntu 20.04、ROS 1 Noetic、Gazebo Classic 11** 和系统 Python 3.8。先把完整工程保存在本地，命令均从包含 `run.py` 的根目录执行。另开终端时重新加载 Noetic 环境。Ubuntu 22.04 + Humble 或 24.04 + Jazzy 的运行方式见 [ROS 2 手册](ROS2.md)。
 
 | 目的 | 从哪里开始 | 怎么判断成功 |
 |---|---|---|
@@ -112,7 +112,9 @@ rostopic hz /rover/lidar/top/scan
 python3 -m ros1.check rover --timeout 60
 ```
 
-期望仿真时间参数为 `true`、机型为 `rover`，节点中至少有 `/qinglan_ground` 和 `/qinglan_frames`。`/clock` 应有且只有一个发布者，两次读取的数值应增加。默认差速车顶雷达配置为 10 Hz，空场中没有近距离命中也可能正常。检查程序验证消息类型、字段、坐标系、有效时间戳和静态外参，成功时显示通过的观测话题数。通过只读检查后再试运动。
+期望仿真时间参数为 `true`、机型为 `rover`，节点中至少有 `/qinglan_ground` 和 `/qinglan_frames`。`/clock` 应有且只有一个发布者，两次读取的数值应增加。默认差速车顶雷达配置为 10 Hz，空场中没有近距离命中也可能正常。检查程序核对消息类型、字段、坐标系、时间戳和清单中的静态外参，成功时显示通过的观测话题数。通过只读检查后再试运动。
+
+`ros1.check` 默认按墙钟等待 30 秒。示例的 `--timeout 60` 把观测等待延长到 60 秒。动态观测至少需收到两个不同且递增的时间戳，静态外参按帧名核对。检查不测量传感器精度或保证达到配置频率。启动器 `run.py --timeout` 用于另一套 Harmonic 飞行后端，不改变 Classic 的验收时限。
 
 ### RViz 如何看实测数据
 
@@ -288,7 +290,9 @@ rostopic pub -1 /humanoid/joint_targets sensor_msgs/JointState '{name: [neck_yaw
 
 相机内参读取 ROS 1 `CameraInfo.K` 和 `D`。读取深度图先检查 `encoding` 与 `step`，本工程投影逻辑将 `32FC1` 解释为米、`16UC1` 或 `mono16` 解释为毫米。光学坐标系为右、下、前。将点变换到机体或地图系时应使用采样时刻的 TF。毫米波输出可通过 `PointCloud2.fields` 核对 `x, y, z, range, azimuth, elevation, radial_velocity, snr`。如果视场内没有目标，收到空点云也可能正常。
 
-Classic 的 CPU 射线与碰撞几何相交。四轮车默认还提供合并后的 `/car/lidar/top/scan` 与 `/car/lidar/top/points`，两路扫描时间差最多 2 ms。合并数据的原点是虚拟帧，做射线清空时请使用各自的原始扫描。毫米波为检测级近似模型，未模拟多径与真实电磁传播。
+Classic 的 CPU 射线与碰撞几何相交。[激光插件](../ros1/src/ray_sensor.cpp)按订阅需要发布原始点云，每点含 `x, y, z` 三个 `FLOAT32` 字段，共 12 字节。无效距离对应的坐标为 NaN。每帧共用一个 `header.stamp`，没有 `intensity`、`ring` 或逐点时间字段。算法依赖这些字段时，应先核对实机消息，再决定如何适配。仅重映射话题名无法补齐字段。
+
+巡检车 `car` 默认还提供合并后的 `/car/lidar/top/scan` 与 `/car/lidar/top/points`，两路扫描时间差最多 2 ms。合并数据的原点是虚拟帧，做射线清空时请使用各自的原始扫描。毫米波为检测级近似模型，未模拟多径与真实电磁传播。
 
 ## 5. 飞机、云台和降落板
 
@@ -358,6 +362,8 @@ rostopic echo -n 1 /quad/landing/pose
 
 推荐用已有的 PX4 v1.15 系列 Classic 源码树，例如 v1.15.4，含对应子模块、SITL 编译依赖和 Gazebo Classic 插件。以下假定源码位于 `$HOME/PX4-Autopilot`。通过 `make -C` 指定 PX4 工程目录，`DONT_RUN=1` 只构建。若原来只有新 Gazebo 的 `gz_x500` 构建，需另建 Classic 目标。
 
+启动器依次采用 `--px4`、环境变量 `PX4_HOME`、`~/PX4-Autopilot`。同时保留多套 PX4 时，用 `--px4` 明确指定 Classic 源码根目录。[ROS 2 安装助手](PX4_SETUP.md) 不构建这里的 Classic 插件。`--ros1` 不能与 `--ros`、`--dds` 或 `--gazebo-only` 同用。
+
 ```bash
 # 从工程根目录调用 PX4 的 Makefile
 DONT_RUN=1 make -C "$HOME/PX4-Autopilot" px4_sitl_default gazebo-classic
@@ -375,7 +381,8 @@ DONT_RUN=1 make -C "$HOME/PX4-Autopilot" px4_sitl_default gazebo-classic_plane
 
 - `beside` 把四旋翼放在车旁，`pad` 放在车顶。`--no-px4` 可以只看被动物理、感知和车控，飞行器不会自主悬停。`check` 固定两机并禁用车控。
 - 飞行动力和控制通道基于本地 PX4 Classic 的 iris 或 plane，载荷、外形、碰撞与安装位姿来自青岚。与原 Harmonic 机型的质量和飞行响应可能不同。验收时单独确认舵面、转速、传感器、姿态和空速响应。
-- 单机 SITL 实例 0 使用默认 MAVLink TCP 4560，启动脚本以后台模式运行 PX4。首次验证请在 QGroundControl 中检查心跳与传感器，保持未解锁。需要 ROS 1 飞控状态或目标接口时可另接 MAVROS。当前入口不自动启动 MAVROS、解锁或发飞行指令，也没有给飞机添加车辆式 `cmd_vel`。
+- Gazebo 与单机 SITL 实例 0 使用 TCP 4560。首次验证请在 QGroundControl 中检查心跳与传感器，保持未解锁。需要飞控话题时可用 `python3 run.py plane --ros1 --mavros`，通过独立的 UDP 链路连接飞控。已有外部 MAVROS 时省略 `--mavros`。启动器不会发飞行指令。详见 [MAVROS 安装、端口与实机复用](PX4_MAVROS.md)。
+- `python3 -m ros1.check plane` 和 `python3 -m ros1.check quad` 检查仿真位姿、时钟、动态 TF 及机载观测，不检查 MAVROS 或降落板识别结果。验收程序不接受 `dock` 参数。车机联合时按上文话题分开检查车辆、四旋翼和识别结果。飞控连接另看 `rostopic echo -n 1 /mavros/state` 中的 `connected`，再核对 `rostopic hz /mavros/local_position/pose`。
 - 只在仿真环境使用本指南。避免在同一 ROS Master 上同时接入实体车、实体飞控或重复的控制节点。
 
 ## 6. 录包回放、场景导出与故障定位
@@ -441,7 +448,9 @@ roslaunch output/noetic_rover/classic.launch
 python3 -m unittest discover -s tests -p 'test_classic*.py'
 ```
 
-导出目录包含 `sim.world`、`classic.launch`、`coordinates.json`，动态地面模型另有 `devices.json`，单机和联合模式还生成 `sensors.rviz`。`--generate-only` 不启动 ROS 或 Gazebo。跨电脑移动工程后请在新路径重新生成。正常启动使用临时目录，关闭后自动清理。全库重建和原 ROS 2 文档中的 `workspace.py` 仍面向 Python 3.11+，Noetic 日常运行无需重建全库。
+导出目录包含 `sim.world`、`classic.launch`、`coordinates.json`，动态地面模型另有 `devices.json`，单机和联合模式还生成 `sensors.rviz`。`--generate-only` 不启动 ROS 或 Gazebo。单独的 `gz sdf -k` 需要本机安装 Classic 命令行工具。跨电脑移动工程后请在新路径重新生成。正常启动使用临时目录，关闭后自动清理。全库重建工具 `workspace.py` 需要 Python 3.11+，Noetic 日常运行无需重建全库。
+
+未构建 PX4 时，飞行器可加 `--no-px4` 导出载荷，或用 `dock --start check` 导出静态验码场景。导出启用飞控的模型时仍会检查本地 PX4 构建产物。离线单元测试使用简化的 PX4 模型与包查询替身，无需编译 PX4。具体范围见 [MAVROS 离线检查](PX4_MAVROS.md)。
 
 ### 从现象定位问题
 

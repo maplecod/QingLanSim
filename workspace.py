@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 INPUTS = (
     "*.py", "*.md", "fleet/*.py", "qinglan_frames/*.py", "qinglan_io/*.py", "qinglan_rover/*.py", "isaac/*.py",
     "terrain/*.py", "terrain/*.template", "terrain/base/*.py", "terrain/base/*.template",
-    "tools/*.py", "tools/*.template", "tests/*.py", "config/*.toml",
+    "tools/*.py", "tools/*.template", "tests/*.py", "config/*.toml", "config/px4_io.json",
     "worlds/bench.sdf", "ros2/launch/*.py", "package.xml", "setup.cfg", "ros2/resource/*",
     "docs/*.md", "docs/images/*.jpg", "docs/images/Pad_Render.png", "青岚仿真指南.html",
     "ros1/*.py", "ros1/*.sh", "ros1/*.xml", "ros1/CMakeLists.txt", "ros1/src/*.cpp",

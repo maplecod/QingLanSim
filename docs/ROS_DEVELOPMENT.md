@@ -1,8 +1,8 @@
 # 把自己的算法接入青岚仿真
 
-[双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [按机型查话题](ROS_USAGE.html#topics) · [坐标与 TF](COORDINATES.md)
+[双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Humble / Jazzy](ROS2.md) · [按机型查话题](ROS_USAGE.html#topics) · [坐标与 TF](COORDINATES.md)
 
-建议先用一台车验证数据和坐标，再接入自己的跟踪器。第一次只读，第二次用项目自带的短距离试车工具，最后把控制权交给自己的程序。所有命令都从含 `run.py` 的工程根目录执行。每个终端单独加载相应环境，ROS 1 与 ROS 2 分开运行。
+建议先用一台车验证数据和坐标，再接入自己的跟踪器。第一次只读，第二次用项目自带的短距离试车工具，最后把控制权交给自己的程序。所有命令都从含 `run.py` 的工程根目录执行。每个终端单独加载相应环境，ROS 1 与 ROS 2 分开运行。系统 ROS 2 示例用 Jazzy，Ubuntu 22.04 按 [Humble 与 Harmonic 安装说明](ROS2.md) 准备依赖并改用 `source /opt/ros/humble/setup.bash`。
 
 ## 1. 按目标选择入口
 
@@ -51,7 +51,7 @@ export ROS_DOMAIN_ID=42
 python3 run.py car --world cave --site cave_spine
 ```
 
-终端 B 使用系统 Jazzy。手册示例统一使用 `ROS_DOMAIN_ID=42`，使用其他域时所有相关终端保持一致。下列命令读一帧，若长时间等待请用 Ctrl+C 退出并排查。
+终端 B 与终端 A 使用相同的 ROS 2 域。此处仿真示例使用 `ROS_DOMAIN_ID=42`，使用其他域时所有相关终端保持一致。下列命令读一帧，若长时间等待请用 Ctrl+C 退出并排查。
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -133,7 +133,7 @@ finally:
 PY
 ```
 
-两个例子都读取消息自身的时间戳。持续运行的算法应改成长期订阅，把最近有效的状态交给控制循环。ROS 1 通过启动文件设置 `/use_sim_time`。自己的 ROS 2 节点需要按节点启用 `use_sim_time:=true`，例如在支持 ROS 参数的程序末尾加 `--ros-args -p use_sim_time:=true`。仿真暂停时仍需使用单调墙钟检测断流。
+两个例子都读取消息自身的时间戳。持续运行的算法应改成长期订阅，把最近有效的状态交给控制循环。ROS 1 通过启动文件设置 `/use_sim_time`。跟随场景时钟的 ROS 2 定位节点可加 `--ros-args -p use_sim_time:=true`。PX4 共用入口默认使用 `use_sim_time:=false`，飞控与载荷融合前按[时钟说明](PX4_IO.md)核对时间戳。仿真暂停时仍需使用单调墙钟检测断流。
 
 ## 4. 从默认配置找到需要的传感器
 
@@ -147,7 +147,7 @@ python3 tools/ros_interfaces.py quad --sensors --pad
 python3 tools/ros_interfaces.py plane --sensors --control
 ```
 
-`--control` 显示车速、足式关节目标或固定翼云台输入，四旋翼飞行控制另走 PX4。`--pad` 列出识别器的可选结果。清单中的方向用于可选跨版本网关。编写本机算法时，按 **command 由算法发布，其余公开数据由算法订阅** 来接线。运行时还要看话题是否有发布者、数据是否持续更新。
+`--control` 显示车速、足式关节目标或固定翼云台输入，飞行控制另走 PX4。要查看共用飞控接口，可运行 `python3 tools/px4_io.py sim quad --dry-run`。`--pad` 列出识别器的可选结果。清单中的方向用于可选跨版本网关。编写本机算法时，按 **command 由算法发布，其余公开数据由算法订阅** 来接线。运行时还要看话题是否有发布者、数据是否持续更新。
 
 | 数据 | 建议读取字段 | 常见误用 |
 |---|---|---|
@@ -225,12 +225,13 @@ python3 tools/posture.py quadruped crouch --dry-run
 | 四旋翼上下感知 | `/quad/lidar/up/points`、`/quad/lidar/down/points` | 分别核对两部雷达坐标系和时间。项目不自动将点云转成飞控避障指令 |
 | 固定翼前视 | `/plane/gimbal/image`、`camera_info`、`joint_states`（同一前缀） | `/plane/gimbal/yaw_cmd` 与 `/plane/gimbal/pitch_cmd` 分别发布 Float64，单位 rad，正偏航向左、正俯仰向下 |
 | 双尺度标记 | `/quad/landing/image`、`camera_info`、识别器的 `visible`、`pose_valid`、`pose` | 只在同一时刻的位姿有效时用光学系相对量。先用静态验码，再接自主降落逻辑 |
-| 飞行规划 | `/quad/map_pose` 或 `/plane/map_pose` 作真值对照，实际状态来自飞控 | ROS 1 可另接 MAVROS，ROS 2 可另接匹配固件的 PX4 消息链路。机体飞行目标交给 PX4 |
+| 飞行规划 | `/quad/map_pose` 或 `/plane/map_pose` 作真值对照，实际状态来自飞控 | ROS 1 用 MAVROS。ROS 2 选 PX4 DDS 或已有飞控状态节点。机体飞行目标交给 PX4 |
 
 ### 先验证感知，再接飞控
 
-- **ROS 1** 可用 `python3 run.py plane --ros1 --no-px4 --world airport --rviz` 做地面载荷测试。要飞行需要 Classic 版 PX4，移除 `--no-px4` 并指定 `--px4`。启动器不自动提供 MAVROS。
-- **ROS 2 Harmonic** 用 `python3 run.py plane --world airport --px4 "$HOME/PX4-Autopilot" --ros`。`--ros` 开启机载感知、云台和位姿通道。单独建立飞控通信后再检查 `/fmu/*`。若只想看外观，使用静态展示或预览。
+- **ROS 1** 可用 `python3 run.py plane --ros1 --no-px4 --world airport --rviz` 做地面载荷测试。要飞行需要 Classic 版 PX4，移除 `--no-px4` 并指定 `--px4`。需要 MAVROS 时加 `--mavros`，详见 [MAVROS 说明](PX4_MAVROS.md)。
+- **ROS 2 Harmonic** 用 `python3 run.py plane --world airport --ros --dds`。`--ros` 开启机载感知、云台和位姿通道，`--dds` 启动 Agent。用 `python3 tools/px4_io.py sim plane` 检查状态。实机接入和自定义消息见[共用算法指南](PX4_IO.md)。
+- **复用机载程序** 先按[共用节点说明](PX4_IO.md)配置驱动名称与时钟。已有 `fcu_comm` 时，用 `python3 tools/px4_io.py sim plane --state-topic /fcu_comm/state/simple_vehicle` 只检查该自定义状态。实机在独立域中改为 `real`。两端都须加载 `custom_msgs` 并运行原有发布节点。话题映射不转换消息类型。
 - **Isaac Sim** 飞机使用 Gazebo 与 PX4 的运动结果，在 Isaac 中同步并渲染感知。按[镜像操作](DUAL_SIM.md)保持相同机型、世界和起点，避免同时在两端发布同名话题。
 - **静态验码** 可选 `python3 run.py dock --ros1 --start check --pad-distance 1 --qr` 或 `python3 run.py dock --start check --pad-distance 1 --qr`。车辆和飞机固定，不启动飞控。检查[双码判据](LANDING.md)再做联动。`dock` 使用的是巡检车 `car`。
 

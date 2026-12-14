@@ -1,6 +1,6 @@
 # 青岚 · 智能驾驶与具身机器人
 
-> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Humble / Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
 
 [工程首页](../README.md) · [八款模型三维预览](previews/Fleet_3D.html) · [交互式启动指南](../青岚仿真指南.html) · [ROS 1 环境安装](ROS1.md) · [地图坐标](COORDINATES.md)
 

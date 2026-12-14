@@ -20,17 +20,21 @@ COMMAND = re.compile(
 class WorkspaceLayout(unittest.TestCase):
     def test_document_links(self):
         # 本地链接相对于所在文档。预览页也有返回指南及跨页的链接。
-        for doc in [ROOT / "README.md", GUIDE, *DOCS.glob("*.md"), *PREVIEWS.glob("*_3D.html")]:
+        pages = (GUIDE, DOCS / "ROS_USAGE.html")
+        anchors = {p: set(re.findall(r'\bid="([^"]+)"', p.read_text(encoding="utf8"))) for p in pages}
+        for doc in [ROOT / "README.md", *pages, *DOCS.glob("*.md"), *PREVIEWS.glob("*_3D.html")]:
             text = doc.read_text(encoding="utf8")
             pattern = MD_LINK if doc.suffix == ".md" else HTML_LINK
             for link in pattern.findall(text):
                 url = urlsplit(unescape(link))
-                if url.scheme or url.netloc or not url.path:
+                if url.scheme or url.netloc:
                     continue
-                path = (doc.parent / unquote(url.path)).resolve()
+                path = (doc.parent / unquote(url.path)).resolve() if url.path else doc
                 with self.subTest(document=doc.name, link=link):
                     self.assertTrue(path.is_relative_to(ROOT), path)
                     self.assertTrue(path.exists(), path)
+                    if url.fragment and path in anchors:
+                        self.assertIn(unquote(url.fragment), anchors[path])
 
     def test_examples_from_root(self):
         # 文档已移入 docs/，但示例命令仍在工程根目录执行。

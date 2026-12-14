@@ -1,6 +1,6 @@
 # 青岚 QL-02 · 可配置差速小车
 
-> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Humble / Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
 >
 > 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
@@ -10,7 +10,7 @@
 
 ## 1. 启动与订阅
 
-建议使用 Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic 和系统 Python 3.12。Python 源码使用 tomllib，需要 Python 3.11 或更高版本。先安装 ROS 2 Jazzy 并启用其 apt 源。除 colcon 构建外，以下命令从工程根目录执行。
+以下安装示例使用 Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic 和系统 Python 3.12。先安装 Jazzy 并启用其 apt 源。Ubuntu 22.04 直接运行源码时使用 Humble、系统 Python 3.10、`python3-tomli` 和 [Harmonic 专用桥](ROS2.md)。独立包的 `setup.py` 与全库 `workspace.py` 要求 Python 3.11 或更高版本。除 colcon 构建外，以下命令从工程根目录执行。
 
 ```bash
 source /opt/ros/jazzy/setup.bash

@@ -155,7 +155,7 @@ dialog::backdrop{background:#0d253861}
 <body>
 <header><div class="top">
 <a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#006b60"/><path fill="none" stroke="#caf9e4" stroke-width="2.7" d="M7 24L15 11 22 22 26 16 31 24M9 28H26"/><circle cx="24" cy="9" r="2" fill="white"/></svg>青岚 <span>ROS 使用手册</span></a>
-<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#topics">话题查询</a></nav>
+<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#topics">话题查询</a></nav>
 <a class="button" href="../青岚仿真指南.html#start">仿真指南 ↗</a>
 </div></header>
 <div class="frame">
@@ -201,7 +201,7 @@ dialog::backdrop{background:#0d253861}
 <h2 id="operate"><span>02</span>按系统启动仿真</h2>
 <div class="choices">
 <a href="#ros1" class="card"><div class="kicker">UBUNTU 20.04</div><h3>ROS 1 · Noetic</h3><p>Gazebo Classic 11</p><p>编译插件，打开 RViz，检查话题和实测反馈。</p><b>进入 ROS 1 分册　→</b></a>
-<a href="#ros2" class="card"><div class="kicker">UBUNTU 24.04</div><h3>ROS 2 · Jazzy</h3><p>Gazebo Harmonic 或 Isaac Sim 5.1</p><p>配置桥接与 RViz2，检查 QoS 和仿真时钟。</p><b>进入 ROS 2 分册　→</b></a>
+<a href="#ros2" class="card"><div class="kicker">UBUNTU 22.04 / 24.04</div><h3>ROS 2 · Humble / Jazzy</h3><p>Gazebo Harmonic 或 Isaac Sim 5.1</p><p>按系统选桥接包，检查 QoS 和仿真时钟。</p><b>进入 ROS 2 分册　→</b></a>
 </div>
 <p class="note">只看外观可直接打开三维预览。要收数据或控制运动，请选择一台动态模型。<code>map</code> 只加载地图，<code>fleet</code> 只做静态陈列。</p>
 <h2 id="experiment"><span>03</span>用程序读数据、发指令</h2>
@@ -209,13 +209,19 @@ dialog::backdrop{background:#0d253861}
 <a class="card" href="#dev"><h3>山洞入口定位实验</h3><p>把巡检车放在洞口，运行 Python 订阅示例。核对全图坐标、朝向和前进方向，再测试短距离闭环。</p><b>打开双版本实验　→</b></a>
 <a class="card" href="#topics"><h3>按机型查话题</h3><p>选择车辆、机器人或飞行器。对照 ROS 1 与 ROS 2 的消息类型，区分观测和控制，复制话题名。</p><b>打开接口清单　→</b></a>
 </div>
+<h2 id="flight"><span>04</span>仿真与实机共用飞行算法</h2>
+<div class="quick">
+<a class="card" href="#setup"><b>准备 PX4 SITL →</b><p>安装或复用 PX4、Agent 和消息包。</p></a>
+<a class="card" href="#px4"><b>ROS 2 共用节点 →</b><p>切换 sim 和 real，核对飞控与传感器输入。</p></a>
+<a class="card" href="#mavros"><b>ROS 1 MAVROS →</b><p>连接 Classic 飞控，确认心跳和局部位姿。</p></a>
+</div>
 <p class="jump"><a href="../青岚仿真指南.html#launchPicker">按地图生成启动命令</a><a href="../青岚仿真指南.html#world">按坐标放置模型</a><a href="ROS_COMPAT.md">跨版本通信</a></p>
 </section>
 <section id="ros1" class="manual"><div class="crumb">01　/　原生 ROS 1<a href="ROS1.md">Markdown 原文 ↗</a></div>
 <h1>青岚 · ROS 1 Noetic 与 Gazebo Classic 11 使用手册</h1>
-<p><a href="#home">双版本使用手册</a> · <a href="#ros2">ROS 2</a> · <a href="#dev">算法接入</a></p>
+<p><a href="#home">双版本使用手册</a> · <a href="#ros2">ROS 2</a> · <a href="#dev">算法接入</a> · <a href="#mavros">PX4 与 MAVROS</a></p>
 <p><a href="../README.md">工程首页</a> · <a href="../青岚仿真指南.html">交互式启动指南</a> · <a href="MAP.md">地图与起点</a> · <a href="COORDINATES.md">坐标约定</a> · <a href="../ros1/classic.py">代码入口</a></p>
-<p>在 Ubuntu 20.04 上，<strong>只安装 ROS 1 的机器可以独立完成本章的仿真</strong>。先把完整工程保存在本地，命令均从包含 <code>run.py</code> 的根目录执行。使用系统 Python 3.8，另开终端时重新加载 Noetic 环境。</p>
+<p>本章适用于 <strong>Ubuntu 20.04、ROS 1 Noetic、Gazebo Classic 11</strong> 和系统 Python 3.8。先把完整工程保存在本地，命令均从包含 <code>run.py</code> 的根目录执行。另开终端时重新加载 Noetic 环境。Ubuntu 22.04 + Humble 或 24.04 + Jazzy 的运行方式见 <a href="#ros2">ROS 2 手册</a>。</p>
 <div class="scroll"><table><thead><tr><th>目的</th><th>从哪里开始</th><th>怎么判断成功</th></tr></thead><tbody>
 <tr><td>只看地图、车体和传感器</td><td>第 1 节离线预览或 Gazebo 静态展示</td><td>可以旋转模型、查看安装位置，或在全图中比较八款模型的比例</td></tr>
 <tr><td>第一次接通仿真</td><td>第 1 节编译，第 2 节启动空场和 RViz</td><td>时钟推进，能读到位姿和传感器，短距离试车后停稳</td></tr>
@@ -280,7 +286,8 @@ rostopic echo -n 1 /rover/odom
 rostopic hz /rover/lidar/top/scan</code></pre>
 <p>按 Ctrl+C 停止测频，在同一个终端执行只读验收。</p>
 <pre data-lang="bash"><code>python3 -m ros1.check rover --timeout 60</code></pre>
-<p>期望仿真时间参数为 <code>true</code>、机型为 <code>rover</code>，节点中至少有 <code>/qinglan_ground</code> 和 <code>/qinglan_frames</code>。<code>/clock</code> 应有且只有一个发布者，两次读取的数值应增加。默认差速车顶雷达配置为 10 Hz，空场中没有近距离命中也可能正常。检查程序验证消息类型、字段、坐标系、有效时间戳和静态外参，成功时显示通过的观测话题数。通过只读检查后再试运动。</p>
+<p>期望仿真时间参数为 <code>true</code>、机型为 <code>rover</code>，节点中至少有 <code>/qinglan_ground</code> 和 <code>/qinglan_frames</code>。<code>/clock</code> 应有且只有一个发布者，两次读取的数值应增加。默认差速车顶雷达配置为 10 Hz，空场中没有近距离命中也可能正常。检查程序核对消息类型、字段、坐标系、时间戳和清单中的静态外参，成功时显示通过的观测话题数。通过只读检查后再试运动。</p>
+<p><code>ros1.check</code> 默认按墙钟等待 30 秒。示例的 <code>--timeout 60</code> 把观测等待延长到 60 秒。动态观测至少需收到两个不同且递增的时间戳，静态外参按帧名核对。检查不测量传感器精度或保证达到配置频率。启动器 <code>run.py --timeout</code> 用于另一套 Harmonic 飞行后端，不改变 Classic 的验收时限。</p>
 <h3 id="ros1-8">RViz 如何看实测数据</h3>
 <p>在左侧 Displays 面板按需勾选。<code>--rviz</code> 会按本次机型和 TOML 自动生成布局。默认布局不加载 URDF 机器人外观或完整城市网格。需要查看外观和真实碰撞位置时切回 Gazebo。</p>
 <div class="scroll"><table><thead><tr><th>要看什么</th><th>RViz 设置或话题</th><th>预期现象</th></tr></thead><tbody>
@@ -388,7 +395,8 @@ rostopic pub -1 /humanoid/joint_targets sensor_msgs/JointState &#x27;{name: [nec
 <p>目标消息只需填写等长的 <code>name</code> 和 <code>position</code>，角度单位为 rad。未列出的关节保持原目标，重名、未知关节、非有限值或越界会导致整帧被拒绝。工具使用反馈插值，直接发目标则由位置伺服响应。命令发送结束后仍要看实测角度、机体高度和 IMU，尤其是下蹲和起身时。</p>
 <h3 id="ros1-18">感知数据如何解释</h3>
 <p>相机内参读取 ROS 1 <code>CameraInfo.K</code> 和 <code>D</code>。读取深度图先检查 <code>encoding</code> 与 <code>step</code>，本工程投影逻辑将 <code>32FC1</code> 解释为米、<code>16UC1</code> 或 <code>mono16</code> 解释为毫米。光学坐标系为右、下、前。将点变换到机体或地图系时应使用采样时刻的 TF。毫米波输出可通过 <code>PointCloud2.fields</code> 核对 <code>x, y, z, range, azimuth, elevation, radial_velocity, snr</code>。如果视场内没有目标，收到空点云也可能正常。</p>
-<p>Classic 的 CPU 射线与碰撞几何相交。四轮车默认还提供合并后的 <code>/car/lidar/top/scan</code> 与 <code>/car/lidar/top/points</code>，两路扫描时间差最多 2 ms。合并数据的原点是虚拟帧，做射线清空时请使用各自的原始扫描。毫米波为检测级近似模型，未模拟多径与真实电磁传播。</p>
+<p>Classic 的 CPU 射线与碰撞几何相交。<a href="../ros1/src/ray_sensor.cpp">激光插件</a>按订阅需要发布原始点云，每点含 <code>x, y, z</code> 三个 <code>FLOAT32</code> 字段，共 12 字节。无效距离对应的坐标为 NaN。每帧共用一个 <code>header.stamp</code>，没有 <code>intensity</code>、<code>ring</code> 或逐点时间字段。算法依赖这些字段时，应先核对实机消息，再决定如何适配。仅重映射话题名无法补齐字段。</p>
+<p>巡检车 <code>car</code> 默认还提供合并后的 <code>/car/lidar/top/scan</code> 与 <code>/car/lidar/top/points</code>，两路扫描时间差最多 2 ms。合并数据的原点是虚拟帧，做射线清空时请使用各自的原始扫描。毫米波为检测级近似模型，未模拟多径与真实电磁传播。</p>
 <h2 id="ros1-19">5. 飞机、云台和降落板</h2>
 <h3 id="ros1-20">先验证传感器，暂不加载 PX4</h3>
 <p><code>--no-px4</code> 用于被动地面感知试验。模型有重力和碰撞，未加载旋翼动力或固定翼气动插件，不能保持空中悬停。先在默认场地检查下列两组，每次只启动一架。</p>
@@ -429,6 +437,7 @@ rostopic echo -n 1 /quad/landing/pose</code></pre>
 <p><code>--qr</code> 启用 <a href="../ros1/pad_reader.py">双尺度识别器</a>。外码 ID 31，内码 ID 0。ID 0 是有效的小码，未检测到目标时 ID 为 −1。仅发布观测，不自动起飞或降落。检查系统 OpenCV 可执行 <code>python3 -c &quot;import cv2; print(cv2.__version__, hasattr(cv2, &#x27;aruco&#x27;))&quot;</code>。如果缺少 aruco，需补齐与 Python 3.8、系统 NumPy 兼容的 OpenCV contrib。未启动识别器时也可另开终端执行 <code>python3 -m ros1.pad_reader</code>，不要同时开两个。</p>
 <h3 id="ros1-22">使用 PX4 SITL 飞行</h3>
 <p>推荐用已有的 PX4 v1.15 系列 Classic 源码树，例如 v1.15.4，含对应子模块、SITL 编译依赖和 Gazebo Classic 插件。以下假定源码位于 <code>$HOME/PX4-Autopilot</code>。通过 <code>make -C</code> 指定 PX4 工程目录，<code>DONT_RUN=1</code> 只构建。若原来只有新 Gazebo 的 <code>gz_x500</code> 构建，需另建 Classic 目标。</p>
+<p>启动器依次采用 <code>--px4</code>、环境变量 <code>PX4_HOME</code>、<code>~/PX4-Autopilot</code>。同时保留多套 PX4 时，用 <code>--px4</code> 明确指定 Classic 源码根目录。<a href="#setup">ROS 2 安装助手</a> 不构建这里的 Classic 插件。<code>--ros1</code> 不能与 <code>--ros</code>、<code>--dds</code> 或 <code>--gazebo-only</code> 同用。</p>
 <pre data-lang="bash"><code># 从工程根目录调用 PX4 的 Makefile
 DONT_RUN=1 make -C &quot;$HOME/PX4-Autopilot&quot; px4_sitl_default gazebo-classic
 DONT_RUN=1 make -C &quot;$HOME/PX4-Autopilot&quot; px4_sitl_default gazebo-classic_plane</code></pre>
@@ -442,7 +451,8 @@ DONT_RUN=1 make -C &quot;$HOME/PX4-Autopilot&quot; px4_sitl_default gazebo-class
 <ul>
 <li><code>beside</code> 把四旋翼放在车旁，<code>pad</code> 放在车顶。<code>--no-px4</code> 可以只看被动物理、感知和车控，飞行器不会自主悬停。<code>check</code> 固定两机并禁用车控。</li>
 <li>飞行动力和控制通道基于本地 PX4 Classic 的 iris 或 plane，载荷、外形、碰撞与安装位姿来自青岚。与原 Harmonic 机型的质量和飞行响应可能不同。验收时单独确认舵面、转速、传感器、姿态和空速响应。</li>
-<li>单机 SITL 实例 0 使用默认 MAVLink TCP 4560，启动脚本以后台模式运行 PX4。首次验证请在 QGroundControl 中检查心跳与传感器，保持未解锁。需要 ROS 1 飞控状态或目标接口时可另接 MAVROS。当前入口不自动启动 MAVROS、解锁或发飞行指令，也没有给飞机添加车辆式 <code>cmd_vel</code>。</li>
+<li>Gazebo 与单机 SITL 实例 0 使用 TCP 4560。首次验证请在 QGroundControl 中检查心跳与传感器，保持未解锁。需要飞控话题时可用 <code>python3 run.py plane --ros1 --mavros</code>，通过独立的 UDP 链路连接飞控。已有外部 MAVROS 时省略 <code>--mavros</code>。启动器不会发飞行指令。详见 <a href="#mavros">MAVROS 安装、端口与实机复用</a>。</li>
+<li><code>python3 -m ros1.check plane</code> 和 <code>python3 -m ros1.check quad</code> 检查仿真位姿、时钟、动态 TF 及机载观测，不检查 MAVROS 或降落板识别结果。验收程序不接受 <code>dock</code> 参数。车机联合时按上文话题分开检查车辆、四旋翼和识别结果。飞控连接另看 <code>rostopic echo -n 1 /mavros/state</code> 中的 <code>connected</code>，再核对 <code>rostopic hz /mavros/local_position/pose</code>。</li>
 <li>只在仿真环境使用本指南。避免在同一 ROS Master 上同时接入实体车、实体飞控或重复的控制节点。</li>
 </ul>
 <h2 id="ros1-23">6. 录包回放、场景导出与故障定位</h2>
@@ -475,7 +485,8 @@ gz sdf -k output/noetic_rover/sim.world</code></pre>
 <pre data-lang="bash"><code>roslaunch output/noetic_rover/classic.launch</code></pre>
 <pre data-lang="bash"><code># 只运行 Classic 的离线测试，兼容系统 Python 3.8
 python3 -m unittest discover -s tests -p &#x27;test_classic*.py&#x27;</code></pre>
-<p>导出目录包含 <code>sim.world</code>、<code>classic.launch</code>、<code>coordinates.json</code>，动态地面模型另有 <code>devices.json</code>，单机和联合模式还生成 <code>sensors.rviz</code>。<code>--generate-only</code> 不启动 ROS 或 Gazebo。跨电脑移动工程后请在新路径重新生成。正常启动使用临时目录，关闭后自动清理。全库重建和原 ROS 2 文档中的 <code>workspace.py</code> 仍面向 Python 3.11+，Noetic 日常运行无需重建全库。</p>
+<p>导出目录包含 <code>sim.world</code>、<code>classic.launch</code>、<code>coordinates.json</code>，动态地面模型另有 <code>devices.json</code>，单机和联合模式还生成 <code>sensors.rviz</code>。<code>--generate-only</code> 不启动 ROS 或 Gazebo。单独的 <code>gz sdf -k</code> 需要本机安装 Classic 命令行工具。跨电脑移动工程后请在新路径重新生成。正常启动使用临时目录，关闭后自动清理。全库重建工具 <code>workspace.py</code> 需要 Python 3.11+，Noetic 日常运行无需重建全库。</p>
+<p>未构建 PX4 时，飞行器可加 <code>--no-px4</code> 导出载荷，或用 <code>dock --start check</code> 导出静态验码场景。导出启用飞控的模型时仍会检查本地 PX4 构建产物。离线单元测试使用简化的 PX4 模型与包查询替身，无需编译 PX4。具体范围见 <a href="#mavros">MAVROS 离线检查</a>。</p>
 <h3 id="ros1-27">从现象定位问题</h3>
 <div class="scroll"><table><thead><tr><th>现象</th><th>先检查</th></tr></thead><tbody>
 <tr><td>找不到 qinglan_classic</td><td>是否加载正确的 <code>devel/setup.bash</code>，<code>rospack find qinglan_classic</code> 是否指向独立工作区里的包</td></tr>
@@ -503,7 +514,7 @@ python3 -m unittest discover -s tests -p &#x27;test_classic*.py&#x27;</code></pr
 <section id="ros2" class="manual"><div class="crumb">02　/　原生 ROS 2<a href="ROS2.md">Markdown 原文 ↗</a></div>
 <h1>青岚 ROS 2 使用手册</h1>
 <p><a href="#home">双版本使用手册</a> · <a href="#ros1">ROS 1</a> · <a href="#dev">算法接入</a> · <a href="../README.md">工程首页</a></p>
-<p>本册以 <strong>Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic</strong> 为主，也覆盖 <strong>Isaac Sim 5.1</strong>。已有 Ubuntu 20.04、Noetic 和 Gazebo 11 的机器可以继续用 <a href="#ros1">ROS 1 原生入口</a>。两个版本分别运行，使用本册无需启动 roscore 或跨版本桥。</p>
+<p>本册覆盖 <strong>Ubuntu 22.04 + ROS 2 Humble</strong>、<strong>Ubuntu 24.04 + ROS 2 Jazzy</strong>。两套系统都使用 Gazebo Harmonic，也可以用 Isaac Sim 5.1。Ubuntu 20.04 + Noetic + Gazebo Classic 11 见 <a href="#ros1">ROS 1 原生入口</a>。本册的 ROS 2 示例无需启动 roscore 或跨版本桥。</p>
 <div class="scroll"><table><thead><tr><th>现在想做什么</th><th>从哪里开始</th><th>做到哪一步算成功</th></tr></thead><tbody>
 <tr><td>看地图、外观、安装位置</td><td>第 1 节，浏览器或仿真器</td><td>可以选模型、看碰撞和视场</td></tr>
 <tr><td>首次接通 Gazebo 与 ROS 2</td><td>第 2～3 节</td><td>能读时间和位姿，空场试车后停稳</td></tr>
@@ -528,28 +539,40 @@ python3 run.py map --world cave
 python3 run.py map --world qinglan
 python3 run.py fleet
 python3 run.py plane --world airport --gazebo-only</code></pre>
-<p><code>map</code> 只开地图，<code>fleet</code> 在全图中心按真实比例静态陈列八款模型。两者不接 ROS。<code>--gazebo-only</code> 可在没有 PX4 时检查单机外形和 Gazebo 原始话题，物理仍会运行，跳过 ROS 节点与 PX4，不能再加 <code>--ros</code> 或 <code>--pad-reader</code>。</p>
+<p><code>map</code> 只开地图，<code>fleet</code> 在全图中心按真实比例静态陈列八款模型。两者不接 ROS。<code>--gazebo-only</code> 可在没有 PX4 时检查单机外形和 Gazebo 原始话题，物理仍会运行，跳过 ROS 节点与 PX4，不能再加 <code>--ros</code>、<code>--dds</code> 或 <code>--pad-reader</code>。</p>
 <p>Isaac Sim 可用 File → Open 打开 <a href="../isaac/stages/qinglan.usda">全图 USD</a> 或 <a href="../isaac/stages/demo_sedan_starter.usda">轿车示例</a>，保留相邻的 <code>assets</code> 及 <code>stages</code> 目录。要在系统终端订阅数据，使用第 9 节带 <code>--ros</code> 的启动命令。</p>
 <h2 id="ros2-4">2. 安装与环境检查</h2>
 <h3 id="ros2-5">Gazebo 与系统 ROS 终端</h3>
-<p>先按 <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html">Jazzy Ubuntu 安装说明</a>配置 Ubuntu 24.04 的 ROS 2 软件源。若已安装桌面版，可保留现有环境，只补缺失组件。<code>ros-jazzy-ros-gz</code> 对应 <a href="https://gazebosim.org/docs/harmonic/ros_installation/">Harmonic 配套版本</a>。</p>
+<p>按系统选择一行，配置对应的 ROS 软件源和 Gazebo 依赖。已有运行环境可只补缺失包。</p>
+<div class="scroll"><table><thead><tr><th>操作系统</th><th>系统 ROS 2 与 Python</th><th>Harmonic 桥接包</th><th>额外依赖</th></tr></thead><tbody>
+<tr><td>Ubuntu 22.04</td><td><a href="https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html">Humble</a> · Python 3.10</td><td><code>ros-humble-ros-gzharmonic</code></td><td><code>python3-tomli</code> 用于读取 TOML</td></tr>
+<tr><td>Ubuntu 24.04</td><td><a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html">Jazzy</a> · Python 3.12</td><td><code>ros-jazzy-ros-gz</code></td><td>Python 标准库含 <code>tomllib</code></td></tr>
+</tbody></table></div>
+<p><strong>Ubuntu 22.04</strong> 先按 <a href="https://gazebosim.org/docs/harmonic/install_ubuntu/">Harmonic 安装说明</a> 配置 OSRF 软件源。Humble 默认桥接包面向 Fortress，与 <a href="https://gazebosim.org/docs/harmonic/ros_installation/">Harmonic 适配包</a> 冲突。若 apt 计划移除已有依赖，请先核对受影响的工程。</p>
+<pre data-lang="bash"><code>sudo apt update
+sudo apt install ros-humble-desktop gz-harmonic ros-humble-ros-gzharmonic \
+  ros-humble-tf2-ros-py ros-humble-rosbag2 python3-tomli python3-numpy python3-opencv</code></pre>
+<p><strong>Ubuntu 24.04</strong> 使用 Jazzy 的配套包。</p>
 <pre data-lang="bash"><code>sudo apt update
 sudo apt install ros-jazzy-desktop ros-jazzy-ros-gz ros-jazzy-tf2-ros-py \
   ros-jazzy-rosbag2 python3-numpy python3-opencv</code></pre>
-<p><strong>每个系统 ROS 2 终端</strong>先加载环境。以下选用示例域 42，已有自己的域时保持启动器、RViz2、算法端一致。不要在已加载 Noetic 的终端叠加 Jazzy。Isaac Sim 自带 Python 的终端使用第 9 节单独的环境。</p>
-<pre data-lang="bash"><code>source /opt/ros/jazzy/setup.bash
+<p><strong>每个系统 ROS 2 终端</strong>先完成以下设置。按系统只选一条 <code>source</code>。Gazebo、算法、RViz2 和飞控状态检查在同一仿真域运行。本文使用 42 作为仿真示例，实机示例用 0，实际以各自的配置为准。两套系统需要隔离。Isaac Sim 的独立终端跳过这一步，改用第 9 节环境。</p>
+<pre data-lang="bash"><code># Ubuntu 22.04
+source /opt/ros/humble/setup.bash
+# Ubuntu 24.04 请改用下行，跳过上面的 Humble 命令
+# source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID=42</code></pre>
-<p>第一次运行前逐项检查。</p>
+<p>首次运行前在系统终端检查依赖和模型清单。</p>
 <pre data-lang="bash"><code>echo &quot;$ROS_DISTRO&quot;
 python3 --version
-python3 -c &quot;import rclpy, tf2_ros, numpy, tomllib&quot;
+python3 -c &quot;import rclpy, tf2_ros, numpy; from fleet.sensors import tomllib; print(tomllib.__name__)&quot;
 ros2 pkg prefix ros_gz_bridge
 gz sim --versions
 python3 run.py --list</code></pre>
-<p>预期发行版为 <code>jazzy</code>，系统 Python 为 3.12，导入无报错，能找到桥接包，Gazebo Sim 主版本为 8，清单中有八款模型和 17 张静态地图。图像和 GPU 雷达需要可用的图形驱动。<code>--headless</code> 关闭 Gazebo 窗口，离屏渲染仍需要 EGL。OpenCV 用于云台显示与标记识别，标记还要检查 <code>python3 -c &quot;import cv2; print(hasattr(cv2, &#x27;aruco&#x27;))&quot;</code> 输出为 True。</p>
+<p>预期 Python 版本与表格一致，TOML 模块为 <code>tomli</code> 或 <code>tomllib</code>，Gazebo Sim 主版本为 8，清单包含八款模型和 17 张静态地图。图像和 GPU 雷达需要可用的图形驱动。<code>--headless</code> 关闭 Gazebo 窗口，离屏渲染仍需要 EGL。OpenCV 用于云台显示与标记识别，标记还要检查 <code>python3 -c &quot;import cv2; print(hasattr(cv2, &#x27;aruco&#x27;))&quot;</code> 输出为 True。</p>
 <h3 id="ros2-6">直接运行和安装差速车包如何选</h3>
 <p><strong>日常使用全部模型，直接运行根目录的 <a href="../run.py">run.py</a>。</strong> 它为本次会话装配 SDF、桥接和节点，不要求先执行 colcon。第 3 节起都用这一入口。</p>
-<p>需要 <code>ros2 launch</code> 管理独立差速车时，可选下面的安装步骤。根目录的 <a href="../setup.py">setup.py</a>安装 <code>qinglan_rover</code>、共享地图和坐标模块。其他七款模型及 Isaac Sim 继续从工程根目录启动。下面从源码根目录开始，使用独立构建目录，不把 ROS 1 的 catkin 子包一起编译。</p>
+<p>以下为 <strong>Jazzy 的可选步骤</strong>，适用于希望用 <code>ros2 launch</code> 管理独立差速车的用户。当前安装包要求 Python 3.11 及以上。Humble 的系统 Python 3.10 直接使用 <code>python3 run.py rover</code>，保留与系统 <code>rclpy</code> 匹配的解释器。根目录的 <a href="../setup.py">setup.py</a>安装 <code>qinglan_rover</code>、共享地图和坐标模块。其他七款模型及 Isaac Sim 继续从工程根目录启动。下面从源码根目录开始，使用独立构建目录，不把 ROS 1 的 catkin 子包一起编译。</p>
 <pre data-lang="bash"><code>sudo apt install python3-colcon-common-extensions
 export QL_ROOT=&quot;$PWD&quot;
 mkdir -p &quot;$HOME/qinglan_jazzy_ws&quot;
@@ -560,21 +583,19 @@ cd &quot;$QL_ROOT&quot;
 ros2 launch qinglan_rover sim.launch.py world:=bench</code></pre>
 <p>另一个系统 ROS 2 终端执行 <code>source &quot;$HOME/qinglan_jazzy_ws/install/setup.bash&quot;</code>，再运行 <code>ros2 run qinglan_rover watch_rover --watch</code>。修改已安装内容时需重新构建、重新加载工作区。独立包示例及参数见<a href="ROVER.md">差速车说明</a>。</p>
 <h2 id="ros2-7">3. 第一次运行，先观察再试车</h2>
+<p>终端 A 和 B 均先按第 2 节加载本机 ROS 2 环境和仿真域。</p>
 <h3 id="ros2-8">终端 A 打开空场</h3>
-<pre data-lang="bash"><code>source /opt/ros/jazzy/setup.bash
-export ROS_DOMAIN_ID=42
-python3 run.py rover --world starter</code></pre>
+<pre data-lang="bash"><code>python3 run.py rover --world starter</code></pre>
 <p>保持终端运行。窗口中应出现差速车，场景处于播放状态。<code>starter</code> 适合验证运动，周围可能没有可见目标。需要有已知距离的挡板时换用 <code>bench</code> 并保持静止。</p>
 <h3 id="ros2-9">终端 B 只读检查</h3>
-<pre data-lang="bash"><code>source /opt/ros/jazzy/setup.bash
-export ROS_DOMAIN_ID=42
+<pre data-lang="bash"><code>ros2 topic info -v /clock
 ros2 topic list -t
 ros2 topic info -v /rover/cmd_vel
 ros2 topic echo /clock --once --qos-reliability best_effort
 ros2 topic echo /rover/map_pose --once
 ros2 topic echo /rover/odom --once --qos-reliability best_effort
 python3 tools/planner_demo.py rover --observe-only</code></pre>
-<p>确认速度话题已有订阅者、时间戳向前推进、<code>map_pose.header.frame_id</code> 为 <code>map</code>。最后一条收到时间同步的时钟和位姿后退出，不下发速度。若一直等待，先看第 11 节。</p>
+<p>确认 <code>/clock</code> 只有一个发布者、速度话题已有订阅者、时间戳向前推进、<code>map_pose.header.frame_id</code> 为 <code>map</code>。最后一条收到时间同步的时钟和位姿后退出，不下发速度。若一直等待，先看第 11 节。</p>
 <h3 id="ros2-10">终端 B 验证短距离闭环</h3>
 <p>先确认场景是独立仿真的空场，前方有足够距离，键盘和其他速度源已退出。以下示例没有避障能力。</p>
 <pre data-lang="bash"><code>python3 tools/planner_demo.py rover --distance 2 --speed 0.35
@@ -610,9 +631,9 @@ python3 run.py quadruped --world course --site steps_05</code></pre>
 </ul>
 <h2 id="ros2-14">5. 订阅传感器，配置 RViz2 和 QoS</h2>
 <h3 id="ros2-15">选择正确的数据</h3>
-<p>表中 <code>K</code> 换成机型英文名，<code>D</code> 换成方向。命令使用实际话题名。数据类型均为 ROS 2 标准消息。</p>
+<p>表中 <code>K</code> 换成机型英文名，<code>D</code> 换成方向。命令使用实际话题名。下表列出场景与载荷的标准 ROS 2 消息。PX4 自定义飞控消息见第 8 节。</p>
 <div class="scroll"><table><thead><tr><th>话题</th><th>类型</th><th>适用对象与用途</th></tr></thead><tbody>
-<tr><td><code>/clock</code></td><td><code>rosgraph_msgs/msg/Clock</code></td><td>仿真时间，自己的节点设 <code>use_sim_time:=true</code></td></tr>
+<tr><td><code>/clock</code></td><td><code>rosgraph_msgs/msg/Clock</code></td><td>跟随场景的节点设 <code>use_sim_time:=true</code>。使用 PX4 DDS 的算法按第 8 节选时钟</td></tr>
 <tr><td><code>/K/map_pose</code></td><td><code>geometry_msgs/msg/PoseStamped</code></td><td>八款模型的仿真真值，独立场地使用本地参考</td></tr>
 <tr><td><code>/K/odom</code></td><td><code>nav_msgs/msg/Odometry</code></td><td>六款地面模型的里程计和机体速度</td></tr>
 <tr><td><code>/K/imu</code></td><td><code>sensor_msgs/msg/Imu</code></td><td>轿车、越野车、人形和机器狗的基座 IMU</td></tr>
@@ -689,28 +710,49 @@ python3 tools/posture.py quadruped stand</code></pre>
 <p>策略向 <code>/K/joint_targets</code> 发布目标，从 <code>/K/joint_states</code> 读取实测值，类型均为 <code>sensor_msgs/msg/JointState</code>。按名称匹配 <code>name</code> 和 <code>position</code>，单位 rad，不依赖数组顺序。可以只发部分关节，其余保持上次目标。名称重复、未知、数组不配对、超限或非有限值都会使整条目标被拒绝。</p>
 <p><a href="../tools/posture.py">姿态脚本</a>从实测角度起步，使用仿真时间平滑过渡。<code>wave</code> 是举手姿态，<code>stand</code> 是回零目标。脚本结束仅表示目标已发出，需同时检查实际关节角、IMU 和基座高度。两款模型不接收 <code>cmd_vel</code>，自主行走及平衡需另接步态或策略控制器。详见<a href="EMBODIED.md">具身机器人说明</a>。</p>
 <h2 id="ros2-24">8. PX4、机载感知和车机联合</h2>
-<h3 id="ros2-25">启动飞行器并读取状态</h3>
-<p>按 <a href="https://docs.px4.io/v1.16/en/dev_setup/dev_env_linux_ubuntu.html">PX4 v1.16 开发环境</a>准备带子模块的源码和 Gazebo 支持。以下以 <code>$HOME/PX4-Autopilot</code> 为例，工程内没有 PX4 可执行文件。第一次编译后任选一个机型，切换前退出前一实例。</p>
-<pre data-lang="bash"><code>export PX4_HOME=&quot;$HOME/PX4-Autopilot&quot;
-make -C &quot;$PX4_HOME&quot; px4_sitl
-test -x &quot;$PX4_HOME/build/px4_sitl_default/bin/px4&quot;</code></pre>
-<pre data-lang="bash"><code>python3 run.py quad --world aerial --px4 &quot;$HOME/PX4-Autopilot&quot; --ros</code></pre>
-<pre data-lang="bash"><code>python3 run.py plane --world airport --px4 &quot;$HOME/PX4-Autopilot&quot; --ros</code></pre>
-<p><a href="../run.py">启动器</a>先打开 Gazebo，等待 IMU、卫星定位和气压计话题出现，再让 PX4 绑定已有机体。四旋翼对应 4001，固定翼对应 4003。看到 <code>pxh&gt;</code> 后在 PX4 控制台执行 <code>commander status</code> 和 <code>listener vehicle_local_position</code>，也可用 QGroundControl 查看仿真机型和估计器状态。不要并行启动另一套默认 Gazebo 飞行示例。</p>
-<p><strong>飞行控制由 PX4 执行。</strong> <code>--ros</code> 开启本工程的 ROS 2 感知、位姿及相应云台桥接，不自动启动飞行任务或配置 <code>/fmu/*</code>。要向 PX4 发送规划目标，需要另外部署匹配的 PX4 接口，核对消息版本、时间、原点与 ENU / NED 转换。飞机没有默认的 <code>cmd_vel</code> 和 <code>odom</code> 接口。详见 <a href="https://docs.px4.io/v1.16/en/sim_gazebo_gz/">PX4 Gazebo 机型</a>和<a href="PLANNING.md">飞控对接</a>。</p>
-<h3 id="ros2-26">四旋翼和固定翼分别看什么</h3>
+<h3 id="ros2-25">准备 PX4 和 ROS 2 消息</h3>
+<p>先按 <a href="#setup">PX4 准备说明</a> 配好 SITL 工具链和 Harmonic 开发库。需要原生飞控状态时，在第 2 节的系统终端首次执行以下步骤。安装工具默认在用户目录构建 PX4 和匹配的 <code>px4_msgs</code>，当前标签均为 v1.16.2。Humble 配 Agent v2.4.2，Jazzy 配 v2.4.3。已有构建和自定义目录的用法见准备说明。</p>
+<pre data-lang="bash"><code>python3 tools/px4_setup.py
+python3 tools/px4_setup.py --install</code></pre>
+<p>后续在启动仿真、检查飞控或运行算法的系统终端中，先加载对应版本 ROS 2，再加载已生成的环境。以下按默认安装目录示范。</p>
+<pre data-lang="bash"><code>source &quot;$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash&quot;
+export ROS_DOMAIN_ID=42
+test -x &quot;$PX4_HOME/build/px4_sitl_default/bin/px4&quot;
+command -v MicroXRCEAgent
+ros2 pkg prefix px4_msgs</code></pre>
+<p>仅查看 Gazebo 载荷时可复用已编译的 PX4，设置 <code>PX4_HOME</code> 后省略 Agent、消息包和下文的 <code>--dds</code>。启动器优先使用显式 <code>--px4</code>，其次为 <code>PX4_HOME</code>，最后才是 <code>~/PX4-Autopilot</code>。</p>
+<h3 id="ros2-26">启动飞行器并读取状态</h3>
+<p>以下两条命令只选一条。切换机型前退出上一实例。</p>
+<pre data-lang="bash"><code>python3 run.py quad --world aerial --ros --dds
+python3 run.py plane --world airport --ros --dds</code></pre>
+<p><a href="../run.py">启动器</a>先打开 Gazebo，等待 IMU、卫星定位和气压计话题出现，再让 PX4 绑定已有机体。四旋翼对应 4001，固定翼对应 4003。看到 <code>pxh&gt;</code> 后在 PX4 控制台执行 <code>commander status</code>、<code>listener vehicle_local_position</code> 和 <code>uxrce_dds_client status</code>。也可用 QGroundControl 查看仿真机型和估计器状态。不要并行启动另一套默认 Gazebo 飞行示例。</p>
+<div class="scroll"><table><thead><tr><th>选项</th><th>负责的接口</th><th>如何核对</th></tr></thead><tbody>
+<tr><td><code>--ros</code></td><td>Gazebo 载荷、<code>/clock</code>、<code>/tf</code>、<code>/quad/map_pose</code> 或 <code>/plane/map_pose</code>，以及固定翼云台桥接</td><td><code>ros2 topic info -v /clock</code> 及下方载荷命令</td></tr>
+<tr><td><code>--dds</code></td><td>本次 SITL 的 Micro XRCE-DDS Agent，默认 UDP 8888。已有外部 Agent 时省略</td><td><code>ros2 topic list -t | grep /fmu/</code>，再运行共用接口检查</td></tr>
+</tbody></table></div>
+<p><strong>飞行控制由 PX4 执行。</strong> 飞机没有默认的 <code>cmd_vel</code> 速度入口或 <code>odom</code> 里程计输出。<code>map_pose</code> 是地图系仿真真值。算法需要飞控估计时读取 PX4 局部位置、姿态与状态，注意 NED / FRD 和 ENU / FLU 的区别。另开同域系统终端，加载相同的 PX4 消息环境，按机型执行一条只读检查。</p>
+<pre data-lang="bash"><code>python3 tools/px4_io.py sim quad
+python3 tools/px4_io.py sim plane</code></pre>
+<p>默认检查 <code>/fmu/out/vehicle_local_position</code>、<code>/fmu/out/vehicle_attitude</code> 和 <code>/fmu/out/vehicle_status</code>。检查器按本机 <code>px4_msgs</code> 解析消息版本后缀。加 <code>--payload</code> 可同时要求对应载荷出帧。若已有自定义飞控通信节点，按 <a href="#px4">共用接口说明</a> 选择 <code>--state-topic</code>。检查通过只说明所需话题和数据可用。完整的接入方式见<a href="PLANNING.md">规划与飞控</a>和 <a href="https://docs.px4.io/v1.16/en/sim_gazebo_gz/">PX4 Gazebo 机型</a>。</p>
+<h3 id="ros2-27">选择算法时钟</h3>
+<ul>
+<li>跟随场景的 RViz2、建图和回放节点可使用 <code>use_sim_time:=true</code>，并检查 <code>/clock</code> 只有一个发布者。</li>
+<li><a href="../config/px4_io.json">共用飞控配置</a> 中 <code>sim.use_sim_time</code> 默认是 <code>false</code>，沿用 PX4 DDS 时间同步。这条路径适合仿真速度接近实时的情况。飞控和载荷融合前应核对两者的时间基准。</li>
+<li>若要让 SITL 与算法统一使用场景时钟，按 <a href="https://docs.px4.io/v1.16/en/ros2/user_guide">PX4 时间同步说明</a> 在仿真端关闭 <code>UXRCE_DDS_SYNCT</code>，并将仿真配置的 <code>sim.use_sim_time</code> 设为 <code>true</code>。此时检查器还会等待 <code>/clock</code>。实机保持 <code>real.use_sim_time=false</code>，按实际飞控设置核对域号。</li>
+</ul>
+<h3 id="ros2-28">四旋翼和固定翼分别看什么</h3>
 <p>四旋翼启动后，另一个系统 ROS 终端执行下方命令。检查上、下两组 <code>PointCloud2</code>、下视 <code>Image</code> 和 <code>CameraInfo</code>。点云不会自动接到飞控避障。</p>
 <pre data-lang="bash"><code>ros2 topic echo /quad/map_pose --once
 ros2 topic echo /quad/lidar/down/points --once --no-arr --qos-reliability best_effort
 python3 tools/verify_native.py --payload quad</code></pre>
-<p>固定翼启动后，在 RViz2 中订阅 <code>/plane/gimbal/image</code>。可以运行 <code>python3 tools/gimbal_view.py</code> 使用滑杆，也可以退出滑杆窗口后用以下话题把机鼻云台置于水平前视，再下俯约 30° 并读取反馈。</p>
+<p>固定翼启动后，在 RViz2 中订阅 <code>/plane/gimbal/image</code>，内参见 <code>/plane/gimbal/camera_info</code>。可以运行 <code>python3 tools/gimbal_view.py</code> 使用滑杆，也可以退出滑杆窗口后用以下话题把机鼻云台置于水平前视，再下俯约 30° 并读取反馈。</p>
 <pre data-lang="bash"><code>ros2 topic pub --once /plane/gimbal/yaw_cmd std_msgs/msg/Float64 &#x27;{data: 0.0}&#x27;
 ros2 topic pub --once /plane/gimbal/pitch_cmd std_msgs/msg/Float64 &#x27;{data: 0.0}&#x27;
 ros2 topic pub --once /plane/gimbal/pitch_cmd std_msgs/msg/Float64 &#x27;{data: 0.523599}&#x27;
 ros2 topic echo /plane/gimbal/joint_states --once --qos-reliability best_effort
 python3 tools/verify_native.py --payload plane</code></pre>
 <p>ROS 话题使用弧度，偏航向左为正，俯仰向下为正，机械范围分别为 ±120° 和 0～90°。只做无飞控的地面检查时，可用 <code>python3 run.py plane --gazebo-only</code>，另一个同 Gazebo 分区终端使用 <code>python3 tools/gimbal.py --yaw 0 --pitch 30</code>，这个脚本经 Gazebo Transport 直接发角度，单位为度。</p>
-<h3 id="ros2-27">车顶双尺度标记</h3>
+<h3 id="ros2-29">车顶双尺度标记</h3>
 <p>先做静态验码。使用 <code>dock --start check</code> 将车和相机固定，<code>--pad-reader</code> 会同时启动 ROS 桥接与识别，无需 PX4。</p>
 <pre data-lang="bash"><code>python3 run.py dock --start check --pad-distance 1 --pad-reader</code></pre>
 <p>另一个系统终端检查识别结果。</p>
@@ -719,18 +761,16 @@ ros2 topic echo /quad/landing/marker_id --once
 ros2 topic echo /quad/landing/pose_valid --once
 ros2 topic echo /quad/landing/pose --once</code></pre>
 <p>默认外码为 ID 31，内码 ID 0 同样有效。重启并将 <code>--pad-distance</code> 换成 <code>0.2</code> 可测试近距离内码。<code>-1</code> 表示未检测到。仅在 <code>pose_valid</code> 为真且测量新鲜时使用相机光学系位姿，否则可能收不到新的 <code>pose</code>。观测节点不接管降落。</p>
-<p>需要动态联合仿真时，退出静态场景，运行 <code>python3 run.py dock --start beside --px4 &quot;$HOME/PX4-Autopilot&quot; --pad-reader</code>。四旋翼从车旁开始，改成 <code>--start pad</code> 可从车顶开始。车辆接受 <code>/car/cmd_vel</code>，飞机由 PX4 管理，两个模型各发自己的 <code>map_pose</code>。更多验收方法见<a href="LANDING.md">降落标记说明</a>。</p>
-<h2 id="ros2-28">9. Isaac Sim 5.1 如何复用同一套算法</h2>
-<h3 id="ros2-29">单独准备 Isaac 终端</h3>
-<p>以下按 Linux 解压版和 <a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_ros.html">Isaac Sim 5.1 内置 Jazzy 环境</a>编写。新开一个没有加载系统 ROS、Conda 或工作区环境的终端，确认没有从启动脚本自动加载这些环境。按实际安装位置修改 <code>ISAAC</code>。每个新终端只设置一次库路径。</p>
+<p>需要动态联合仿真时，退出静态场景，按本节加载 PX4 环境后运行 <code>python3 run.py dock --start beside --pad-reader</code>。动态 <code>dock</code> 默认桥接车辆和飞机载荷，需要启动飞控 Agent 时另加 <code>--dds</code>，按 <code>sim quad</code> 检查。静态 <code>--start check</code> 不使用 <code>--dds</code>。四旋翼从车旁开始，改成 <code>--start pad</code> 可从车顶开始。车辆接受 <code>/car/cmd_vel</code>，飞机由 PX4 管理，两个模型各发自己的 <code>map_pose</code>。更多验收方法见<a href="LANDING.md">降落标记说明</a>。</p>
+<h2 id="ros2-30">9. Isaac Sim 5.1 如何复用同一套算法</h2>
+<h3 id="ros2-31">单独准备 Isaac 终端</h3>
+<p>按 <a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_ros.html">Isaac Sim 5.1 内置 ROS 2 环境</a> 准备 Linux 解压版。新开一个未加载系统 ROS、Conda、PX4 消息或其他工作区的终端。Isaac Sim 使用自己的 Python 3.11，<code>run_isaac.py --ros</code> 会启用内置桥。Ubuntu 22.04 默认加载内置 Humble，Ubuntu 24.04 默认加载内置 Jazzy。按实际路径设置 <code>ISAAC</code>，域号与外部 ROS 2 终端保持一致。</p>
 <pre data-lang="bash"><code>export ISAAC=&quot;$HOME/isaacsim&quot;
 test -x &quot;$ISAAC/python.sh&quot;
-export ROS_DOMAIN_ID=42
-export ROS_DISTRO=jazzy
-export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
-export LD_LIBRARY_PATH=&quot;${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$ISAAC/exts/isaacsim.ros2.bridge/jazzy/lib&quot;</code></pre>
-<h3 id="ros2-30">地面模型、静态展示和验码</h3>
-<p>在 Isaac 终端按需选一行。使用自带 Python 3.11，勿在此终端执行系统的 <code>source /opt/ros/jazzy/setup.bash</code>。另开系统 ROS 终端，按第 2 节加载 Jazzy，同样设置域 42。下列启动命令以外的 <code>ros2</code>、键盘、姿态和验码脚本均放在系统终端执行。</p>
+export ROS_DOMAIN_ID=42</code></pre>
+<p>若此终端运行 <code>echo &quot;$ROS_DISTRO&quot;</code> 已显示系统发行版，请先排除 shell 启动脚本自动加载 ROS 的情况。常规启动使用内置库自动选择机制。若需手动选择内置库，按 NVIDIA 文档在干净终端设置一次，避免反复追加库路径。</p>
+<h3 id="ros2-32">地面模型、静态展示和验码</h3>
+<p>在 Isaac 终端任选一条。另开系统终端，按第 2 节加载 Humble 或 Jazzy 和相同仿真域。所有 <code>ros2</code>、键盘、姿态、飞控检查和验码命令均在系统终端执行。</p>
 <pre data-lang="bash"><code>&quot;$ISAAC/python.sh&quot; run_isaac.py fleet
 &quot;$ISAAC/python.sh&quot; run_isaac.py rover --world starter --ros
 &quot;$ISAAC/python.sh&quot; run_isaac.py car --world cave --site cave_spine --ros
@@ -745,18 +785,24 @@ export LD_LIBRARY_PATH=&quot;${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$ISAAC/exts/is
 <li><code>dock --start check</code> 只启用下视相机载荷。在另一个系统终端运行 <code>python3 tools/read_pad.py</code>，再按第 8 节订阅结果。普通 <code>dock --ros</code> 支持车控与被动停放接触，未接入飞机起飞控制。</li>
 <li>可选自动试车会让仿真车辆移动。先退出其他 Isaac 场景，在 Isaac 终端执行 <code>&quot;$ISAAC/python.sh&quot; run_isaac.py car --drive-test --headless</code>。脚本使用默认空场起点，短程直行后检查位移，不接收 ROS 指令。不要与 <code>--ros</code>、<code>--spawn</code> 或 <code>--site</code> 组合。</li>
 </ul>
-<h3 id="ros2-31">飞机使用 Gazebo 与 PX4 求解，Isaac 负责镜像和感知</h3>
-<p>保持两端机型、地图和起点一致。以下是同一主机的三个终端，A 和 B 采用第 2 节环境并保持相同 <code>GZ_PARTITION</code>，C 采用第 9 节 Isaac 环境。</p>
-<pre data-lang="bash"><code># A，启用 PX4，省略 --ros，避免重复发布感知和时钟
-python3 run.py quad --world aerial --px4 &quot;$HOME/PX4-Autopilot&quot;</code></pre>
-<pre data-lang="bash"><code># B，先检查 Harmonic 的 Python 绑定，再发送机体和刚体位姿
+<h3 id="ros2-33">飞机使用 Gazebo 与 PX4 求解，Isaac 负责镜像和感知</h3>
+<p>同一主机上按 A、B、C 顺序运行。两端机型、地图和起点要一致。终端 A 和 B 使用相同 <code>GZ_PARTITION</code>。以下示范同时检查飞控 DDS 和 Isaac 载荷。</p>
+<pre data-lang="bash"><code># A · 系统终端。按第 2 节加载 ROS 2，按第 8 节完成首次安装
+source &quot;$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash&quot;
+export ROS_DOMAIN_ID=42
+python3 run.py quad --world aerial --dds</code></pre>
+<pre data-lang="bash"><code># B · 系统 Python。先确认 Harmonic 的 Python 绑定可用
 python3 -c &quot;from gz.transport13 import Node; from gz.msgs10.pose_v_pb2 import Pose_V&quot;
 python3 isaac/flight_link.py quad</code></pre>
-<pre data-lang="bash"><code># C，接收位姿并发布 ROS 2 数据
+<pre data-lang="bash"><code># C · 仅使用本节的 Isaac 独立终端
 &quot;$ISAAC/python.sh&quot; run_isaac.py quad --world aerial --ros</code></pre>
-<p>再开系统终端检查 <code>ros2 topic hz /quad/landing/image</code>。姿态镜像默认走本机 UDP 19460。若选择自定义端口，B 和 C 的 <code>--port</code> 必须一致。姿态流停止时，镜像时钟和感知会停止更新。</p>
-<p>固定翼将 A、C 的机型和地图换成 <code>plane --world airport</code>，B 改成 <code>python3 isaac/flight_link.py plane</code>。云台由 Gazebo 端执行，Isaac 端只输出镜像画面。要用 ROS 滑杆，另开系统 ROS 终端运行 <code>ros2 run ros_gz_bridge parameter_bridge --ros-args -p &quot;config_file:=$PWD/config/mirror_gimbal.yaml&quot;</code>，再开一个运行 <code>python3 tools/gimbal_view.py</code>。该配置只桥接两轴指令和关节反馈。详见<a href="DUAL_SIM.md">双平台说明</a>。</p>
-<h2 id="ros2-32">10. 用 rosbag2 录制和回放</h2>
+<p>A 启动 Gazebo 与 PX4，省略 <code>--ros</code>，由 C 单独发布载荷、地图位姿和 ROS 2 <code>/clock</code>。已有外部 Agent 或只验证姿态镜像时，A 省略 <code>--dds</code>。B 默认经本机 UDP 19460 转发姿态，与 Agent 的 UDP 8888 分开。若改端口，B 和 C 的 <code>--port</code> 必须一致。镜像时钟取自 Gazebo 的姿态帧，姿态流停止时，C 的时钟和感知也停止更新。</p>
+<p>另开系统终端加载同一 ROS 2 环境、仿真域和 PX4 消息。确认时钟发布者为一个，再检查机载图像。启用了原生 DDS 时，可以连同载荷一起检查。</p>
+<pre data-lang="bash"><code>ros2 topic info -v /clock
+ros2 topic echo /quad/landing/image --once --no-arr --qos-reliability best_effort
+python3 tools/px4_io.py sim quad --payload</code></pre>
+<p>固定翼将 A、C 的机型和地图换成 <code>plane --world airport</code>，B 改成 <code>python3 isaac/flight_link.py plane</code>。云台由 Gazebo 端执行，Isaac 端只输出镜像画面。要用 ROS 滑杆，另开系统 ROS 终端运行 <code>ros2 run ros_gz_bridge parameter_bridge --ros-args -p &quot;config_file:=$PWD/config/mirror_gimbal.yaml&quot;</code>，再开一个运行 <code>python3 tools/gimbal_view.py</code>。该配置只桥接两轴指令和关节反馈。固定翼 <code>--payload</code> 检查包含关节反馈，需先启动这条桥。若只想在原生飞控检查之外增加图像，使用 <code>python3 tools/px4_io.py sim plane --require /plane/gimbal/image</code>。详见<a href="DUAL_SIM.md">双平台说明</a>。</p>
+<h2 id="ros2-34">10. 用 rosbag2 录制和回放</h2>
 <p>先按第 3 节启动空场差速车，确认 <code>/clock</code> 在更新。另开系统终端，先录制小规模的观测数据。默认不录控制指令，也不录体积较大的图像和点云。</p>
 <pre data-lang="bash"><code>mkdir -p sim-output
 BAG=&quot;sim-output/rover_$(date +%Y%m%d_%H%M%S)&quot;
@@ -765,18 +811,17 @@ ros2 bag record --use-sim-time -o &quot;$BAG&quot; \
 <p>保持录制，另一个终端执行 <code>python3 tools/planner_demo.py rover --distance 2</code>。见到停车后，回录制终端按 Ctrl+C，等待写盘完成。在同一终端检查话题及消息数量。</p>
 <pre data-lang="bash"><code>ros2 bag info &quot;$BAG&quot;</code></pre>
 <p>检查传感器消息数大于 0，静态 TF 至少有相应的外参记录。<code>--use-sim-time</code> 使录制时间跟随仿真时钟，未收到时钟前不会开始写消息。若需复现图像算法，额外录制 <code>/rover/camera/front/image</code> 和 <code>/rover/camera/front/camera_info</code>，短时试录后按实际吞吐量估算磁盘空间。</p>
-<p><strong>隔离回放</strong>时先停仿真和控制端。另开系统终端，在独立域 43 中先启动 RViz2 或算法订阅者。</p>
-<pre data-lang="bash"><code>source /opt/ros/jazzy/setup.bash
-export ROS_DOMAIN_ID=43
+<p><strong>隔离回放</strong>时先停仿真和控制端。另开系统终端，按第 2 节加载对应的 ROS 2，再切到独立回放域 43 启动 RViz2 或算法订阅者。</p>
+<pre data-lang="bash"><code>export ROS_DOMAIN_ID=43
 rviz2 -d ros2/example/sensors.rviz --ros-args -p use_sim_time:=true</code></pre>
 <p>回到保留 <code>BAG</code> 变量的录制终端，切到同一个回放域并启动回放。重新打开终端时，将 <code>BAG</code> 设为已有记录目录。</p>
 <pre data-lang="bash"><code>export ROS_DOMAIN_ID=43
 ros2 bag play &quot;$BAG&quot; --clock 50</code></pre>
-<p>回放利用仿真时间记录重建 <code>/clock</code>。可在 RViz2 看激光与 TF，其他未录话题不会出现。回放不会重建物理场景。下一次实时报文试验再切回域 42。参考 <a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html">Jazzy 录放教程</a>及 <a href="https://github.com/ros2/rosbag2/tree/jazzy">rosbag2</a>。</p>
-<h2 id="ros2-33">11. 验收与故障排查</h2>
-<h3 id="ros2-34">按目标选择检查工具</h3>
+<p>回放利用仿真时间记录重建 <code>/clock</code>。可在 RViz2 看激光与 TF，其他未录话题不会出现。回放不会重建物理场景。下一次在线仿真前恢复原仿真域。参考 <a href="https://github.com/ros2/rosbag2/tree/humble">Humble 录放工具</a>、<a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html">Jazzy 录放教程</a>及 <a href="https://github.com/ros2/rosbag2/tree/jazzy">rosbag2</a>。</p>
+<h2 id="ros2-35">11. 验收与故障排查</h2>
+<h3 id="ros2-36">按目标选择检查工具</h3>
 <div class="scroll"><table><thead><tr><th>目标</th><th>命令</th><th>要看什么</th></tr></thead><tbody>
-<tr><td>离线检查工程</td><td><code>python3 workspace.py check</code></td><td>在临时目录重建后核对文件并运行测试</td></tr>
+<tr><td>离线检查工程</td><td><code>python3 workspace.py check</code></td><td>使用 Python 3.11+ 和 NumPy，在临时目录重建、比对并运行测试。Humble 的系统 Python 3.10 可直接运行场景</td></tr>
 <tr><td>只看一份配置的装配结果</td><td><code>python3 run.py sedan --world starter --generate-only sim-output/sedan_gz</code></td><td>检查 <code>sim.sdf</code>、<code>bridge.yaml</code>、<code>devices.json</code> 与 <code>coordinates.json</code></td></tr>
 <tr><td>离线检查同起点的 USD</td><td><code>python3 run_isaac.py sedan --world starter --generate-only sim-output/sedan_usd</code></td><td>比对 <code>scene.usda</code> 和 <code>coordinates.json</code>，保留引用路径</td></tr>
 <tr><td>用 Harmonic 检查 SDF</td><td><code>python3 tools/verify_native.py</code></td><td>调用 <code>gz sdf -k</code> 解析模型与演示场景，不启动仿真</td></tr>
@@ -786,10 +831,11 @@ ros2 bag play &quot;$BAG&quot; --clock 50</code></pre>
 <tr><td>检查正在运行的 Harmonic 控制链</td><td><code>python3 tools/verify_native.py --live humanoid</code></td><td>使用默认示例世界名。切换地图需用 <code>--world</code> 指定实际 SDF 中的世界名</td></tr>
 <tr><td>在 Isaac 环境核验 USD</td><td><code>&quot;$ISAAC/python.sh&quot; tools/check_usd.py</code></td><td>检查原生 USD 文件及引用。车辆运动另用第 9 节直行自检</td></tr>
 </tbody></table></div>
-<h3 id="ros2-35">按现象处理</h3>
+<h3 id="ros2-37">按现象处理</h3>
 <div class="scroll"><table><thead><tr><th>现象</th><th>先检查</th><th>下一步</th></tr></thead><tbody>
-<tr><td>打开窗口却没有 ROS 话题</td><td>是否只打开了静态场景、<code>--gazebo-only</code> 或 <code>--generate-only</code></td><td>回到动态启动器，飞机和 Isaac 加 <code>--ros</code>，核对各终端 <code>ROS_DOMAIN_ID</code></td></tr>
-<tr><td>Gazebo 有数据，ROS 没有</td><td><code>gz topic -l</code>、<code>ros2 topic list -t</code>、<code>ros2 pkg prefix ros_gz_bridge</code></td><td>查桥接进程日志及实际配置，避免手工重复启动全量桥</td></tr>
+<tr><td>打开窗口却没有 ROS 话题</td><td>是否只打开了静态场景、<code>--gazebo-only</code> 或 <code>--generate-only</code></td><td>单独使用 Gazebo 飞行器时给 <code>run.py</code> 加 <code>--ros</code>，镜像时只给 <code>run_isaac.py</code> 加 <code>--ros</code>。核对 <code>ROS_DOMAIN_ID</code></td></tr>
+<tr><td>Gazebo 有数据，ROS 没有</td><td><code>gz topic -l</code>、<code>ros2 topic list -t</code>、<code>ros2 pkg prefix ros_gz_bridge</code></td><td>Humble 核对已安装 <code>ros-humble-ros-gzharmonic</code>。检查日志，避免重复启动全量桥</td></tr>
+<tr><td>有地图位姿但没有飞控状态</td><td><code>uxrce_dds_client status</code>、Agent、域和 <code>px4_msgs</code> 版本</td><td>按第 8 节检查 <code>/fmu/</code> 话题、命名空间与消息版本后缀，确认只有一个 Agent 占用对应端口</td></tr>
 <tr><td>RViz2 能选话题却没有画面</td><td><code>ros2 topic info -v</code> 中发布者的 QoS、消息坐标系、时间</td><td>传感器改 Best Effort，先用原始帧，再逐段排查 TF</td></tr>
 <tr><td>点云有帧但没有障碍物</td><td>空场、视场、传感器方向、量程</td><td>差速车重启到 <code>bench</code>，静止时运行 <code>python3 scripts/monitor.py --bench</code>，前向激光中心约 4 m</td></tr>
 <tr><td>车不动或一动就停</td><td>播放状态、速度话题的订阅者和发布者、里程计</td><td>只留一个连续速度源，检查超时和实际位移。阿克曼车不能原地旋转</td></tr>
@@ -801,8 +847,8 @@ ros2 bag play &quot;$BAG&quot; --clock 50</code></pre>
 </section>
 <section id="dev" class="manual"><div class="crumb">03　/　双版本实验<a href="ROS_DEVELOPMENT.md">Markdown 原文 ↗</a></div>
 <h1>把自己的算法接入青岚仿真</h1>
-<p><a href="#home">双版本使用手册</a> · <a href="#ros1">ROS 1 Noetic</a> · <a href="#ros2">ROS 2 Jazzy</a> · <a href="#topics">按机型查话题</a> · <a href="COORDINATES.md">坐标与 TF</a></p>
-<p>建议先用一台车验证数据和坐标，再接入自己的跟踪器。第一次只读，第二次用项目自带的短距离试车工具，最后把控制权交给自己的程序。所有命令都从含 <code>run.py</code> 的工程根目录执行。每个终端单独加载相应环境，ROS 1 与 ROS 2 分开运行。</p>
+<p><a href="#home">双版本使用手册</a> · <a href="#ros1">ROS 1 Noetic</a> · <a href="#ros2">ROS 2 Humble / Jazzy</a> · <a href="#topics">按机型查话题</a> · <a href="COORDINATES.md">坐标与 TF</a></p>
+<p>建议先用一台车验证数据和坐标，再接入自己的跟踪器。第一次只读，第二次用项目自带的短距离试车工具，最后把控制权交给自己的程序。所有命令都从含 <code>run.py</code> 的工程根目录执行。每个终端单独加载相应环境，ROS 1 与 ROS 2 分开运行。系统 ROS 2 示例用 Jazzy，Ubuntu 22.04 按 <a href="#ros2">Humble 与 Harmonic 安装说明</a> 准备依赖并改用 <code>source /opt/ros/humble/setup.bash</code>。</p>
 <h2 id="dev-1">1. 按目标选择入口</h2>
 <div class="scroll"><table><thead><tr><th>想完成的工作</th><th>从哪里开始</th><th>如何确认做对了</th></tr></thead><tbody>
 <tr><td>看模型外形、关节、传感器朝向</td><td><a href="previews/Fleet_3D.html">八款模型</a>，切换外观、碰撞体和视场</td><td>模型比例、预设姿态和安装方向符合预期。浏览器不会发 ROS 数据</td></tr>
@@ -831,7 +877,7 @@ rostopic echo -n 1 /car/lidar/front/scan/header</code></pre>
 <pre data-lang="bash"><code>source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID=42
 python3 run.py car --world cave --site cave_spine</code></pre>
-<p>终端 B 使用系统 Jazzy。手册示例统一使用 <code>ROS_DOMAIN_ID=42</code>，使用其他域时所有相关终端保持一致。下列命令读一帧，若长时间等待请用 Ctrl+C 退出并排查。</p>
+<p>终端 B 与终端 A 使用相同的 ROS 2 域。此处仿真示例使用 <code>ROS_DOMAIN_ID=42</code>，使用其他域时所有相关终端保持一致。下列命令读一帧，若长时间等待请用 Ctrl+C 退出并排查。</p>
 <pre data-lang="bash"><code>source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID=42
 ros2 topic echo /clock --once --qos-reliability best_effort
@@ -896,7 +942,7 @@ finally:
     node.destroy_node()
     rclpy.shutdown()
 PY</code></pre>
-<p>两个例子都读取消息自身的时间戳。持续运行的算法应改成长期订阅，把最近有效的状态交给控制循环。ROS 1 通过启动文件设置 <code>/use_sim_time</code>。自己的 ROS 2 节点需要按节点启用 <code>use_sim_time:=true</code>，例如在支持 ROS 参数的程序末尾加 <code>--ros-args -p use_sim_time:=true</code>。仿真暂停时仍需使用单调墙钟检测断流。</p>
+<p>两个例子都读取消息自身的时间戳。持续运行的算法应改成长期订阅，把最近有效的状态交给控制循环。ROS 1 通过启动文件设置 <code>/use_sim_time</code>。跟随场景时钟的 ROS 2 定位节点可加 <code>--ros-args -p use_sim_time:=true</code>。PX4 共用入口默认使用 <code>use_sim_time:=false</code>，飞控与载荷融合前按<a href="#px4">时钟说明</a>核对时间戳。仿真暂停时仍需使用单调墙钟检测断流。</p>
 <h2 id="dev-9">4. 从默认配置找到需要的传感器</h2>
 <p>在工程根目录运行以下工具即可离线查表。双版本手册的<a href="#topics">话题查询</a>列出默认配置。改过 TOML 时，命令行和仿真启动器要使用同一份文件。</p>
 <pre data-lang="bash"><code>python3 tools/ros_interfaces.py car --sensors --control
@@ -904,7 +950,7 @@ python3 tools/ros_interfaces.py rover --config config/multi.toml --sensors --con
 python3 tools/ros_interfaces.py humanoid --sensors --control --json
 python3 tools/ros_interfaces.py quad --sensors --pad
 python3 tools/ros_interfaces.py plane --sensors --control</code></pre>
-<p><code>--control</code> 显示车速、足式关节目标或固定翼云台输入，四旋翼飞行控制另走 PX4。<code>--pad</code> 列出识别器的可选结果。清单中的方向用于可选跨版本网关。编写本机算法时，按 <strong>command 由算法发布，其余公开数据由算法订阅</strong> 来接线。运行时还要看话题是否有发布者、数据是否持续更新。</p>
+<p><code>--control</code> 显示车速、足式关节目标或固定翼云台输入，飞行控制另走 PX4。要查看共用飞控接口，可运行 <code>python3 tools/px4_io.py sim quad --dry-run</code>。<code>--pad</code> 列出识别器的可选结果。清单中的方向用于可选跨版本网关。编写本机算法时，按 <strong>command 由算法发布，其余公开数据由算法订阅</strong> 来接线。运行时还要看话题是否有发布者、数据是否持续更新。</p>
 <div class="scroll"><table><thead><tr><th>数据</th><th>建议读取字段</th><th>常见误用</th></tr></thead><tbody>
 <tr><td><code>PoseStamped</code></td><td><code>header.stamp</code>、<code>frame_id</code>、<code>pose.position</code>、<code>pose.orientation</code></td><td><code>map_pose</code> 是仿真真值。评估 SLAM 时仅用它算误差</td></tr>
 <tr><td><code>Odometry</code></td><td><code>header.frame_id</code>、<code>child_frame_id</code>、<code>pose.pose</code>、<code>twist.twist</code></td><td>差速车可能从零起算，阿克曼车的位姿包含场景偏移。不要把车体速度直接当地图速度</td></tr>
@@ -963,12 +1009,13 @@ python3 tools/posture.py quadruped crouch --dry-run</code></pre>
 <tr><td>四旋翼上下感知</td><td><code>/quad/lidar/up/points</code>、<code>/quad/lidar/down/points</code></td><td>分别核对两部雷达坐标系和时间。项目不自动将点云转成飞控避障指令</td></tr>
 <tr><td>固定翼前视</td><td><code>/plane/gimbal/image</code>、<code>camera_info</code>、<code>joint_states</code>（同一前缀）</td><td><code>/plane/gimbal/yaw_cmd</code> 与 <code>/plane/gimbal/pitch_cmd</code> 分别发布 Float64，单位 rad，正偏航向左、正俯仰向下</td></tr>
 <tr><td>双尺度标记</td><td><code>/quad/landing/image</code>、<code>camera_info</code>、识别器的 <code>visible</code>、<code>pose_valid</code>、<code>pose</code></td><td>只在同一时刻的位姿有效时用光学系相对量。先用静态验码，再接自主降落逻辑</td></tr>
-<tr><td>飞行规划</td><td><code>/quad/map_pose</code> 或 <code>/plane/map_pose</code> 作真值对照，实际状态来自飞控</td><td>ROS 1 可另接 MAVROS，ROS 2 可另接匹配固件的 PX4 消息链路。机体飞行目标交给 PX4</td></tr>
+<tr><td>飞行规划</td><td><code>/quad/map_pose</code> 或 <code>/plane/map_pose</code> 作真值对照，实际状态来自飞控</td><td>ROS 1 用 MAVROS。ROS 2 选 PX4 DDS 或已有飞控状态节点。机体飞行目标交给 PX4</td></tr>
 </tbody></table></div>
 <h3 id="dev-16">先验证感知，再接飞控</h3>
 <ul>
-<li><strong>ROS 1</strong> 可用 <code>python3 run.py plane --ros1 --no-px4 --world airport --rviz</code> 做地面载荷测试。要飞行需要 Classic 版 PX4，移除 <code>--no-px4</code> 并指定 <code>--px4</code>。启动器不自动提供 MAVROS。</li>
-<li><strong>ROS 2 Harmonic</strong> 用 <code>python3 run.py plane --world airport --px4 &quot;$HOME/PX4-Autopilot&quot; --ros</code>。<code>--ros</code> 开启机载感知、云台和位姿通道。单独建立飞控通信后再检查 <code>/fmu/*</code>。若只想看外观，使用静态展示或预览。</li>
+<li><strong>ROS 1</strong> 可用 <code>python3 run.py plane --ros1 --no-px4 --world airport --rviz</code> 做地面载荷测试。要飞行需要 Classic 版 PX4，移除 <code>--no-px4</code> 并指定 <code>--px4</code>。需要 MAVROS 时加 <code>--mavros</code>，详见 <a href="#mavros">MAVROS 说明</a>。</li>
+<li><strong>ROS 2 Harmonic</strong> 用 <code>python3 run.py plane --world airport --ros --dds</code>。<code>--ros</code> 开启机载感知、云台和位姿通道，<code>--dds</code> 启动 Agent。用 <code>python3 tools/px4_io.py sim plane</code> 检查状态。实机接入和自定义消息见<a href="#px4">共用算法指南</a>。</li>
+<li><strong>复用机载程序</strong> 先按<a href="#px4">共用节点说明</a>配置驱动名称与时钟。已有 <code>fcu_comm</code> 时，用 <code>python3 tools/px4_io.py sim plane --state-topic /fcu_comm/state/simple_vehicle</code> 只检查该自定义状态。实机在独立域中改为 <code>real</code>。两端都须加载 <code>custom_msgs</code> 并运行原有发布节点。话题映射不转换消息类型。</li>
 <li><strong>Isaac Sim</strong> 飞机使用 Gazebo 与 PX4 的运动结果，在 Isaac 中同步并渲染感知。按<a href="DUAL_SIM.md">镜像操作</a>保持相同机型、世界和起点，避免同时在两端发布同名话题。</li>
 <li><strong>静态验码</strong> 可选 <code>python3 run.py dock --ros1 --start check --pad-distance 1 --qr</code> 或 <code>python3 run.py dock --start check --pad-distance 1 --qr</code>。车辆和飞机固定，不启动飞控。检查<a href="LANDING.md">双码判据</a>再做联动。<code>dock</code> 使用的是巡检车 <code>car</code>。</li>
 </ul>
@@ -985,8 +1032,214 @@ python3 tools/posture.py quadruped crouch --dry-run</code></pre>
 <p>保存复现实验时，记录机型、地图、完整启动命令、传感器配置、定位来源、控制参数和录包起止时刻。保留 <code>--generate-only</code> 导出的 <code>coordinates.json</code> 可复查出生点。重放时关闭原仿真和控制发布者，只重放需要的观测。录放命令与对应版本的独立环境设置见 <a href="#ros1">ROS 1 手册</a> 和 <a href="#ros2">ROS 2 手册</a>。</p>
 <p><a href="https://reps.openrobotics.org/rep-2003/">ROS 2 传感器 QoS 建议</a> · <a href="../qinglan_io/channels.py">公开话题定义</a> · <a href="../ros1/check.py">ROS 1 运行检查</a> · <a href="../tools/verify_native.py">ROS 2 运行检查</a></p>
 </section>
+<section id="px4" class="manual"><div class="crumb">04　/　PX4 · 共用节点<a href="PX4_IO.md">Markdown 原文 ↗</a></div>
+<p class="jump"><a href="#setup">ROS 2 安装</a><a href="#mavros">ROS 1 MAVROS</a><a href="#topics">话题查询</a></p>
+<h1>仿真和实机共用同一套飞行算法</h1>
+<p>仿真端运行 PX4 SITL，实机端接机载 PX4。<strong>在两端选择相同的状态接口、消息类型和算法启动命令</strong>，通过 <a href="../config/px4_io.json">px4_io.json</a> 区分命名空间、载荷驱动话题和时钟策略。<a href="../tools/px4_io.py">px4_io.py</a> 先检查接口。未提供节点命令时，检查结束即退出。提供命令时，检查通过后才把重映射和时间参数交给该节点。检查器不常驻、不转发消息，不会自动解锁、切换模式或发送飞行目标。</p>
+<div class="scroll"><table><thead><tr><th>选择</th><th>状态来源</th><th>使用条件</th></tr></thead><tbody>
+<tr><td>ROS 2 默认模式</td><td>PX4 的位置、姿态和状态</td><td>两端已有匹配的 <code>px4_msgs</code> 和 uXRCE-DDS 链路</td></tr>
+<tr><td>ROS 2 已有飞控通信节点</td><td><code>--state-topic /fcu_comm/state/simple_vehicle</code></td><td>两端运行原有通信节点并加载 <code>custom_msgs</code></td></tr>
+<tr><td>ROS 1 Noetic</td><td>MAVROS</td><td>Ubuntu 20.04 参照 <a href="#mavros">Classic 与 MAVROS</a>，使用 <code>--ros1 --mavros</code></td></tr>
+</tbody></table></div>
+<p>同一套 ROS 2 节点可跨仿真和实机复用，前提是两端的字段、单位、坐标系和时钟语义一致。ROS 1 和 ROS 2 使用不同的客户端库和消息绑定。跨系统复用时保留算法核心，分别选择对应的 ROS 接口。x86 和 ARM 部署 C++ 节点还需为各自架构编译。已有 <code>fcu_comm</code> 的项目可直接看第 3 节。</p>
+<h2 id="px4-1">1. 在 Ubuntu 22.04 启动仿真</h2>
+<p>先准备 ROS 2 Humble、Gazebo Harmonic、<code>python3-tomli</code> 和适用于 Harmonic 的 ROS 桥。Humble 的默认 Gazebo 版本是 Fortress，使用 Harmonic 应按 <a href="https://gazebosim.org/docs/harmonic/ros_installation/">Gazebo 官方组合说明</a> 配置 <code>ros-humble-ros-gzharmonic</code>，避免与默认桥混装。Ubuntu 24.04 可换成 Jazzy。构建工具链和依赖见 <a href="#setup">PX4 准备说明</a>。</p>
+<p>在青岚工程根目录执行。首次用 <code>--install</code> 构建，此后直接加载环境即可。已有构建可用 <code>--px4</code> 指定。默认在工程外准备 PX4 和通信组件。</p>
+<pre data-lang="bash"><code>source /opt/ros/humble/setup.bash
+python3 tools/px4_setup.py --install
+source &quot;$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash&quot;
+export ROS_DOMAIN_ID=42
+python3 run.py plane --ros --dds</code></pre>
+<p>上例使用 42 作为独立仿真域。把启动和检查命令中的 <code>plane</code> 一起换成 <code>quad</code> 可测试四旋翼。<code>dock</code> 动态场景的飞控按照 <code>quad</code> 检查。静态 <code>dock --start check</code> 不启动 PX4，不能搭配 <code>--dds</code>。</p>
+<p><code>--ros</code> 开启 Gazebo 载荷、地图位姿和时钟桥接。<code>--dds</code> 单独负责启动并随仿真回收一个 Agent，默认 UDP 8888。复用已有 Agent 时省略 <code>--dds</code>。仿真端自定义端口可在启动前导出 <code>PX4_UXRCE_DDS_PORT</code>，对应的 Agent 必须使用同一个端口。<code>sim</code>、<code>real</code> 不会设置域号，未设置 <code>ROS_DOMAIN_ID</code> 时工具显示默认域 0。</p>
+<p>第二个终端也在工程根目录运行。以下示例只读位置估计，计算水平地速，单位为 m/s。只想检查数据时去掉 <code>--</code> 及其后的命令。</p>
+<pre data-lang="bash"><code>source /opt/ros/humble/setup.bash
+source &quot;$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash&quot;
+export ROS_DOMAIN_ID=42
+python3 tools/px4_io.py sim plane -- python3 tools/px4_state.py</code></pre>
+<p><a href="../tools/px4_state.py">地速示例</a> 订阅原生 <code>VehicleLocalPosition</code>。当 <code>v_xy_valid</code> 有效且 <code>vx</code>、<code>vy</code> 均为有限数时，输出水平地速，按消息时间戳约每 0.5 秒打印一次。地速与空速含义不同。这个示例自身只订阅位置，前置检查仍会等待原生三路状态。</p>
+<p>换成自己的节点时先加载算法工作区，再把 <code>--</code> 后的内容改为实际节点命令，例如 <code>ros2 run my_package my_node</code>。节点要接受 ROS 2 的 <code>--ros-args</code>。工具不支持在 <code>--</code> 后直接传入 <code>ros2 launch</code>。使用 launch 文件时，把对应的 remappings 和时间参数配置到目标 Node。</p>
+<p><strong>Isaac Sim</strong> 保留 <a href="DUAL_SIM.md">Gazebo 飞行动力学和位姿同步</a>。由 Isaac Sim 发布载荷时，Gazebo 终端用 <code>python3 run.py plane --dds</code>，另启位姿同步和 Isaac Sim 的 <code>--ros</code>。避免两套仿真器同时发布同名图像或时钟。固定翼使用 <code>--payload</code> 还要按镜像说明单独桥接 <a href="../config/mirror_gimbal.yaml">云台关节反馈</a>。所有 ROS 2 进程应设置相同的仿真域号。</p>
+<h2 id="px4-2">2. 在实机运行同一节点</h2>
+<p>实机使用飞控板上已部署的 PX4。机载计算机不运行 <code>run.py</code> 或 SITL。在飞控与机载机之间核对固件、消息定义、串口或 UDP、命名空间及 DDS 域。已部署的通信服务继续使用，无需再起一个 Agent。</p>
+<p>使用 PX4 原生 ROS 2 时，机载机需有对应 ROS 2、匹配的 Agent、消息包及算法依赖。有载荷时还需启动真实驱动。默认示例使用 PX4 和 <code>px4_msgs</code> v1.16.2。若飞控与该版本匹配，可在加载系统 ROS 2 后首次运行 <code>python3 tools/px4_setup.py --components agent msgs --install</code>。如果实机固件与默认标签不同，优先使用实机匹配的消息包和同版 SITL，详见 <a href="#setup">复用已有目录</a>。</p>
+<p>需要手动运行 Agent 时，另开终端，先加载与算法端一致的 ROS 2 和 Agent 环境，按实际连接设置下列变量。使用串口时运行 <code>MicroXRCEAgent serial --dev &quot;$FCU_DEVICE&quot; -b &quot;$FCU_BAUD&quot;</code>，设备和波特率要与飞控配置相符。使用 UDP 时改为 <code>MicroXRCEAgent udp4 -p &quot;$FCU_PORT&quot;</code>，核对飞控配置的机载机地址及端口。两种方式选一种。详见 <a href="https://docs.px4.io/v1.16/en/middleware/uxrce_dds">PX4 客户端与 Agent</a>。</p>
+<p>在机载机另开终端。这里以实机 DDS 域 0 为例，须与飞控的 <code>UXRCE_DDS_DOM_ID</code> 相同。示例第二行加载安装工具生成的环境。若复用外部工作区且未运行安装工具，改为加载本机对应工作区。</p>
+<pre data-lang="bash"><code>source /opt/ros/humble/setup.bash
+source &quot;$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash&quot;
+export ROS_DOMAIN_ID=0
+python3 tools/px4_io.py real plane -- python3 tools/px4_state.py</code></pre>
+<p><strong>隔离仿真与实机。</strong> <code>sim</code> 和 <code>real</code> 是配置选择，不能证明远端身份。相同域内若存在同名发布端，可能订阅到另一台飞机。使用不同 DDS 域或隔离网络，并核对飞控身份。先运行只读检查，再自行选择经过验证的节点。传入的节点有自身的发布权限。</p>
+<h2 id="px4-3">3. 已有自定义飞控接口</h2>
+<p>若算法已经订阅 <code>/fcu_comm/state/simple_vehicle</code>，<strong>两端都要运行现有的飞控通信节点</strong>，并在通信节点、检查器和算法终端加载提供 <code>custom_msgs/msg/SimpleVehicle</code> 的 ROS 2 工作区。此工程只登记了接口，不包含 <code>fcu_comm</code>、<code>custom_msgs</code>，也不从 <code>px4_msgs</code> 合成该消息。</p>
+<p>将通信节点分别接到 SITL 和真实飞控。原通信链路仅使用 MAVLink 时，仿真可用 <code>python3 run.py plane --ros</code>，无需为这条链路加 <code>--dds</code>。若通信节点自身依赖 PX4 原生 DDS，仍须准备对应的 Agent 与消息包。下列命令在各自机器、已加载工作区的终端中分别运行，通信节点和算法应处于同一侧的域。</p>
+<pre data-lang="bash"><code># 仿真机，示例域 42
+export ROS_DOMAIN_ID=42
+python3 tools/px4_io.py sim plane --state-topic /fcu_comm/state/simple_vehicle</code></pre>
+<pre data-lang="bash"><code># 机载机，示例域 0
+export ROS_DOMAIN_ID=0
+python3 tools/px4_io.py real plane --state-topic /fcu_comm/state/simple_vehicle</code></pre>
+<p>两条命令只检查接口。若要启动同一套算法，在两条命令末尾追加相同的 <code>-- ros2 run my_package my_node</code>，用实际包名和节点名替换示例。第 1 节的地速示例依赖原生 <code>VehicleLocalPosition</code>，不能直接读取 <code>SimpleVehicle</code>。</p>
+<p><code>--state-topic</code> 只能选择 <code>extra_inputs</code> 已登记的算法侧名称。选择后，工具完全移除原生 <code>/fmu/*</code> 检查和重映射，禁止使用 <code>--namespace</code>。还可检查显式要求的载荷、附加输入和启用的仿真时钟。若要同时核对原生三路状态和自定义状态，请改用 <code>--require /fcu_comm/state/simple_vehicle</code>，同时加载两套消息包。</p>
+<h2 id="px4-4">4. 调整载荷和飞控话题</h2>
+<p><a href="../config/px4_io.json">默认配置</a> 假定两端载荷同名，飞控命名空间为空，<code>use_sim_time</code> 均为 <code>false</code>。可以复制一份本机配置，通过 <code>tools/px4_io.py</code> 的 <code>--config 文件路径</code> 加载。这里的 <code>--config</code> 与 <code>run.py</code> 的地面载具配置分开。下表列出可按设备调整的示例。</p>
+<div class="scroll"><table><thead><tr><th>配置项</th><th>示例</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>real.namespace</code></td><td><code>&quot;/uav1&quot;</code></td><td>飞控实际发布到 <code>/uav1/fmu/...</code></td></tr>
+<tr><td><code>real.topics</code> 中的 <code>/quad/lidar/down/points</code></td><td><code>&quot;/lidar_down/points&quot;</code></td><td>下视雷达须提供 <code>sensor_msgs/msg/PointCloud2</code></td></tr>
+<tr><td><code>real.topics</code> 中的 <code>/plane/gimbal/image</code></td><td><code>&quot;/camera/image_raw&quot;</code></td><td>相机须提供 <code>sensor_msgs/msg/Image</code></td></tr>
+<tr><td><code>real.topics</code> 中的 <code>/plane/gimbal/camera_info</code></td><td><code>&quot;/camera/camera_info&quot;</code></td><td>同步核对内参和分辨率</td></tr>
+<tr><td><code>real.topics</code> 中的 <code>/fcu_comm/state/simple_vehicle</code></td><td><code>&quot;/uav1/fcu_comm/state/simple_vehicle&quot;</code></td><td>重映射已登记的附加状态输入，算法侧仍使用原名</td></tr>
+<tr><td><code>sim.use_sim_time</code></td><td><code>true</code></td><td>让启动的 ROS 2 节点使用仿真时钟，并额外检查 <code>/clock</code>。实机固定为 <code>false</code></td></tr>
+</tbody></table></div>
+<p><code>topics</code> 的键是算法侧固定名称，值是驱动侧实际名称。只支持登记过的载荷接口和附加输入，不允许在这里改写 <code>/fmu/*</code>。同一机型的两条接口不能映射到同一个目标。添加其他状态源时，在顶层 <code>extra_inputs</code> 登记完整话题名和 <code>包名/msg/消息名</code>。</p>
+<p>原生话题由工具按本机 <code>px4_msgs</code> 的非零 <code>MESSAGE_VERSION</code> 添加 <code>_vN</code> 后缀。命名空间优先顺序为 <code>--namespace</code>、仅仿真使用的 <code>PX4_UXRCE_DDS_NS</code>、配置文件的 <code>namespace</code>。仿真启动和检查终端应使用一致的命名空间。它只作用于原生飞控话题，不能改变载荷和附加输入，也不会修改远端参数。用 <code>--require</code> 时传算法侧完整基础名，无需附加实际命名空间或版本后缀。可重复使用该选项。</p>
+<div class="scroll"><table><thead><tr><th>需要核对的内容</th><th>运行命令</th></tr></thead><tbody>
+<tr><td>不连接 ROS，预览仿真映射</td><td><code>ROS_DOMAIN_ID=42 python3 tools/px4_io.py sim plane --dry-run</code></td></tr>
+<tr><td>预览实机地速示例将收到的重映射</td><td><code>ROS_DOMAIN_ID=0 python3 tools/px4_io.py real plane --dry-run --namespace uav1 -- python3 tools/px4_state.py</code></td></tr>
+<tr><td>额外检查固定翼图像</td><td><code>ROS_DOMAIN_ID=42 python3 tools/px4_io.py sim plane --require /plane/gimbal/image</code></td></tr>
+<tr><td>额外检查四旋翼上下点云和下视相机</td><td><code>ROS_DOMAIN_ID=0 python3 tools/px4_io.py real quad --payload</code></td></tr>
+<tr><td>额外检查指定话题是否存在同类型订阅端</td><td><code>ROS_DOMAIN_ID=42 python3 tools/px4_io.py sim quad --require /fmu/in/trajectory_setpoint</code></td></tr>
+</tbody></table></div>
+<p>上表使用仿真域 42 和实机域 0 作为示例，请替换为目标环境的实际域号。<code>--dry-run</code> 只列出接口和命令，不启动节点。离线环境未加载匹配的 <code>px4_msgs</code> 时只显示基础名，实际版本后缀要在线核对。</p>
+<h2 id="px4-5">5. 通过检查代表什么</h2>
+<p>带星号的接口必须在同一等待窗口内达标，默认 15 秒，可用 <code>--timeout 30</code> 调整。未加星号的接口仍可参与重映射，检查器不等它们的数据。超时或类型不符时不执行后续命令。</p>
+<div class="scroll"><table><thead><tr><th>必检条件</th><th>具体接口与通过标准</th></tr></thead><tbody>
+<tr><td>原生状态</td><td><code>/fmu/out/vehicle_local_position</code>、<code>/fmu/out/vehicle_attitude</code>、<code>/fmu/out/vehicle_status</code>，分别为 <code>px4_msgs/msg/VehicleLocalPosition</code>、<code>VehicleAttitude</code>、<code>VehicleStatus</code>。每路必须只有一个同类型发布端，并各收到至少两帧</td></tr>
+<tr><td>自定义状态及其他必检读接口</td><td>每路必须只有一个类型匹配的发布端，至少接收一帧。包括显式要求的其他飞控读接口、载荷以及启用的 <code>/clock</code></td></tr>
+<tr><td><code>quad --payload</code></td><td><code>/quad/lidar/up/points</code>、<code>/quad/lidar/down/points</code> 为 PointCloud2，<code>/quad/landing/image</code> 为 Image，<code>/quad/landing/camera_info</code> 为 CameraInfo</td></tr>
+<tr><td><code>plane --payload</code></td><td><code>/plane/gimbal/image</code> 为 Image，<code>/plane/gimbal/camera_info</code> 为 CameraInfo，<code>/plane/gimbal/joint_states</code> 为 JointState。载荷反馈使用 <code>sensor_msgs/msg</code> 类型</td></tr>
+<tr><td>显式要求的写接口</td><td>至少一个订阅端，所有已发现订阅端类型匹配。不给飞控或云台试发命令，也不验证订阅者身份、控制模式或执行结果</td></tr>
+</tbody></table></div>
+<ul>
+<li><code>--payload</code> 只增加传感器和关节反馈检查，不要求云台控制命令、<code>/tf</code>、<code>map_pose</code> 或二维码识别结果。仅接一部分载荷时，按需使用 <code>--require</code>。例如只验固定翼图像时不必等待云台反馈。</li>
+<li>检查为启动前快照，不监测运行中断流，不证明定位有效、控制模式就绪或整机可以起飞。算法要检查有效标志、重置计数、时戳和数据新鲜度。检查器使用 Sensor Data QoS。事件型读话题如 <code>/fmu/out/vehicle_command_ack</code> 平时可能无数据，加入必检会导致等待超时。</li>
+<li>不将仿真真值 <code>map_pose</code> 作为飞控估计。PX4 的 NED / FRD 与机器人侧 ENU / FLU、局部原点、相机外参和点云字段需分别核对。重映射只修改名称，不改变类型、字段、时间戳或坐标。</li>
+<li>默认 <code>use_sim_time=false</code> 时，ROS 节点使用系统时钟，依赖 PX4 原生 DDS 同步的仿真应接近实时运行。使用 Gazebo 统一时钟时，按 <a href="https://docs.px4.io/v1.16/en/ros2/user_guide">PX4 时钟同步说明</a> 让相关 ROS 2 节点使用 <code>/clock</code>，设 <code>sim.use_sim_time=true</code>，并在 SITL 侧关闭 <code>UXRCE_DDS_SYNCT</code>。工具只为所启动的节点传参，不代改其他节点或飞控配置。自定义通信节点的时钟转换需另行核对。</li>
+</ul>
+</section>
+<section id="setup" class="manual"><div class="crumb">04　/　PX4 · 安装<a href="PX4_SETUP.md">Markdown 原文 ↗</a></div>
+<p class="jump"><a href="#px4">ROS 2 共用节点</a><a href="#mavros">ROS 1 MAVROS</a></p>
+<h1>独立准备 PX4 SITL 和 ROS 2 通信组件</h1>
+<p>从工程根目录运行 <a href="../tools/px4_setup.py">tools/px4_setup.py</a>。默认选择 <code>px4 agent msgs</code> 三个组件，只检查本地路径和常用命令、列出计划，不联网、不写文件。<strong>预览成功不等于依赖齐全</strong>，请查看输出中的提示。只有在 Linux 上添加 <code>--install</code> 才会下载和编译缺少的组件，并生成 Bash 环境文件。脚本不使用 sudo，不改 shell 配置，不启动仿真、Agent 或控制节点，也不连接或刷写实体飞控。</p>
+<h2 id="setup-1">1. 选择对应版本</h2>
+<div class="scroll"><table><thead><tr><th>系统</th><th>ROS 2</th><th>PX4 SITL</th><th>Micro XRCE-DDS Agent</th><th>px4_msgs</th></tr></thead><tbody>
+<tr><td>Ubuntu 22.04</td><td>Humble</td><td>v1.16.2</td><td>v2.4.2</td><td>v1.16.2</td></tr>
+<tr><td>Ubuntu 24.04</td><td>Jazzy</td><td>v1.16.2</td><td>v2.4.3</td><td>v1.16.2</td></tr>
+</tbody></table></div>
+<p>两个平台都面向青岚的 Gazebo Harmonic 场景。Humble 默认使用 Fortress。<a href="https://gazebosim.org/docs/harmonic/ros_installation/">Gazebo 官方说明</a>列出的 Humble + Harmonic 桥接包为 <code>ros-humble-ros-gzharmonic</code>，它与默认 <code>ros-humble-ros-gz*</code> 包冲突，应先确认所用环境。PX4 和消息定义采用同版标签。Agent 用各自 ROS 2 的 Fast DDS 依赖，通过 colcon 构建。外部 PX4 如改过消息定义，需要用对应的消息工作区。</p>
+<p><strong>按需准备依赖</strong>　下表区分安装工具检查的命令和后续运行所需的环境。首次拉取须能访问 GitHub 和 PX4 子模块。脚本不运行系统安装脚本，也不安装 ROS、Gazebo 或载荷驱动。</p>
+<div class="scroll"><table><thead><tr><th>用途</th><th>需准备的环境</th></tr></thead><tbody>
+<tr><td>新建 PX4 SITL</td><td>Git、CMake、Make、Ninja、<code>gz</code> 命令，以及 <a href="https://docs.px4.io/v1.16/en/dev_setup/dev_env_linux_ubuntu">PX4 v1.16 Ubuntu 开发环境</a>中的编译器、Python 包和 Harmonic 开发库</td></tr>
+<tr><td>新建 Agent 或 px4_msgs</td><td>Git、CMake、colcon、对应的 ROS 2 开发环境、C++ 编译器及 ROS 2 接口生成依赖。只准备这两项可跳过 Gazebo 和 SITL</td></tr>
+<tr><td>运行 <code>python3 run.py plane --ros</code> 等飞行场景</td><td>Harmonic、兼容的 <code>ros_gz_bridge</code>、<code>rclpy</code>、<code>tf2_ros</code>、NumPy 和标准 ROS 消息。Ubuntu 22.04 的系统 Python 3.10 需另装 <code>python3-tomli</code>，Python 3.11 及以上有内置 <code>tomllib</code></td></tr>
+<tr><td>运行 <a href="#px4">共用接口检查</a></td><td>ROS 2 的 <code>rclpy</code>、<code>rosidl_runtime_py</code> 和所检消息包。已有 <code>fcu_comm</code> 接口还需原通信节点和 <code>custom_msgs</code>，本工具不提供这两项</td></tr>
+</tbody></table></div>
+<h2 id="setup-2">2. 首次安装</h2>
+<p>以 Jazzy 为例，在干净的 Bash 终端中执行。使用 Humble 时，把第一行的 <code>jazzy</code> 改为 <code>humble</code>。不要在同一终端混用两个 ROS 版本。</p>
+<pre data-lang="bash"><code>source /opt/ros/jazzy/setup.bash
+python3 tools/px4_setup.py
+python3 tools/px4_setup.py --install
+source &quot;$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash&quot;</code></pre>
+<p>脚本采用 <code>--ros-distro</code>、当前 <code>ROS_DISTRO</code>、<code>jazzy</code> 的优先顺序。新建 Agent 或消息工作区前须已加载同版本 ROS 2。只准备 PX4 可以省略 ROS 2 环境，仍应指定后续使用的发行版以便复用对应目录。</p>
+<div class="scroll"><table><thead><tr><th>需求</th><th>示例命令</th></tr></thead><tbody>
+<tr><td>只预览 Humble 所需工作</td><td><code>python3 tools/px4_setup.py --ros-distro humble</code></td></tr>
+<tr><td>只安装 PX4 SITL，配置放在 Humble 目录</td><td><code>python3 tools/px4_setup.py --ros-distro humble --components px4 --install</code></td></tr>
+<tr><td>只补 Agent 与消息接口</td><td><code>python3 tools/px4_setup.py --components agent msgs --install</code></td></tr>
+<tr><td>只编译消息</td><td><code>python3 tools/px4_setup.py --components msgs --install</code></td></tr>
+<tr><td>指定工程外目录</td><td><code>python3 tools/px4_setup.py --root &quot;$HOME/sim-tools&quot; --install</code></td></tr>
+</tbody></table></div>
+<p><code>--root</code> 之下按 <code>humble</code> 和 <code>jazzy</code> 分开存放，默认根目录为 <code>~/.local/share/qinglan/px4</code>。自选根目录后按脚本打印的路径加载 <code>&lt;root&gt;/&lt;发行版&gt;/setup.bash</code>。后续分批加入组件时重复使用同一根目录和发行版，脚本会保留已登记的组件。每个终端都需要分别加载环境。尚未加载 ROS 时，路径中直接写 <code>humble</code> 或 <code>jazzy</code>，不要引用未设置的 <code>$ROS_DISTRO</code>。</p>
+<h2 id="setup-3">3. 复用现有目录</h2>
+<p>已构建的 PX4 优先使用 <code>--px4</code>，其次为 <code>PX4_HOME</code>、上次成功登记的目录和 <code>~/PX4-Autopilot</code>。显式指定的目录必须包含可执行的 <code>build/px4_sitl_default/bin/px4</code>。如果只下载过源码且尚未编译，脚本会拒绝改动。希望改用独立副本时，在新终端撤销无效的 <code>PX4_HOME</code> 并省略 <code>--px4</code>。</p>
+<p>已有兼容 Agent 或消息包时，首次请显式指定安装前缀。安装器不会自动从 <code>PATH</code> 或已加载的 ROS 工作区中挑选外部组件。以后可以复用已登记且仍可用的路径。下例假设 Agent 安装在 <code>/usr/local/bin</code>，消息工作区使用默认的独立包安装布局。</p>
+<pre data-lang="bash"><code>python3 tools/px4_setup.py --install \
+  --px4 &quot;$HOME/PX4-Autopilot&quot; \
+  --agent-prefix /usr/local \
+  --msgs-prefix &quot;$HOME/ros2_ws/install&quot;</code></pre>
+<p><code>--agent-prefix</code> 下应有可执行文件 <code>bin/MicroXRCEAgent</code>，外部 Agent 的共享库应已在该终端可用。<code>--msgs-prefix</code> 传入含 <code>local_setup.bash</code> 的工作区 <code>install</code> 目录，支持默认隔离布局和 <code>--merge-install</code> 合并布局。加载时也会引入同一工作区中的其他包。脚本检查外部组件的产物路径，<strong>不会验证外部固件、Agent 和消息包的精确版本</strong>。</p>
+<h2 id="setup-4">4. 检查安装和通信</h2>
+<p>加载生成的环境后，按所选组件检查。未安装的组件可跳过。</p>
+<pre data-lang="bash"><code>test -x &quot;$PX4_HOME/build/px4_sitl_default/bin/px4&quot; &amp;&amp; echo &quot;SITL 可执行文件就绪&quot;
+command -v MicroXRCEAgent
+ros2 pkg prefix px4_msgs
+ros2 interface show px4_msgs/msg/VehicleLocalPosition</code></pre>
+<p>环境脚本按已安装组件设置 <code>PX4_HOME</code>、<code>PX4_AGENT_PREFIX</code>、<code>PX4_MSGS_PREFIX</code> 和 Agent 搜索路径，并加载对应的 colcon 环境。若找不到 <code>px4-gz_bridge</code>，先确认构建时已安装 Harmonic 开发库。仅存在 PX4 主程序无法保证 Gazebo 模块已编入。</p>
+<p>下例选固定翼，把两处 <code>plane</code> 换成 <code>quad</code> 可检查四旋翼。两个终端都先加载相同的系统 ROS 和上面生成的环境。仿真域 42、实机域 0 仅为示例，工具不自动分配域。</p>
+<pre data-lang="bash"><code># 终端 A，启动单机仿真
+export ROS_DOMAIN_ID=42
+python3 run.py plane --ros --dds</code></pre>
+<pre data-lang="bash"><code># 终端 B，检查 ROS 2 发现结果和实际收到的飞控状态
+export ROS_DOMAIN_ID=42
+ros2 topic list -t | grep &#x27;/fmu/&#x27;
+python3 tools/px4_io.py sim plane</code></pre>
+<p>启动器读取 <code>PX4_HOME</code>，<code>--dds</code> 启动并管理 Agent，<code>--ros</code> 桥接机载载荷、地图位姿和时钟。两项可单独使用。若在另一个已加载环境的终端使用 <code>MicroXRCEAgent udp4 -p 8888</code> 或已有同端口 Agent，去掉仿真命令的 <code>--dds</code>。端口被占用时，启动器会报错，不会自动复用进程。</p>
+<p>在 PX4 的 <code>pxh&gt;</code> 控制台确认 <code>uxrce_dds_client status</code> 已连接。列表能看到话题只表示 ROS 2 已发现端点。默认检查还需要收到位置、姿态和状态消息。要检查载荷，在终端 B 的最后一条命令追加 <code>--payload</code>。接口与算法的复用方式见<a href="#px4">仿真与实机共用节点</a>，坐标与时间约定见<a href="PLANNING.md">规划接入指南</a>。</p>
+<h2 id="setup-5">5. 失败恢复与范围</h2>
+<ul>
+<li>组件分别构建。新副本使用固定标签，PX4 递归获取子模块，仅调用 <code>make px4_sitl</code>。Agent 和消息包各自使用独立 colcon 目录。已成功准备的组件重复执行时复用。</li>
+<li>构建中途失败可先补齐缺少的依赖再运行同一命令。工具只续建自己下载且 Git 提交、已跟踪文件未变化的副本。若克隆中断留下不完整目录，检查原目录或指定新的 <code>--root</code>。不会自动清除目录、重置分支或覆盖人工改动的环境脚本。</li>
+<li><strong>ROS 1 Noetic / Gazebo Classic 11</strong> 使用独立的 PX4 Classic 构建、机型插件与 MAVLink。此脚本不安装 Classic、MAVROS 或 GeographicLib 数据集。请按 <a href="#ros1">ROS 1 说明</a> 单独准备运行环境，按需使用 <code>--ros1 --mavros</code>，详见 <a href="#mavros">MAVROS 接入</a>。</li>
+</ul>
+<p>版本和构建依据可查 <a href="https://github.com/PX4/PX4-Autopilot/releases">PX4 固件发行记录</a>、<a href="https://github.com/PX4/px4_msgs/releases">px4_msgs 标签与同步说明</a>、<a href="https://docs.px4.io/v1.16/en/middleware/uxrce_dds">PX4 v1.16 的 ROS 2 Agent 版本表</a>、<a href="https://github.com/eProsima/Micro-XRCE-DDS-Agent/releases">eProsima 发布记录</a> 和 <a href="https://colcon.readthedocs.io/en/released/reference/verb/build.html">colcon 合并安装布局</a>。</p>
+</section>
+<section id="mavros" class="manual"><div class="crumb">04　/　PX4 · MAVROS<a href="PX4_MAVROS.md">Markdown 原文 ↗</a></div>
+<p class="jump"><a href="#ros1">ROS 1 启动</a><a href="#px4">ROS 2 共用节点</a></p>
+<h1>ROS 1 飞控状态接入</h1>
+<p>本页适用于 <strong>Ubuntu 20.04、ROS 1 Noetic、Gazebo Classic 11</strong> 和 PX4 v1.15 系列 Classic 构建。用 <code>--ros1 --mavros</code> 可以一起启动 PX4 SITL 与 MAVROS。默认不开启 MAVROS。仿真已有外部 MAVROS 时只用 <code>--ros1</code>，保留已有连接，避免两个进程争用 UDP 端口和 <code>/mavros</code> 命名空间。</p>
+<p>ROS 1 算法直接订阅 MAVROS 和载荷话题。<code>tools/px4_setup.py</code>、<code>tools/px4_io.py</code>、<code>config/px4_io.json</code> 和 <code>--dds</code> 属于 <a href="#px4">ROS 2 接入流程</a>，本页的 Noetic 启动器不读取这份 JSON。</p>
+<h2 id="mavros-1">先准备环境</h2>
+<p>按 <a href="#ros1">Noetic 手册</a> 第 1、5 节准备青岚工作区和对应的 Classic 机型。四旋翼与联合场景使用 <code>gazebo-classic</code> 目标的 iris，固定翼使用 <code>gazebo-classic_plane</code>。以下命令假定已经配置 Noetic 软件源，并使用默认 catkin 工作区。只测试载荷或已由其他进程运行 MAVROS 时，可跳过本机 MAVROS 安装。</p>
+<pre data-lang="bash"><code>source /opt/ros/noetic/setup.bash
+source &quot;$HOME/qinglan_noetic_ws/devel/setup.bash&quot;
+sudo apt-get install ros-noetic-mavros ros-noetic-mavros-extras ros-noetic-mavros-msgs
+rospack find mavros
+rospack find mavros_msgs
+ls &quot;$(rospack find mavros)/launch/px4.launch&quot;</code></pre>
+<p>首次使用还需按 <a href="https://docs.px4.io/v1.15/en/ros/mavros_installation">PX4 的 ROS 1 安装说明</a> 安装 GeographicLib 数据集。若 MAVROS 启动后提示缺少 <code>egm96-5.pgm</code>，先核对数据集和查找路径。实际启动时会检查 <code>mavros</code>、<code>mavros_msgs</code> 两个包以及 <code>px4.launch</code> 文件，数据集和飞控连接要另行确认。</p>
+<h2 id="mavros-2">选择一种仿真方式</h2>
+<p>从青岚工程根目录运行下表中的一条命令。每次只启动一个 PX4 实例。</p>
+<div class="scroll"><table><thead><tr><th>用途</th><th>命令</th></tr></thead><tbody>
+<tr><td>四旋翼</td><td><code>python3 run.py quad --ros1 --mavros --px4 &quot;$HOME/PX4-Autopilot&quot;</code></td></tr>
+<tr><td>固定翼</td><td><code>python3 run.py plane --ros1 --mavros --px4 &quot;$HOME/PX4-Autopilot&quot;</code></td></tr>
+<tr><td>动态车机联合</td><td><code>python3 run.py dock --ros1 --start beside --mavros --px4 &quot;$HOME/PX4-Autopilot&quot;</code></td></tr>
+<tr><td>复用外部 MAVROS</td><td><code>python3 run.py quad --ros1 --px4 &quot;$HOME/PX4-Autopilot&quot;</code></td></tr>
+<tr><td>单独测试四旋翼载荷</td><td><code>python3 run.py quad --ros1 --no-px4 --rviz</code></td></tr>
+</tbody></table></div>
+<p>动态 <code>dock --start pad</code> 同样可用。<code>--mavros</code> 只支持 <code>--ros1</code> 下启动 PX4 的 <code>quad</code>、<code>plane</code> 和动态 <code>dock</code>。对地面载具、地图、静态展示、<code>dock --start check</code> 或 <code>--no-px4</code> 使用该参数会报错。生成的 <code>classic.launch</code> 引入 MAVROS 自带的 <code>px4.launch</code> 并设置 <code>gcs_url</code> 为空，保留 PX4 自身的地面站链路。启动器不自动解锁、切换模式或下发飞行目标。</p>
+<p>本工程为单机 SITL 实例 0 设置的默认地址为 <code>udp://:14540@127.0.0.1:14580</code>。<code>@</code> 左侧是 MAVROS 本地监听端口，右侧是 PX4 端点。Gazebo 与 PX4 之间另用 TCP 4560。<a href="https://docs.px4.io/v1.15/en/simulation/">PX4 v1.15 仿真说明</a> 列出 14580 等本地端口，<a href="https://docs.px4.io/v1.15/en/simulation/ros_interface">同版 ROS 教程</a> 的示例还使用了 14557。以本机固件启动脚本和实际监听端口为准。</p>
+<pre data-lang="bash"><code>grep &#x27;udp_offboard_port_&#x27; &quot;$HOME/PX4-Autopilot/build/px4_sitl_default/etc/init.d-posix/px4-rc.mavlink&quot;
+# 以下显式传入默认端口。若已启动仿真，先退出旧实例
+python3 run.py quad --ros1 --mavros --px4 &quot;$HOME/PX4-Autopilot&quot; --fcu-url &#x27;udp://:14540@127.0.0.1:14580&#x27;</code></pre>
+<p><code>--fcu-url</code> 只改变 MAVROS 端连接参数，需与 <code>--mavros</code> 同用，传入完整地址。若 PX4 配置了不同端口，将其 <code>udp_offboard_port_remote</code> 填在 <code>@</code> 左侧、<code>udp_offboard_port_local</code> 填在右侧。若脚本路径不同，请在本机 PX4 启动目录中查看 MAVLink 的实际配置。</p>
+<h2 id="mavros-3">离线检查</h2>
+<p>从工程根目录运行以下测试。测试使用简化机型和模拟的 ROS 包查询，检查默认地址、端口覆盖、参数冲突及 MAVROS 开关前后的世界文件和坐标清单。无需运行 ROS Master、Gazebo 或 PX4。</p>
+<pre data-lang="bash"><code>python3 -m unittest discover -s tests -p &#x27;test_classic_mavros.py&#x27;</code></pre>
+<p>已有本地 PX4 Classic 构建时，还可以导出实际启动文件进行检查。</p>
+<pre data-lang="bash"><code>python3 run.py quad --ros1 --mavros --px4 &quot;$HOME/PX4-Autopilot&quot; --generate-only output/noetic_quad
+grep -E &#x27;qinglan_px4|mavros|fcu_url|gcs_url&#x27; output/noetic_quad/classic.launch</code></pre>
+<p>应看到一个 <code>qinglan_px4</code> 节点和一处 MAVROS 的 <code>px4.launch</code> 引用。导出跳过 ROS 包检查，不会连接飞控。生成文件引用本机绝对路径，换目录后需要重新生成。实际心跳、估计状态及载荷同步均需在线验证。</p>
+<h2 id="mavros-4">区分飞控估计、仿真真值与载荷</h2>
+<p>第二个终端加载相同工作区后，先看 <code>connected</code> 是否为 <code>true</code>，再看定位是否持续更新。心跳正常只能说明链路连通。定位话题还取决于 PX4 估计器、数据流和 MAVROS 插件配置。</p>
+<pre data-lang="bash"><code>rostopic info /mavros/state
+rostopic echo -n 1 /mavros/state
+rostopic hz /mavros/local_position/pose</code></pre>
+<div class="scroll"><table><thead><tr><th>来源</th><th>ROS 1 话题</th><th>消息类型及用途</th></tr></thead><tbody>
+<tr><td>MAVROS</td><td><code>/mavros/state</code></td><td><code>mavros_msgs/State</code>，检查连接和当前模式</td></tr>
+<tr><td>MAVROS</td><td><code>/mavros/local_position/pose</code></td><td><code>geometry_msgs/PoseStamped</code>，飞控估计的局部位姿</td></tr>
+<tr><td>MAVROS</td><td><code>/mavros/imu/data</code></td><td><code>sensor_msgs/Imu</code>，姿态、角速度和线加速度</td></tr>
+<tr><td>仿真真值</td><td><code>/quad/map_pose</code>、<code>/plane/map_pose</code></td><td><code>geometry_msgs/PoseStamped</code>，仅用于对照，比较前对齐局部原点、航向和采样时间</td></tr>
+<tr><td>四旋翼载荷</td><td><code>/quad/lidar/up/points</code>、<code>/quad/lidar/down/points</code>、<code>/quad/landing/image</code></td><td>继续由传感器插件直接发布</td></tr>
+<tr><td>固定翼载荷</td><td><code>/plane/gimbal/image</code>、<code>/plane/gimbal/joint_states</code></td><td>继续使用现有云台接口</td></tr>
+</tbody></table></div>
+<p><code>rostopic info</code> 应显示预期的发布者。若 <code>connected</code> 持续为假，先核对 SITL 进程、端口和是否重复启动 MAVROS。若能读到 <code>map_pose</code> 或图像，仍要单独确认飞控链路。<code>ros1.check</code> 和 <code>tools/ros_interfaces.py</code> 均不检查 MAVROS 话题。</p>
+<h2 id="mavros-5">实机复用</h2>
+<p>在独立的实机 ROS Master 上运行已有 MAVROS 和载荷驱动，保持相同的命名空间、话题类型及 TF 约定。实机不启动本工程的 Gazebo 或 SITL，确认 <code>/use_sim_time</code> 为假或未设置。若需单独启动 MAVROS，先按实际串口设备与波特率或网络配置填写 <code>FCU_URL</code>，再执行以下命令。</p>
+<pre data-lang="bash"><code>roslaunch mavros px4.launch fcu_url:=&quot;${FCU_URL:?请先设置实机连接地址}&quot; gcs_url:=&quot;&quot;</code></pre>
+<p>在实机端加载算法工作区，复用相同的 ROS 1 节点。先确认 <code>rostopic type /mavros/state</code> 返回 <code>mavros_msgs/State</code>。若飞控话题带命名空间，可在算法启动文件中重映射。例如实际话题为 <code>/uav1/mavros/state</code> 时，在算法的 <code>&lt;node&gt;</code> 下加入 <code>&lt;remap from=&quot;/mavros/state&quot; to=&quot;/uav1/mavros/state&quot;/&gt;</code>，其余订阅按实际名称对应调整。</p>
+<p>MAVROS 的局部位姿通常按 ROS ENU 输出，避免重复按原始 PX4 NED 转换。实机没有仿真真值话题。相机和雷达仍由各自驱动发布，另行核对坐标系、时间戳、点云字段和外参。重映射只改变名称，若实机输出自定义消息，需由对应驱动或转换节点提供算法所需类型。</p>
+</section>
 <section id="topics">
-<div class="crumb">04　/　默认配置<a href="../tools/ros_interfaces.py">清单生成器 ↗</a></div>
+<div class="crumb">05　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
 <h1>按机型查话题</h1>
 <p>方向从算法节点的角度读取。订阅仿真观测，发布控制目标。点击话题名即可复制。清单来自工程默认配置，实际连接请用下方命令确认。</p>
 <div class="filter">
@@ -998,8 +1251,12 @@ python3 tools/posture.py quadruped crouch --dry-run</code></pre>
 <div id="hits" role="status"></div>
 <div class="scroll" id="topicRows"><table><thead><tr><th>方向</th><th>话题 / 参考帧</th><th>ROS 1 与 ROS 2 消息类型</th></tr></thead><tbody id="rows"></tbody></table></div>
 <h2 id="inspect">核对本机配置</h2>
-<p>在工程根目录离线运行。换过地面传感器时，在命令末尾加上与启动器相同的 <code>--config</code> 参数。<code>--control</code> 仅列出控制入口，不会发送消息。</p>
+<p>下方命令列出仿真接口。更换地面传感器时加上与启动器相同的 <code>--config</code> 参数。<code>--control</code> 追加底盘、关节或云台输入，不含飞控指令。</p>
 <pre data-lang="bash"><code id="offline"></code></pre>
+<div id="flightCheck" hidden>
+<p>飞控另行接入。表中列出算法侧基础名，实际名称还受命名空间、消息版本和载荷映射影响。以下命令预览 <a href="#px4">ROS 2 接口</a>，去掉 <code>--dry-run</code> 才会检查实时数据。实机改用 <code>real</code>。ROS 1 见 <a href="#mavros">MAVROS 状态检查</a>。</p>
+<pre data-lang="bash"><code id="flightPreview"></code></pre>
+</div>
 <p>启动对应模型后，以下命令任选其一，检查该模型的位姿发布端。清单中的跨版本方向仅供网关配置使用。</p>
 <pre data-lang="bash"><code id="online1"></code></pre>
 <pre data-lang="bash"><code id="online2"></code></pre>
@@ -1009,13 +1266,13 @@ python3 tools/posture.py quadruped crouch --dry-run</code></pre>
 </div>
 <dialog id="dialog" aria-label="搜索手册"><div class="searchBar"><input id="search" type="search" placeholder="搜索 ROS 1、ROS 2 与算法接入" aria-label="搜索关键词"><button class="button" id="dismiss">关闭</button></div><div id="matches"></div></dialog>
 <div id="notice" role="status"></div>
-<script type="application/json" id="ports">{"rover":{"name":"双轮差速车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/rover/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/rover/lidar/top/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_top"],["/rover/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/rover/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/rover/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/rover/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/rover/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/rover/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/rover/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/rover/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/rover/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"car":{"name":"四轮巡检车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/car/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/car/lidar/front/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_front"],["/car/lidar/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_front"],["/car/lidar/rear/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_rear"],["/car/lidar/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_rear"],["/car/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/car/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/car/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/car/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/car/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/car/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/car/lidar/top/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_top"],["/car/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/car/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/car/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"sedan":{"name":"轿车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/sedan/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/sedan/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/sedan/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/sedan/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/sedan/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/sedan/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/sedan/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/sedan/camera/rear/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/sedan/camera/rear/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/sedan/camera/rear/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_rear_optical"],["/sedan/camera/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_rear_optical"],["/sedan/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/sedan/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/sedan/radar/left/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_left"],["/sedan/radar/right/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_right"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/sedan/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/sedan/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"offroad":{"name":"越野车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/offroad/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/offroad/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/offroad/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/offroad/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/offroad/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/offroad/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/offroad/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/offroad/camera/rear/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/offroad/camera/rear/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/offroad/camera/rear/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_rear_optical"],["/offroad/camera/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_rear_optical"],["/offroad/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/offroad/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/offroad/radar/left/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_left"],["/offroad/radar/right/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_right"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/offroad/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/offroad/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"humanoid":{"name":"人形机器人","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/humanoid/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/humanoid/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/humanoid/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/humanoid/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/humanoid/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/humanoid/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/humanoid/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/humanoid/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/humanoid/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/humanoid/joint_targets","sensor_msgs/JointState","sensor_msgs/msg/JointState","command",""]]},"quadruped":{"name":"机器狗","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/quadruped/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/quadruped/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/quadruped/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/quadruped/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/quadruped/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/quadruped/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/quadruped/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/quadruped/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/quadruped/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/quadruped/joint_targets","sensor_msgs/JointState","sensor_msgs/msg/JointState","command",""]]},"quad":{"name":"四旋翼","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/quad/lidar/up/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor",""],["/quad/lidar/down/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor",""],["/quad/landing/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor",""],["/quad/landing/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor",""],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/quad/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/quad/landing/visible","std_msgs/Bool","std_msgs/msg/Bool","pad",""],["/quad/landing/qr","std_msgs/String","std_msgs/msg/String","pad",""],["/quad/landing/marker_id","std_msgs/Int32","std_msgs/msg/Int32","pad",""],["/quad/landing/corners","geometry_msgs/PolygonStamped","geometry_msgs/msg/PolygonStamped","pad",""],["/quad/landing/center_px","geometry_msgs/PointStamped","geometry_msgs/msg/PointStamped","pad",""],["/quad/landing/pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pad",""],["/quad/landing/pose_valid","std_msgs/Bool","std_msgs/msg/Bool","pad",""]]},"plane":{"name":"固定翼","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/plane/gimbal/yaw_cmd","std_msgs/Float64","std_msgs/msg/Float64","command",""],["/plane/gimbal/pitch_cmd","std_msgs/Float64","std_msgs/msg/Float64","command",""],["/plane/gimbal/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/plane/gimbal/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor",""],["/plane/gimbal/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor",""],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/plane/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"]]}}</script>
+<script type="application/json" id="ports">{"rover":{"name":"双轮差速车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/rover/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/rover/lidar/top/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_top"],["/rover/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/rover/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/rover/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/rover/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/rover/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/rover/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/rover/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/rover/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/rover/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"car":{"name":"四轮巡检车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/car/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/car/lidar/front/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_front"],["/car/lidar/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_front"],["/car/lidar/rear/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_rear"],["/car/lidar/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_rear"],["/car/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/car/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/car/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/car/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/car/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/car/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/car/lidar/top/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_top"],["/car/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/car/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/car/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"sedan":{"name":"轿车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/sedan/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/sedan/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/sedan/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/sedan/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/sedan/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/sedan/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/sedan/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/sedan/camera/rear/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/sedan/camera/rear/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/sedan/camera/rear/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_rear_optical"],["/sedan/camera/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_rear_optical"],["/sedan/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/sedan/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/sedan/radar/left/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_left"],["/sedan/radar/right/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_right"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/sedan/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/sedan/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"offroad":{"name":"越野车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/offroad/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/offroad/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/offroad/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/offroad/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/offroad/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/offroad/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/offroad/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/offroad/camera/rear/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/offroad/camera/rear/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/offroad/camera/rear/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_rear_optical"],["/offroad/camera/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_rear_optical"],["/offroad/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/offroad/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/offroad/radar/left/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_left"],["/offroad/radar/right/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_right"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/offroad/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/offroad/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"humanoid":{"name":"人形机器人","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/humanoid/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/humanoid/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/humanoid/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/humanoid/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/humanoid/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/humanoid/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/humanoid/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/humanoid/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/humanoid/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/humanoid/joint_targets","sensor_msgs/JointState","sensor_msgs/msg/JointState","command",""]]},"quadruped":{"name":"机器狗","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/quadruped/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/quadruped/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/quadruped/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/quadruped/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/quadruped/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/quadruped/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/quadruped/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/quadruped/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/quadruped/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/quadruped/joint_targets","sensor_msgs/JointState","sensor_msgs/msg/JointState","command",""]]},"quad":{"name":"四旋翼","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/quad/lidar/up/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor",""],["/quad/lidar/down/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor",""],["/quad/landing/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor",""],["/quad/landing/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor",""],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/quad/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/quad/landing/visible","std_msgs/Bool","std_msgs/msg/Bool","pad",""],["/quad/landing/qr","std_msgs/String","std_msgs/msg/String","pad",""],["/quad/landing/marker_id","std_msgs/Int32","std_msgs/msg/Int32","pad",""],["/quad/landing/corners","geometry_msgs/PolygonStamped","geometry_msgs/msg/PolygonStamped","pad",""],["/quad/landing/center_px","geometry_msgs/PointStamped","geometry_msgs/msg/PointStamped","pad",""],["/quad/landing/pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pad",""],["/quad/landing/pose_valid","std_msgs/Bool","std_msgs/msg/Bool","pad",""],["/fmu/out/vehicle_local_position",null,"px4_msgs/msg/VehicleLocalPosition","px4_state",""],["/fmu/out/vehicle_attitude",null,"px4_msgs/msg/VehicleAttitude","px4_state",""],["/fmu/out/vehicle_status",null,"px4_msgs/msg/VehicleStatus","px4_state",""],["/fmu/out/vehicle_odometry",null,"px4_msgs/msg/VehicleOdometry","px4_state",""],["/fmu/out/vehicle_global_position",null,"px4_msgs/msg/VehicleGlobalPosition","px4_state",""],["/fmu/out/sensor_combined",null,"px4_msgs/msg/SensorCombined","px4_state",""],["/fmu/out/vehicle_command_ack",null,"px4_msgs/msg/VehicleCommandAck","px4_state",""],["/fmu/in/offboard_control_mode",null,"px4_msgs/msg/OffboardControlMode","px4_cmd",""],["/fmu/in/trajectory_setpoint",null,"px4_msgs/msg/TrajectorySetpoint","px4_cmd",""],["/fmu/in/vehicle_command",null,"px4_msgs/msg/VehicleCommand","px4_cmd",""],["/fcu_comm/state/simple_vehicle",null,"custom_msgs/msg/SimpleVehicle","extra",""],["/mavros/state","mavros_msgs/State",null,"mavros",""],["/mavros/local_position/pose","geometry_msgs/PoseStamped",null,"mavros",""],["/mavros/imu/data","sensor_msgs/Imu",null,"mavros",""]]},"plane":{"name":"固定翼","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/plane/gimbal/yaw_cmd","std_msgs/Float64","std_msgs/msg/Float64","command",""],["/plane/gimbal/pitch_cmd","std_msgs/Float64","std_msgs/msg/Float64","command",""],["/plane/gimbal/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/plane/gimbal/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor",""],["/plane/gimbal/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor",""],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/plane/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/fmu/out/vehicle_local_position",null,"px4_msgs/msg/VehicleLocalPosition","px4_state",""],["/fmu/out/vehicle_attitude",null,"px4_msgs/msg/VehicleAttitude","px4_state",""],["/fmu/out/vehicle_status",null,"px4_msgs/msg/VehicleStatus","px4_state",""],["/fmu/out/vehicle_odometry",null,"px4_msgs/msg/VehicleOdometry","px4_state",""],["/fmu/out/vehicle_global_position",null,"px4_msgs/msg/VehicleGlobalPosition","px4_state",""],["/fmu/out/sensor_combined",null,"px4_msgs/msg/SensorCombined","px4_state",""],["/fmu/out/vehicle_command_ack",null,"px4_msgs/msg/VehicleCommandAck","px4_state",""],["/fmu/in/offboard_control_mode",null,"px4_msgs/msg/OffboardControlMode","px4_cmd",""],["/fmu/in/trajectory_setpoint",null,"px4_msgs/msg/TrajectorySetpoint","px4_cmd",""],["/fmu/in/vehicle_command",null,"px4_msgs/msg/VehicleCommand","px4_cmd",""],["/fcu_comm/state/simple_vehicle",null,"custom_msgs/msg/SimpleVehicle","extra",""],["/mavros/state","mavros_msgs/State",null,"mavros",""],["/mavros/local_position/pose","geometry_msgs/PoseStamped",null,"mavros",""],["/mavros/imu/data","sensor_msgs/Imu",null,"mavros",""]]}}</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const ports=JSON.parse($('ports').textContent);
-const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',topics:'话题查询'};
+const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',topics:'话题查询'};
 function el(tag,txt,cls){
  const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;
 }
@@ -1035,7 +1292,7 @@ all('pre[data-lang]').forEach(pre=>{
  const btn=el('button','复制本段','copy');
  btn.onclick=()=>copy(code.textContent);
  const lines=code.textContent.trim().split('\n');
- const alternatives=lines.length>1&&lines.every(line=>/^(?:python3 run\.py |python3 tools\/keyboard\.py |"\$ISAAC\/python\.sh" run_isaac\.py )/.test(line));
+ const alternatives=lines.length>1&&lines.every(line=>/^(?:python3 run\.py |python3 tools\/(?:keyboard|px4_io)\.py |"\$ISAAC\/python\.sh" run_isaac\.py )/.test(line));
  bar.append(el('span',pre.dataset.lang.toUpperCase()));
  if(alternatives){
   bar.append(el('span','任选一行，点击复制'));code.replaceChildren();code.className='alternatives';
@@ -1058,10 +1315,14 @@ const notes={
  offroad:'越野车按本车轴距和轮距分配转角与轮速。默认顶置多线雷达只提供 points。',
  humanoid:'26 个关节按名字配对，位置目标使用弧度。需要另接平衡与步态策略。',
  quadruped:'12 个关节按名字配对，未更新的关节保持原目标。步态由外部策略计算。',
- quad:'飞机运动由 PX4 控制。标有“可选”的输出需要开启降落板识别器。识别结果只用于观测。',
- plane:'发布指令只控制云台，单位 rad。飞机运动由 PX4 控制。Harmonic 的 gimbal.py 单独使用度。'
+ quad:'降落板观测需要识别器。PX4 原生话题、MAVROS 和自定义状态按接入方式选择，仿真真值仅用于对照。',
+ plane:'云台角度话题使用 rad，gimbal.py 接受度。PX4 话题是否可用取决于固件与机型，列出接口不代表固定翼支持全部目标类型。'
 };
 function describe(path,group){
+ if(group==='px4_cmd')return 'PX4 · DDS 飞控输入';
+ if(group==='px4_state')return 'PX4 · DDS 飞控输出';
+ if(group==='mavros')return 'MAVROS · 可选状态';
+ if(group==='extra')return '外部状态 · 需已有发布节点';
  if(group==='pad')return '可选 · 降落板识别';
  const name=path.split('/').pop();
  const map={clock:'仿真时钟',tf:'动态变换',tf_static:'静态外参',map_pose:'地图位姿真值',odom:'里程计',imu:'惯性测量',cmd_vel:'车速与横摆角速度',joint_states:'关节反馈',joint_targets:'关节位置目标',pitch_cmd:'云台俯仰角',yaw_cmd:'云台偏航角',image:'相机图像',depth_image:'相机深度图',camera_info:'相机内参',scan:'激光扫描',detections:'毫米波检测',points:path.includes('/camera/')?'相机深度点云':'激光点云'};
@@ -1073,7 +1334,7 @@ function renderTopics(){
  $('rows').replaceChildren();
  let n=0;
  for(const [path,a,b,group,frame] of ports[k].rows){
-  const tx=group==='command', desc=describe(path,group);
+  const tx=group==='command'||group==='px4_cmd', desc=describe(path,group);
   if(dir&&dir!==(tx?'tx':'rx'))continue;
   if(![path,a,b,frame,desc].join(' ').toLowerCase().includes(term))continue;
   const tr=el('tr',''),d=tr.insertCell(),p=tr.insertCell(),t=tr.insertCell();
@@ -1081,12 +1342,15 @@ function renderTopics(){
   const btn=el('button',path);btn.title='复制话题名';btn.onclick=()=>copy(path);
   p.append(btn,el('small',desc+(frame?'　·　'+frame:'')));
   for(const [label,type] of [['ROS 1',a],['ROS 2',b]]){
+   if(!type)continue;
    const row=el('small',label+'　');row.append(el('code',type));t.append(row);
   }
   $('rows').append(tr);n++;
  }
  $('hits').textContent=n?'显示 '+n+' / '+ports[k].rows.length+' 个接口':'未找到匹配项，请调整筛选条件。';
  $('topicNote').textContent=notes[k];
+ $('flightCheck').hidden=!['quad','plane'].includes(k);
+ $('flightPreview').textContent='python3 tools/px4_io.py sim '+k+' --dry-run';
  $('offline').textContent='python3 tools/ros_interfaces.py '+k+' --sensors '+(k==='quad'?'--pad':'--control');
  $('online1').textContent='rostopic info /'+k+'/map_pose';
  $('online2').textContent='ros2 topic info /'+k+'/map_pose -v';
@@ -1107,7 +1371,7 @@ function navigate(){
  current=panel?panel.id:'home';
  Object.keys(titles).forEach(k=>$(k).hidden=k!==current);
  all('nav a').forEach(a=>{
-  if(a.hash==='#'+current){a.setAttribute('aria-current','page');if(a.offsetParent){const n=a.parentElement;n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2}}
+  if(a.hash==='#'+(['setup','mavros'].includes(current)?'px4':current)){a.setAttribute('aria-current','page');if(a.offsetParent){const n=a.parentElement;n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2}}
   else a.removeAttribute('aria-current');
  });
  document.title=titles[current]+' · 青岚 ROS 使用手册';
@@ -1124,8 +1388,9 @@ function navigate(){
 window.addEventListener('hashchange',navigate);window.addEventListener('scroll',activeSection,{passive:true});
 $('jump').onchange=()=>location.hash=$('jump').value;
 const index=[];
-for(const k of ['ros1','ros2','dev']){
- let part,serial=0;
+for(const section of all('main section.manual')){
+ const k=section.id;
+ let part=section.querySelector('h1'),serial=0;
  for(const e of all('h2,h3,h4,p,li,tr,pre,blockquote',$(k))){
   if(e.matches('h2,h3,h4'))part=e;
   if(!part)continue;

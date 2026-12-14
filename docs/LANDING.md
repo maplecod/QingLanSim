@@ -1,6 +1,6 @@
 # 车顶精准降落 · 双尺度标记和相对位姿
 
-> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Humble / Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
 
 [工程首页](../README.md) · [规划器接入](PLANNING.md) · [整板俯视](previews/Fleet_3D.html#pad) · [放大内码](previews/Fleet_3D.html#pad-inner) · [基准 PNG](images/QL-PAD-01.png)
 

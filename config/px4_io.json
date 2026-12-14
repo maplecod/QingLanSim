@@ -1,0 +1,23 @@
+{
+  "sim": {
+    "namespace": "",
+    "use_sim_time": false,
+    "topics": {}
+  },
+  "real": {
+    "namespace": "",
+    "use_sim_time": false,
+    "topics": {
+      "/quad/lidar/up/points": "/quad/lidar/up/points",
+      "/quad/lidar/down/points": "/quad/lidar/down/points",
+      "/quad/landing/image": "/quad/landing/image",
+      "/quad/landing/camera_info": "/quad/landing/camera_info",
+      "/plane/gimbal/image": "/plane/gimbal/image",
+      "/plane/gimbal/camera_info": "/plane/gimbal/camera_info",
+      "/plane/gimbal/joint_states": "/plane/gimbal/joint_states"
+    }
+  },
+  "extra_inputs": {
+    "/fcu_comm/state/simple_vehicle": "custom_msgs/msg/SimpleVehicle"
+  }
+}

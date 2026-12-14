@@ -1,6 +1,6 @@
 # 青岚双平台仿真运行指南
 
-> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Humble / Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
 >
 > 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
@@ -22,7 +22,31 @@
 | 在 Gazebo 看完整地图 | [qinglan.sdf](../worlds/qinglan.sdf) | 原始坐标未变，新增东部道路连接 |
 | 使用传感器、车控和飞机 | 后文两个启动脚本 | 直接打开场景只加载资产。ROS、控制器和飞行同步由脚本提供 |
 
-以下命令均从工程根目录执行。建议使用 Ubuntu 24.04、Gazebo Harmonic、ROS 2 Jazzy、Isaac Sim 5.1。Python 入口按 Isaac Sim 5.1 API 编写，未测试其他版本。脚本里的 `ISAAC` 表示本机解压的 Isaac Sim 根目录。
+以下命令均从工程根目录执行。系统 ROS 2 和 Gazebo 的安装步骤见 [ROS 2 手册第 2 节](ROS2.md)。Isaac Sim 入口按 5.1 API 编写，未测试其他版本。
+
+| 平台 | Ubuntu 22.04 | Ubuntu 24.04 |
+|---|---|---|
+| 系统 ROS 2 | Humble，Python 3.10，补装 `python3-tomli` | Jazzy，Python 3.12 |
+| Gazebo Harmonic | OSRF 提供的 `ros-humble-ros-gzharmonic`，避免混装面向 Fortress 的默认桥 | `ros-jazzy-ros-gz` |
+| Isaac Sim 5.1 | 内置 Humble，Python 3.11 | 内置 Jazzy，Python 3.11 |
+
+**系统终端**用于 Gazebo、PX4、ROS 2 工具及算法。每个终端只加载对应系统的一套 ROS 2。本文使用仿真域 42，已有配置时改成实际域号。实机域 0 也是示例，须与实际飞控一致，注意隔离仿真与实机。
+
+```bash
+# Ubuntu 22.04
+source /opt/ros/humble/setup.bash
+# Ubuntu 24.04 改为下面一行，跳过上面的 Humble 命令
+# source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
+```
+
+**Isaac 终端**使用独立环境。新开一个未加载系统 ROS、PX4 工作区或 Conda 的终端，按安装位置修改 `ISAAC`。只在这里使用 Isaac 的 `python.sh`。启用 `--ros` 时启动器会打开内置桥，按系统自动选择内置库。无需在这个终端加载系统 ROS 或 PX4 的 `setup.bash`。手动选择内置库的方法见 [Isaac Sim 5.1 说明](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_ros.html)。
+
+```bash
+export ISAAC="$HOME/isaacsim"
+test -x "$ISAAC/python.sh"
+export ROS_DOMAIN_ID=42
+```
 
 ### 八款模型同场查看
 
@@ -41,10 +65,12 @@
 两个环境共用 [rover.toml](../config/rover.toml)，也可用 `--config config/multi.toml` 加载多设备方案。以下命令分属不同终端，任选其一。
 
 ```bash
-# Gazebo，先加载 ROS 2 Jazzy
+# Gazebo，使用第 1 节的系统终端
 python3 run.py rover --world cave --site cave_spine
+```
 
-# Isaac Sim，使用自带 Python 和 ROS 2 桥
+```bash
+# Isaac Sim，使用第 1 节的 Isaac 终端
 "$ISAAC/python.sh" run_isaac.py rover --world cave --site cave_spine --ros
 ```
 
@@ -54,28 +80,25 @@ python3 run.py rover --world cave --site cave_spine
 
 Gazebo 和 Isaac 分别使用以下入口。使用同一组控制和传感器话题时一次只开启一个车控实例，防止时钟和里程计重名。
 
-**Gazebo。** 系统终端加载 ROS 2 环境，安装和 PX4 准备见 [载具文档](VEHICLES.md)。
+**Gazebo** 使用第 1 节的系统终端。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
 python3 run.py car --world highlands --site arch_bridge
 ```
 
-**Isaac Sim。** 新开终端使用安装包自带 Python 3.11 和内置 ROS 2 Jazzy。避免在这个终端预先加载系统 Python 3.12 的 ROS 2 环境。控制与物理使用 PhysX，车控不需要 Gazebo。
+**Isaac Sim** 使用第 1 节的 Isaac 独立终端。控制与物理使用 PhysX，车控不需要 Gazebo。
 
 ```bash
-export ISAAC="$HOME/isaacsim"
 "$ISAAC/python.sh" run_isaac.py car --world highlands --site arch_bridge --ros
 ```
 
 **键盘与反馈。** 在另一系统终端执行以下命令。两端使用同一 ROS_DOMAIN_ID。W 前进、S 倒车、Q / E 左右转弯前进、空格给零速、X 退出。也可以用自己的节点持续发布 `/car/cmd_vel`，Twist 的 linear.x 为车速，angular.z 为横摆角速度。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-python3 tools/keyboard.py --speed 0.6 --radius 3
+python3 tools/keyboard.py car --speed 0.6 --radius 3
 ```
 
-可在其他 ROS 终端查看 `ros2 topic echo /car/odom --once` 和 `ros2 topic hz /car/lidar/front/scan`。默认指令超时为 0.5 s。Isaac 的 `--no-sensors` 可与 `--ros` 组合，先只看车控和里程计。未传 `--ros` 时不会收取 ROS 驾驶命令。
+可在其他 ROS 终端查看 `ros2 topic echo /car/odom --once --qos-reliability best_effort` 和 `ros2 topic hz /car/lidar/front/scan`。默认指令超时为 0.5 s。Isaac 的 `--no-sensors` 可与 `--ros` 组合，先只看车控和里程计。未传 `--ros` 时不会收取 ROS 驾驶命令。
 
 ## 3　越野区与回音峡
 
@@ -111,7 +134,8 @@ python3 tools/keyboard.py --speed 0.6 --radius 3
 |---|---|---|
 | 双轮车 | DiffDrive 差速插件及 ROS 2 速度限幅、超时停车 | PhysX 左右轮独立速度驱动，复用轮距、半径、车速与超时参数 |
 | 四轮车 | 原生车辆关节插件 | USD Physics 关节、真实惯量和接触，PhysX 执行转角与轮速。控制器共用 `fleet/controller.py` |
-| 里程计 | OdometryPublisher | 根据后轴坐标系相邻仿真帧的位姿计算车体线速度、角速度，发布 `/car/odom`、TF 和 `/clock` |
+| 巡检车里程计 | OdometryPublisher | 根据后轴坐标系相邻仿真帧的位姿计算车体速度，发布 `/car/odom` 和 TF |
+| ROS 2 时钟 | 单独运行时由 `ros_gz_bridge` 传入 `/clock` | 地面场景使用 PhysX 仿真时间，飞行镜像使用 Gazebo 姿态帧时间。镜像时由 Isaac 单独发布 `/clock` |
 | 激光雷达 | GPU LiDAR | 默认使用 PhysX 碰撞射线，自身碰撞会遮挡。两端采用同一套角度、量程和外参，ROS 端合并方法相同 |
 | 毫米波雷达 | GPU 射线和检测级近似 | 默认使用 PhysX 射线和相同的回波分箱、噪声及帧间速度近似 |
 | RGB-D、下视和云台相机 | Gazebo 渲染 | Replicator RGB 及轴向深度产品。图像时间戳是读取帧时刻，可能存在渲染延迟 |
@@ -130,43 +154,96 @@ python3 tools/keyboard.py --speed 0.6 --radius 3
 
 ## 5　PX4 机体在 Isaac Sim 中同步
 
-同一主机上使用三个终端，全部进入工程目录。飞机姿态来自 Gazebo 和 PX4，单向传到 Isaac Sim。下面从四旋翼示范。先打开两端对应场景，确保 PX4 已构建。
+同一主机上按 A、B、C 顺序启动，三个终端都进入工程根目录。A 运行 Gazebo 和 PX4，B 通过本机 UDP 转发位姿，C 运行 Isaac Sim 并发布 ROS 2 数据。下面以四旋翼为例。先按 [PX4 安装指南](PX4_SETUP.md) 准备 SITL、Agent 和 `px4_msgs`。只做镜像且已经编译 PX4 时，可使用原有 `PX4_HOME`，省略下方 PX4 环境脚本和 `--dds`。
+
+### 终端 A · 飞行动力学和飞控
+
+使用第 1 节的系统终端。以下假设使用默认安装目录。`--dds` 仅启动本次 SITL 的 Agent，默认 UDP 8888。已有 Agent 时请去掉该选项。**镜像模式下终端 A 省略 `--ros`**，由 C 负责 ROS 2 载荷、位姿和时钟。
 
 ```bash
-# 终端 A，系统 Python 和 Gazebo，不附加 --ros
-python3 run.py quad --world highlands --site cave_flight --px4 "$HOME/PX4-Autopilot"
+source "$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash"
+export ROS_DOMAIN_ID=42
+python3 run.py quad --world highlands --site cave_flight --dds
+```
 
-# 终端 B，系统 Python，需支持 gz.transport13 与 gz.msgs10
+### 终端 B · 姿态转发
+
+使用系统 Python。与 A 保持相同的 `GZ_PARTITION`。先确认 Gazebo Harmonic 的 Python 绑定可用。
+
+```bash
+python3 -c "from gz.transport13 import Node; from gz.msgs10.pose_v_pb2 import Pose_V"
 python3 isaac/flight_link.py quad
+```
 
-# 终端 C，Isaac Sim 自带 Python
+[位姿同步脚本](../isaac/flight_link.py) 从 `/model/ql_quad/pose` 读取机体和部件位姿，经 127.0.0.1 的 UDP 19460 向 C 转发。这个端口与 Agent 独立。修改时在 B 和 C 的命令中同时指定相同的 `--port`。
+
+### 终端 C · 镜像和感知
+
+使用第 1 节的 Isaac 独立终端，机型、地图、起点须与 A 一致。`--dds` 只属于 A 的 `run.py`。
+
+```bash
 "$ISAAC/python.sh" run_isaac.py quad --world highlands --site cave_flight --ros
 ```
 
-A 和 B 使用相同 GZ_PARTITION。B 默认向本机 127.0.0.1 的 UDP 19460 端口发送模型及全部刚体的同一时刻位姿，C 只使用最新完整帧，并关闭镜像机体自身的二次物理求解。如需指定端口，在 B、C 同时设置 `--port`。没有新姿态时，C 停止更新飞行镜像时钟与传感器。此前只打开 USD 演示文件只能检查模型，无法启动 PX4。
+C 使用最新的完整姿态帧，关闭镜像机体的二次物理求解。姿态流中断时，镜像时钟和传感器停止更新。单独打开 USD 文件只显示资产。
 
-固定翼将 A、C 改为 `plane --world airport`，保留各自的 `--px4` 和 `--ros`，去掉 `--site`。B 使用 `python3 isaac/flight_link.py plane`。云台可在 Gazebo 环境用 `python3 tools/gimbal.py --yaw 0 --pitch 0`。若要同时使用 [滑杆控制窗口](../tools/gimbal_view.py)，在系统 ROS 2 终端单独桥接下面三条控制与反馈话题。图像由 Isaac 发布。
+### 另一个系统终端 · 验收数据
+
+先按第 1 节加载系统 ROS 2，保持仿真域一致。`/clock` 应只有一个发布者。`/quad/map_pose` 是场景中的地图系真值。飞控局部位置、姿态和状态由 DDS 链路提供。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-ros2 run ros_gz_bridge parameter_bridge --ros-args -p "config_file:=$PWD/config/mirror_gimbal.yaml"
-# 在另一 ROS 终端启动
-python3 tools/gimbal_view.py
+ros2 topic info -v /clock
+ros2 topic echo /clock --once --qos-reliability best_effort
+ros2 topic echo /quad/map_pose --once
+ros2 topic echo /quad/landing/image --once --no-arr --qos-reliability best_effort
 ```
+
+已接入原生飞控 DDS 时，在此系统终端加载同版消息环境，再检查飞控与载荷。
+
+```bash
+source "$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash"
+python3 tools/px4_io.py sim quad --payload
+```
+
+[共用接口](PX4_IO.md) 默认 `sim.use_sim_time=false`，使用 PX4 DDS 时间同步。RViz2 和跟随场景的节点使用 `use_sim_time:=true`。融合两种来源前先核对时间基准。若要统一使用场景时钟，请按 [ROS 2 手册第 8 节](ROS2.md) 协同调整 SITL 的 `UXRCE_DDS_SYNCT` 与仿真配置。
+
+### 固定翼和云台
+
+先关掉四旋翼实例。保持各终端分工和环境，分别改用以下三条命令。固定翼场景不带 `--site`。
+
+| 终端 | 命令 |
+|---|---|
+| A · Gazebo 与 PX4 | `python3 run.py plane --world airport --dds` |
+| B · 姿态转发 | `python3 isaac/flight_link.py plane` |
+| C · Isaac Sim | `"$ISAAC/python.sh" run_isaac.py plane --world airport --ros` |
+
+检查飞控和图像可用 `python3 tools/px4_io.py sim plane --require /plane/gimbal/image`。云台运动由 Gazebo 执行，图像和内参由 Isaac 发布。需要 [滑杆控制窗口](../tools/gimbal_view.py) 或运行 `python3 tools/px4_io.py sim plane --payload` 时，请另开与 A 同分区、与 C 同域的系统终端。只桥接两轴指令与关节反馈，避免重复发布图像或时钟。
+
+```bash
+ros2 run ros_gz_bridge parameter_bridge --ros-args -p "config_file:=$PWD/config/mirror_gimbal.yaml"
+```
+
+保持这条桥运行，在其他系统终端检查 `/plane/gimbal/joint_states`，再运行 `python3 tools/gimbal_view.py`。直接使用 Gazebo Transport 时也可用 `python3 tools/gimbal.py --yaw 0 --pitch 0`，两种方式不要同时发指令。
 
 ## 6　重建和核验
 
 从 [南区生成器](../terrain/course.py)、[山洞生成器](../terrain/cave.py) 与原有 SDF 地图生成场景。[USD 导出器](../isaac/export.py) 转换同一份碰撞几何与网格，按地块复用。八款模型由 [车辆导出器](../isaac/vehicles.py) 读取共享定义。文件格式为米制、Z 向上、右手系。新地形同时具有两端的显示网格和物理碰撞。
 
-城市和东区从同一个生成入口构建，使用 [工作空间脚本](../workspace.py) 重建地图、预览与八款模型。
+城市和东区从同一个生成入口构建，使用 [工作空间脚本](../workspace.py) 重建地图、预览与八款模型。重建检查使用 Python 3.11 及以上和 NumPy。Ubuntu 22.04 可用独立解释器做离线重建，启动 ROS 2 Humble 场景时仍使用系统 Python 3.10。
 
 ```bash
 # Python 3.11+ 和 NumPy，重建双平台地图、模型与预览
 python3 workspace.py build
 python3 workspace.py check
+```
 
-# 在相应仿真环境分别做原生检查
+```bash
+# 系统终端，检查 Harmonic SDF
 python3 tools/verify_native.py
+```
+
+```bash
+# Isaac 独立终端
 "$ISAAC/python.sh" tools/check_usd.py
 "$ISAAC/python.sh" run_isaac.py car --drive-test --headless
 ```

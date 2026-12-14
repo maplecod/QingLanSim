@@ -11,12 +11,34 @@
 | 启动 Gazebo 或 Isaac Sim | [run.py](run.py) · [run_isaac.py](run_isaac.py) | [双平台运行指南](docs/DUAL_SIM.md) |
 | 选择场景、设出生点 | [区域边界](maps/zones.json) · [起点配置](config/spawn.toml) | [12 区左下角和中心](docs/MAP.md) · [坐标转换](docs/COORDINATES.md) |
 | 调传感器、接车控和 PX4 | [车型配置](config/) · [八款模型](models/) | [差速车](docs/ROVER.md) · [四轮车与飞行器](docs/VEHICLES.md) |
+| PX4 仿真与实机共用算法 | [安装助手](tools/px4_setup.py) · [话题配置](config/px4_io.json) | [Ubuntu 22.04 / 24.04 共用节点](docs/PX4_IO.md) · [20.04 MAVROS](docs/PX4_MAVROS.md) |
 | 智能驾驶和具身机器人 | [轿车与越野车](fleet/road.py) · [人形与机器狗](fleet/legged.py) | [配置、传感器、控制和试验](docs/EMBODIED.md) · [姿态工具](tools/posture.py) |
 | 接入规划器、测试降落标记 | [规划示例](tools/planner_demo.py) · [标记识别](tools/read_pad.py) | [控制话题](docs/PLANNING.md) · [双码降落板](docs/LANDING.md) |
 | 使用 ROS 1 Noetic | [第一次编译](ros1/build.sh) · [原生节点](ros1/) · [验收](ros1/check.py) | [Gazebo Classic 11 指南](docs/ROS1.md) · [双版本架构](docs/ROS_COMPAT.md) |
-| 使用 ROS 2 Jazzy | [Gazebo Harmonic](run.py) · [Isaac Sim 5.1](run_isaac.py) | [安装、启动、RViz2、控制和录包](docs/ROS2.md) |
+| 使用 ROS 2 Humble / Jazzy | [Gazebo Harmonic](run.py) · [Isaac Sim 5.1](run_isaac.py) | [安装、启动、RViz2、控制和录包](docs/ROS2.md) |
 | 接入自己的 ROS 1 或 ROS 2 程序 | [分版本代码与实验](docs/ROS_DEVELOPMENT.md) · [话题清单](tools/ros_interfaces.py) | [按机型查方向和类型](docs/ROS_USAGE.html#topics) |
 | 重建或检查工程 | [workspace.py](workspace.py) · [Windows 双击检查](scripts/Check_Workspace.cmd) | [重建和检查](#重建和检查) |
+
+## PX4 仿真和实机使用同一节点
+
+| 系统 | 仿真后端 | 飞控接口 | 说明 |
+|---|---|---|---|
+| Ubuntu 20.04 · Noetic | Gazebo Classic 11 | `--ros1 --mavros`，复用已有 MAVROS 时省略 `--mavros` | [Classic 专用 PX4 和 MAVROS](docs/ROS_USAGE.html#mavros) |
+| Ubuntu 22.04 · Humble | Gazebo Harmonic | `--ros --dds` | [Humble 桥接依赖](docs/ROS2.md) · [准备 PX4](docs/ROS_USAGE.html#setup) |
+| Ubuntu 24.04 · Jazzy | Gazebo Harmonic | `--ros --dds` | [Jazzy 依赖](docs/ROS2.md) · [准备 PX4](docs/ROS_USAGE.html#setup) |
+
+以下以 Ubuntu 22.04 为例。先准备 Humble、Harmonic、`python3-tomli`、`ros-humble-ros-gzharmonic` 及 [PX4 开发依赖](docs/PX4_SETUP.md)。首次在已加载 Humble 的终端运行 `python3 tools/px4_setup.py --install`。脚本默认预览，指定 `--install` 后才在工程外下载和构建缺少的组件，已有构建可复用。
+
+```bash
+source /opt/ros/humble/setup.bash
+source "$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash"
+export ROS_DOMAIN_ID=42
+python3 run.py plane --ros --dds
+```
+
+另一终端先执行上面前三行，再运行 `python3 tools/px4_io.py sim plane -- python3 tools/px4_state.py`。该示例只读地速。四旋翼把两条命令中的 `plane` 都改为 `quad`。已有 DDS Agent 时去掉 `--dds`。
+
+实机使用板载 PX4，机载机加载匹配的消息包并接通飞控，在独立的实机 DDS 域中运行 `python3 tools/px4_io.py real plane -- python3 tools/px4_state.py`。不要在实机启动 SITL。`sim` 和 `real` 只选配置，不会自动切域或识别飞控身份。已有 `/fcu_comm/state/simple_vehicle` 接口时，两端都需原有通信节点和 `custom_msgs`。详见[共用算法指南](docs/ROS_USAGE.html#px4)。
 
 ## ROS 1 Noetic 快速开始
 
@@ -33,9 +55,9 @@ python3 run.py rover --ros1 --world starter --rviz
 
 另开终端，加载同一环境后执行 `python3 -m ros1.check rover`，或使用 `python3 tools/keyboard.py rover --ros1`。飞行器、车机联合、双码识别及云台示例见[完整操作说明](docs/ROS1.md)。下方 Harmonic 与 Isaac Sim 示例使用 ROS 2。
 
-## ROS 2 Jazzy 快速开始
+## ROS 2 Humble / Jazzy 快速开始
 
-Ubuntu 24.04 + Harmonic 从源码根目录启动八款模型。首次按 [ROS 2 使用手册](docs/ROS2.md) 安装依赖。每个系统 ROS 2 终端均加载 Jazzy，并保持相同的域编号。使用 Isaac Sim 时请另按手册第 9 节配置独立终端。
+从源码根目录启动。首次按 [ROS 2 使用手册](docs/ROS2.md) 安装对应的 Harmonic 桥接依赖。下例用 Ubuntu 24.04 的 Jazzy，Ubuntu 22.04 的系统终端改为 `source /opt/ros/humble/setup.bash`。同组终端保持相同的域编号。使用 Isaac Sim 时请另按手册第 9 节配置独立终端。
 
 ```bash
 # 终端 A
@@ -84,7 +106,7 @@ python3 run.py map --world qinglan       # 只打开完整地图
 python3 run.py map --world cave          # 只打开山洞
 ```
 
-`fleet` 是静态展示，关闭传感器数据流和控制器。动态仿真选择对应机型。六款地面模型默认接入 ROS 2 Jazzy，飞机需先配置 PX4 SITL。详见 [载具与控制](docs/VEHICLES.md)、[差速车传感器与订阅](docs/ROVER.md) 和 [地图说明](docs/MAP.md)。
+`fleet` 是静态展示，关闭传感器数据流和控制器。动态仿真选择对应机型。六款地面模型在 Harmonic 上默认接入 ROS 2，飞机需先配置 PX4 SITL。详见 [载具与控制](docs/VEHICLES.md)、[差速车传感器与订阅](docs/ROVER.md) 和 [地图说明](docs/MAP.md)。
 
 | 启动参数 | 载具与默认世界 | 控制方式 | 模型与配置 |
 |---|---|---|---|
@@ -113,7 +135,7 @@ python3 run.py car --world cave --site cave_spine
 
 [八款模型坐标接口](docs/COORDINATES.md) · [12 个区域的左下角及中心表](docs/MAP.md) · [起点配置](config/spawn.toml)
 
-规划器在两个平台统一订阅 `/{机型}/map_pose`，例如 `/sedan/map_pose` 或 `/humanoid/map_pose`，消息为 `geometry_msgs/msg/PoseStamped`，`frame_id=map`，单位为米，ENU。原始里程计和 PX4 状态保留。飞行器在 Gazebo 要加 `--ros`，Isaac Sim 中所有机型都要加 `--ros`。打开 [仿真指南](青岚仿真指南.html#world) 可交互换算位置并按机型查看控制命令。
+仿真中可在两个平台统一订阅 `/{机型}/map_pose` 作为真值对照，例如 `/sedan/map_pose` 或 `/humanoid/map_pose`，消息为 `geometry_msgs/msg/PoseStamped`，`frame_id=map`，单位为米，ENU。仿真和实机共用的飞行算法使用飞控估计。单独由 Gazebo 发布机载感知时加 `--ros`，使用 Isaac Sim 镜像时只在 Isaac 端加 `--ros`。打开 [仿真指南](青岚仿真指南.html#world) 可交互换算位置并按机型查看控制命令。
 
 ```bash
 # 以下两条任选一条，车均在洞口，朝北
@@ -137,9 +159,9 @@ ros2 topic echo /car/map_pose --once
 ### 飞行与 Isaac Sim
 
 ```bash
-# Gazebo 与 PX4，任选一款
-python3 run.py quad --px4 "$HOME/PX4-Autopilot" --ros
-python3 run.py plane --px4 "$HOME/PX4-Autopilot" --ros
+# 加载上文的 ROS 2 和 PX4 环境，任选一款。已有 Agent 时省略 --dds
+python3 run.py quad --ros --dds
+python3 run.py plane --ros --dds
 
 # 新开未加载系统 ROS 的终端，将 ISAAC 指向 Isaac Sim 5.1 安装目录
 "$ISAAC/python.sh" run_isaac.py fleet
@@ -192,8 +214,8 @@ python3 workspace.py build    # 隔离生成地图和八款模型，测试通过
 python3 workspace.py check    # 从源码重新生成并核对，再跑测试
 ```
 
-[离线 ROS 手册](docs/ROS_USAGE.html)由 [ROS 1](docs/ROS1.md)、[ROS 2](docs/ROS2.md)、[算法接入](docs/ROS_DEVELOPMENT.md) 和各机型默认话题清单生成。改文档后可单独执行 `python3 tools/ros_manual.py`，也可随全库重建更新。
+[离线 ROS 手册](docs/ROS_USAGE.html)由 [ROS 1](docs/ROS1.md)、[ROS 2](docs/ROS2.md)、[算法接入](docs/ROS_DEVELOPMENT.md)、[PX4 安装](docs/PX4_SETUP.md)、[共用节点](docs/PX4_IO.md)、[MAVROS](docs/PX4_MAVROS.md) 六份分册及默认接口清单生成。改文档后可单独执行 `python3 tools/ros_manual.py`，也可随全库重建更新。
 
-编辑源码、TOML 和手工定义的 `worlds/bench.sdf`。其余 SDF、USD 和三维预览会随重建更新。更新前请保留对生成文件的手动修改。过期的 USD 地块只按旧清单移入本地归档。基础区和东区在同一构建过程中合并，全程只维护一个 `worlds/qinglan.sdf`。离线测试验证装配、几何、接口和控制计算，原生物理、ROS 1 与 ROS 2 实时话题、飞行及渲染需在对应平台另行验收。
+飞控与载荷映射在 [px4_io.json](config/px4_io.json) 中维护。编辑源码、TOML 和手工定义的 `worlds/bench.sdf`。其余 SDF、USD 和三维预览会随重建更新。更新前请保留对生成文件的手动修改。过期的 USD 地块只按旧清单移入本地归档。基础区和东区在同一构建过程中合并，全程只维护一个 `worlds/qinglan.sdf`。离线测试验证装配、几何、接口和控制计算，原生物理、ROS 1 与 ROS 2 实时话题、飞行及渲染需在对应平台另行验收。
 
 保留 [qinglan_rover](package.xml) ROS 2 包名和原话题，单独安装差速车包时也包含 17 张地图。兼容旧参数的 [scripts/run_rover.py](scripts/run_rover.py) 直接转交统一入口。整个目录可作为一个 Git 仓库。提交前运行 `git status --short`，检查 [忽略规则](.gitignore) 和暂存清单。历史归档和其他试验输出已排除，公开发布前还需确定维护者信息和许可证。

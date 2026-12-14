@@ -1,6 +1,6 @@
 # 青岚 · 统一地图与场景生成
 
-> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Humble / Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
 >
 > 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
@@ -17,7 +17,7 @@ python3 workspace.py build
 python3 workspace.py check
 ```
 
-在 Ubuntu 24.04 的 Gazebo Harmonic 终端中，进入仓库根目录后选择一条启动命令。脚本从统一的 `worlds/` 读取场景，并为当前进程设置 `GZ_SIM_RESOURCE_PATH`。
+在配置好 Gazebo Harmonic 的终端中（Ubuntu 22.04 或 24.04），进入仓库根目录后选择一条启动命令。脚本从统一的 `worlds/` 读取场景，并为当前进程设置 `GZ_SIM_RESOURCE_PATH`。
 
 ```bash
 bash scripts/run.sh                    # 完整地图，包含东侧扩建区
@@ -34,7 +34,7 @@ bash scripts/run.sh list               # 列出全部地图
 也可在仓库根目录执行 `gz sim -r worlds/qinglan.sdf`。保留 `worlds/meshes` 与 SDF 的相对位置。完整地图含 1,014,614 个 DAE 可视三角形与 8,632 个碰撞元素。首次测试建议先选 `starter`，再打开单个分区。
 
 - Windows 已配置 `gz` 时，双击 `scripts/Start_Gazebo.cmd` 可打开完整地图。缺少 `gz` 或地图时，脚本会提示原因，并尝试打开已有的离线预览。仅在 WSL 中安装了 Gazebo 时，请在 Linux 终端中运行上面的 Bash 脚本。
-- Linux 终端找不到 `gz` 时，脚本会提示可用的离线页面。若通过 ROS 提供 Gazebo 环境，可先执行 `source /opt/ros/jazzy/setup.bash`。
+- Linux 终端找不到 `gz` 时，脚本会提示可用的离线页面。若通过 ROS 提供 Gazebo 环境，根据发行版加载 `source /opt/ros/humble/setup.bash` 或 `source /opt/ros/jazzy/setup.bash`。
 - 双击 [Qinglan_3D.html](previews/Qinglan_3D.html) 可在同一张图中浏览基础区和东区，查看 15 条城市与飞行路线和 20 条越野与山洞参考线。选择右下小地图的 **12** 可定位东区。需要观察山洞内部结构时，使用 [Terrain_3D.html](previews/Terrain_3D.html) 的水平剖面。两个页面均可在支持 WebGL 2 和 gzip 解压的现代浏览器中离线打开。全图可左键旋转、右键平移、滚轮缩放、双击地面定位。选择路线后用滑块查看沿程坐标，黄线会叠加在遮挡物上方。预览未运行物理引擎。
 
 ## 2. 坐标与分区

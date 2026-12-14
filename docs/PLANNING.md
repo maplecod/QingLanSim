@@ -1,6 +1,6 @@
 # 青岚仿真 · 规划与控制接入指南
 
-> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
+> [双版本使用手册](ROS_USAGE.html) · [ROS 1 Noetic](ROS1.md) · [ROS 2 Humble / Jazzy](ROS2.md) · [算法接入](ROS_DEVELOPMENT.md)
 >
 > 本页的 ROS 2 示例适用于 Harmonic 或 Isaac Sim。Classic 请按 ROS 1 手册使用 `--ros1`。
 
@@ -21,7 +21,7 @@
 
 ## 1. 先跑通小车闭环
 
-以下命令均从工程根目录执行。目标环境为 Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic 或 Isaac Sim 5.1。先选一个后端和一台车。初次验证用 `starter` 空场，确认前方畅通。多台仿真器在同一 ROS 域会争用 `/clock` 和同名 TF，调试时一次保留一个时钟源和一个速度发布者。
+以下命令均从工程根目录执行。下方地面示例使用 Ubuntu 24.04 和 Jazzy。Ubuntu 22.04 按[安装说明](ROS2.md)准备 Humble 与 Harmonic 的桥接包，系统终端改为 `source /opt/ros/humble/setup.bash`。Isaac Sim 5.1 使用独立终端。先选一个后端和一台车。初次验证用 `starter` 空场，确认前方畅通。多台仿真器在同一 ROS 域会争用 `/clock` 和同名 TF，调试时一次保留一个时钟源和一个速度发布者。
 
 ### 终端 A · 任选一种启动方式
 
@@ -150,17 +150,16 @@ cmd_pub_ = this->create_publisher<geometry_msgs::msg::Twist>(
 
 ### 4.1 在 Gazebo 启动 PX4 和机载传感器
 
-先按 [载具文档](VEHICLES.md) 编译 PX4 SITL。下方两条启动命令任选一条。启动器载入场景后会启动 PX4，保留飞控控制台。再次单独启动同一仿真实例会产生模型或端口冲突。
+先按 [PX4 安装指南](PX4_SETUP.md) 准备 SITL、Agent 和消息包。以下以 Humble 为例，Jazzy 用户更换第一行的发行版即可。只运行一个机型，已有外部 Agent 时去掉 `--dds`。启动器载入场景后会启动 PX4，保留飞控控制台。再次单独启动同一仿真实例会产生模型或端口冲突。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-export PX4_HOME="$HOME/PX4-Autopilot"
-python3 run.py quad --world aerial --px4 "$PX4_HOME" --ros
-# 固定翼改用机场
-python3 run.py plane --world airport --px4 "$PX4_HOME" --ros
+source /opt/ros/humble/setup.bash
+source "$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash"
+export ROS_DOMAIN_ID=42
+python3 run.py quad --world aerial --ros --dds
 ```
 
-`--ros` 对飞机开启 [机载桥接](../fleet/bridge.py)。可以先用下列接口联调视觉、雷达和云台。飞机没有 `/quad/cmd_vel`、`/plane/cmd_vel` 或默认的 `/plane/odom`。
+固定翼把最后一行换成 `python3 run.py plane --world airport --ros --dds`。`--ros` 对飞机开启 [机载桥接](../fleet/bridge.py)。可以先用下列接口联调视觉、雷达和云台。飞机没有 `/quad/cmd_vel`、`/plane/cmd_vel` 或默认的 `/plane/odom`。
 
 | 方向 | 默认话题 | ROS 2 消息类型与说明 |
 |---|---|---|
@@ -176,7 +175,7 @@ Gazebo 机载桥接默认没有发布整套飞机 TF。融合机载点云时先�
 
 使用现有 PX4 规划节点时，可保留已验证的 PX4 接口。工程内的 `ros_gz_bridge` 只处理仿真话题，`/fmu/*` 由单独的 PX4 通信链路提供。下列为本工程面向的 PX4 v1.16 单机 SITL 默认 uXRCE-DDS 流程，其他版本按固件的实际配置核查。
 
-1. 准备与飞控消息定义匹配的 `px4_msgs`，安装兼容的 Micro XRCE-DDS Agent。在独立终端运行 `MicroXRCEAgent udp4 -p 8888`，已运行的同端口 Agent 可复用。启动脚本不代为安装或启动 Agent。
+1. 保持第 4.1 节的仿真运行。另一个终端加载相同 ROS 2、PX4 环境和域号，用 `python3 tools/px4_io.py sim quad` 检查飞控状态，固定翼用 `plane`。已有自定义飞控通信节点时按[共用算法入口](PX4_IO.md)选择 `--state-topic`。
 2. 在 PX4 的 `pxh>` 终端检查 `uxrce_dds_client status` 和 `listener vehicle_local_position`。在 ROS 终端加载系统 ROS 2 及包含 `px4_msgs` 的工作区，运行 `ros2 topic list -t | grep '/fmu/'`。以实际命名空间、消息版本后缀和固件内 `dds_topics.yaml` 为准。
 3. 用 Sensor Data QoS 订阅本地位置与速度、姿态和飞行状态。检查定位有效标志、重置计数及消息时间。常见的基础话题名见下表。缺少相应端点时，先补通信配置再接规划器。
 4. 外部控制节点负责健康检查、模式管理、目标连续性和指令反馈。ROS 2 Offboard 的 `OffboardControlMode` 心跳在切入前应连续超过 1 秒，运行期间持续高于 2 Hz。收到传感器数据或发布一次目标都不能证明已进入 Offboard。检查状态和命令应答。
@@ -201,13 +200,14 @@ Gazebo 机载桥接默认没有发布整套飞机 TF。融合机载点云时先�
 飞行控制仍接第 4.2 节的 PX4。单独打开 USD 或只执行 Isaac Sim 的飞行脚本不会产生自主飞行。按以下顺序在同一台主机的三个终端中运行，A 和 B 使用相同 `GZ_PARTITION`。
 
 ```bash
-# A，Gazebo 和 PX4，省略 --ros，避免与 Isaac 同时发布载荷与时钟
-python3 run.py quad --world aerial --px4 "$HOME/PX4-Autopilot"
+# A，先加载第 4.1 节的环境和域号。外部 Agent 已运行时省略 --dds
+python3 run.py quad --world aerial --dds
 
 # B，系统 Python，需已安装 gz.transport13 和 gz.msgs10
 python3 isaac/flight_link.py quad
 
-# C，Isaac Sim 自带 Python
+# C，使用独立的 Isaac Sim 环境，域号与 A 一致
+export ROS_DOMAIN_ID=42
 "$ISAAC/python.sh" run_isaac.py quad --world aerial --ros
 ```
 
@@ -220,7 +220,7 @@ python3 isaac/flight_link.py quad
 | 看见模型，ROS 2 没有话题 | 是否使用主启动器，是否处于 `map`、`fleet`、`--gazebo-only` 或 `--generate-only`。Isaac Sim 是否添加 `--ros`，仿真是否播放，两个终端的 `ROS_DOMAIN_ID` 是否一致 |
 | 有话题却收不到数据 | `ros2 topic info -v` 检查消息类型和 QoS。云台、激光和相机优先使用 Sensor Data QoS。检查 `--no-sensors` 及自定义配置 |
 | 有速度指令，车不走 | 检查控制端订阅数、是否有其他发布者覆盖指令、里程计和时钟是否递增、墙钟间隔是否超时。四轮车不能只给角速度 |
-| 有机载图像，没有飞控状态 | `--ros` 仅用于载荷。检查 PX4 客户端、Agent、消息版本及 DDS 域。若使用 MAVLink，按对应中间件的实际接口订阅 |
+| 有机载图像，没有飞控状态 | `--ros` 提供仿真感知、位姿和时钟。检查是否启用了 `--dds` 或独立 Agent，并核对 PX4 客户端、消息版本及 DDS 域。若使用 MAVLink，按对应中间件的实际接口订阅 |
 | 同一坐标在换图后落到不同位置 | 核对分区偏移、ENU/NED、地图与里程计原点、`--spawn` 的角度单位与 `cmd_vel` 的角速度单位 |
 | 需要独立验证 | `python3 workspace.py check` 离线核对。Ubuntu 上的 `python3 tools/verify_rover.py` 会启动独立标定场。Gazebo 已运行四轮车时，另开终端执行 `python3 tools/verify_native.py --live car --world starter`，用实际场景名替换 `starter` |
 
