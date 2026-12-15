@@ -1,0 +1,720 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <world name="motion_test">
+    <physics name="step_1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu" />
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat" />
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure" />
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer" />
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact" />
+    <plugin filename="gz-sim-air-speed-system" name="gz::sim::systems::AirSpeed" />
+    <gravity>0 0 -9.80665</gravity>
+    <magnetic_field>0.000021 0.000002 -0.000044</magnetic_field>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>47.397742</latitude_deg>
+      <longitude_deg>8.545594</longitude_deg>
+      <elevation>488</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <scene>
+      <ambient>0.6 0.63 0.66 1</ambient>
+      <background>0.65 0.815 0.925 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+    <light name="sun" type="directional">
+      <pose>0 0 500 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <diffuse>0.87 0.83 0.77 1</diffuse>
+      <specular>0.13 0.13 0.13 1</specular>
+      <direction>0.45 0.35 -0.87</direction>
+    </light>
+    <gui fullscreen="false">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.60 0.63 0.66</ambient_light>
+        <background_color>0.65 0.815 0.925</background_color>
+        <camera_pose>-12 -65 52 0 0.64 1.39</camera_pose>
+        <camera_clip>
+          <near>0.35</near>
+          <far>12000</far>
+        </camera_clip>
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <gz-gui>
+          <title>Scene Manager</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">5</property>
+          <property type="double" key="height">5</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive view control">
+        <gz-gui>
+          <title>Interactive view control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">5</property>
+          <property type="double" key="height">5</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="WorldControl" name="World control">
+        <gz-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">128</property>
+          <property type="double" key="height">72</property>
+          <anchors target="3D View">
+            <line own="left" target="left" />
+            <line own="bottom" target="bottom" />
+          </anchors>
+        </gz-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <service>/world/motion_test/control</service>
+        <stats_topic>/world/motion_test/stats</stats_topic>
+      </plugin>
+      <plugin filename="WorldStats" name="World stats">
+        <gz-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">floating</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="width">280</property>
+          <property type="double" key="height">110</property>
+          <anchors target="3D View">
+            <line own="right" target="right" />
+            <line own="bottom" target="bottom" />
+          </anchors>
+        </gz-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+        <topic>/world/motion_test/stats</topic>
+      </plugin>
+      <plugin filename="EntityTree" name="Entity tree" />
+    </gui>
+    <model name="speed_course">
+      <static>true</static>
+      <link name="track">
+        <collision name="ground">
+          <pose>0 0 -0.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2400 1800 1</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pavement">
+          <pose>0 0 -0.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2400 1800 1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.22 0.27 0.28 1</ambient>
+            <diffuse>0.22 0.27 0.28 1</diffuse>
+          </material>
+        </visual>
+        <visual name="line_-1">
+          <pose>0 -16 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2200 0.2 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.94 0.94 0.95 1</ambient>
+            <diffuse>0.94 0.94 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_0">
+          <pose>-1100 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_1">
+          <pose>-1000 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_2">
+          <pose>-900 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_3">
+          <pose>-800 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_4">
+          <pose>-700 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_5">
+          <pose>-600 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_6">
+          <pose>-500 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_7">
+          <pose>-400 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_8">
+          <pose>-300 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_9">
+          <pose>-200 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_10">
+          <pose>-100 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_11">
+          <pose>0 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_12">
+          <pose>100 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_13">
+          <pose>200 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_14">
+          <pose>300 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_15">
+          <pose>400 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_16">
+          <pose>500 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_17">
+          <pose>600 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_18">
+          <pose>700 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_19">
+          <pose>800 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_20">
+          <pose>900 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_21">
+          <pose>1000 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_-1_22">
+          <pose>1100 -14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="line_1">
+          <pose>0 16 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>2200 0.2 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.94 0.94 0.95 1</ambient>
+            <diffuse>0.94 0.94 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_0">
+          <pose>-1100 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_1">
+          <pose>-1000 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_2">
+          <pose>-900 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_3">
+          <pose>-800 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_4">
+          <pose>-700 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_5">
+          <pose>-600 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_6">
+          <pose>-500 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_7">
+          <pose>-400 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_8">
+          <pose>-300 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_9">
+          <pose>-200 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_10">
+          <pose>-100 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_11">
+          <pose>0 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_12">
+          <pose>100 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_13">
+          <pose>200 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_14">
+          <pose>300 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_15">
+          <pose>400 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_16">
+          <pose>500 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_17">
+          <pose>600 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_18">
+          <pose>700 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_19">
+          <pose>800 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_20">
+          <pose>900 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_21">
+          <pose>1000 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.61 0.10 1</ambient>
+            <diffuse>0.98 0.61 0.10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="mark_1_22">
+          <pose>1100 14 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.2 3 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.95 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.96 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

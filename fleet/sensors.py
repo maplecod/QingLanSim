@@ -11,6 +11,8 @@ except ImportError:  # Noetic 的系统 Python 3.8
 import xml.etree.ElementTree as ET
 from .mounts import sensor_visual
 from .radar import DEFAULTS as RADAR, RadarModel
+from .controller import BODY, vehicle_parameters
+from .road import SPECS
 
 DEFAULTS = {
     'lidar': dict(rate=10, min_range=.12, max_range=30, noise_std=.008,
@@ -20,7 +22,6 @@ DEFAULTS = {
     'depth': dict(rate=15, width=640, height=480, horizontal_fov_deg=86.,
                   min_range=.15, max_range=10.),
 }
-BODY = dict(command_timeout=.50, max_linear=3., max_angular=1.5, speed_kp=.16, speed_ki=.22, max_acceleration=1.35, max_deceleration=2.2, steer_rate=0.85, max_wheel_speed=26., odometry_timeout=.40)
 ID=re.compile(r'[a-zA-Z][a-zA-Z0-9_]*')
 TOPIC=re.compile(r'(/[a-zA-Z_][a-zA-Z0-9_]*)+')
 def expect(flag,reason):
@@ -42,9 +43,8 @@ def validate(cfg, *, namespace='car'):
     expect(isinstance(cfg,dict) and not set(cfg)-{'vehicle','sensors'},'只允许 [vehicle] 和 [[sensors]]')
     vehicle=cfg.get('vehicle',{})
     expect(isinstance(vehicle,dict) and not set(vehicle)-set(BODY),'vehicle 字段无法识别')
-    body={**BODY,**vehicle}
-    for key in BODY:
-        expect(numeric(body[key]) and (body[key]>=0 if key in ('speed_kp','speed_ki') else body[key]>0),'车辆参数无效 '+key)
+    # 仅允许通过车型选择机械几何和关节上限，TOML 中只配置控制参数。
+    body=vehicle_parameters(dict(vehicle, kind=namespace) if namespace in SPECS else vehicle)
     sensors=cfg.get('sensors',[])
     expect(isinstance(sensors,list),'请用 [[sensors]] 定义列表')
     used={'body_imu','base_link','odom','world','tire_fl','tire_fr','tire_rl','tire_rr','knuckle_left','knuckle_right','map'}

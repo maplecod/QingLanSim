@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 INPUTS = (
     "*.py", "*.md", "fleet/*.py", "qinglan_frames/*.py", "qinglan_io/*.py", "qinglan_rover/*.py", "isaac/*.py",
     "terrain/*.py", "terrain/*.template", "terrain/base/*.py", "terrain/base/*.template",
-    "tools/*.py", "tools/*.template", "tests/*.py", "config/*.toml", "config/px4_io.json",
+    "tools/*.py", "tools/*.template", "tests/*.py", "config/*.toml", "config/px4_io.json", "config/motion_test.sdf",
     "worlds/bench.sdf", "ros2/launch/*.py", "package.xml", "setup.cfg", "ros2/resource/*",
     "docs/*.md", "docs/images/*.jpg", "docs/images/Pad_Render.png", "青岚仿真指南.html",
     "ros1/*.py", "ros1/*.sh", "ros1/*.xml", "ros1/CMakeLists.txt", "ros1/src/*.cpp",
@@ -58,6 +58,9 @@ def regenerate(stage, gazebo_only=False, preview=True):
     run(stage, "terrain/base/build.py", "--output", str(stage), quiet=True)
     print("2/2  统一装配八款模型和仿真场景", flush=True)
     run(stage, "-c", f"from scripts.rebuild import export_assets; export_assets({gazebo_only}, {preview})", quiet=True)
+    # 构建时只重写手工指南的内嵌配置区，也纳入生成物比对。
+    if preview:
+        sources.remove(Path("青岚仿真指南.html"))
     return sorted({p.relative_to(stage) for p in stage.rglob("*") if p.is_file()} - sources)
 
 

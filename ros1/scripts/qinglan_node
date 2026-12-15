@@ -16,7 +16,7 @@ name = args[0]
 sys.argv = [sys.argv[0]] + args[1:]
 if name == "px4":
     from ros1.flight import px4_runtime
-    argv, cwd, env = px4_runtime(Path(args[2]), args[1], os.environ.copy())
+    argv, cwd, env = px4_runtime(Path(args[2]), args[1], os.environ.copy(), Path(args[3]))
     os.chdir(cwd)
     os.execvpe(str(argv[0]), [str(a) for a in argv], env)
 else:

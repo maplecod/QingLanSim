@@ -9462,7 +9462,7 @@
         <timeConstantUp>0.0125</timeConstantUp>
         <timeConstantDown>0.025</timeConstantDown>
         <maxRotVelocity>1000</maxRotVelocity>
-        <motorConstant>1.2e-05</motorConstant>
+        <motorConstant>1.8e-05</motorConstant>
         <momentConstant>0.016</momentConstant>
         <commandSubTopic>command/motor_speed</commandSubTopic>
         <motorNumber>0</motorNumber>

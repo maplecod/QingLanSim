@@ -33,6 +33,8 @@ bash scripts/run.sh list               # 列出全部地图
 
 也可在仓库根目录执行 `gz sim -r worlds/qinglan.sdf`。保留 `worlds/meshes` 与 SDF 的相对位置。完整地图含 1,014,614 个 DAE 可视三角形与 8,632 个碰撞元素。首次测试建议先选 `starter`，再打开单个分区。
 
+验证长距离加减速时，使用单独的 [Harmonic 运动试验场](../config/motion_test.sdf)。它采用独立局部原点，放在 `config/` 中，不计入 `worlds/` 的 17 个共享静态入口。用 `--world config/motion_test.sdf` 指定文件，启动示例和各车型制动距离见[运动约束说明](MOTION.md)。
+
 - Windows 已配置 `gz` 时，双击 `scripts/Start_Gazebo.cmd` 可打开完整地图。缺少 `gz` 或地图时，脚本会提示原因，并尝试打开已有的离线预览。仅在 WSL 中安装了 Gazebo 时，请在 Linux 终端中运行上面的 Bash 脚本。
 - Linux 终端找不到 `gz` 时，脚本会提示可用的离线页面。若通过 ROS 提供 Gazebo 环境，根据发行版加载 `source /opt/ros/humble/setup.bash` 或 `source /opt/ros/jazzy/setup.bash`。
 - 双击 [Qinglan_3D.html](previews/Qinglan_3D.html) 可在同一张图中浏览基础区和东区，查看 15 条城市与飞行路线和 20 条越野与山洞参考线。选择右下小地图的 **12** 可定位东区。需要观察山洞内部结构时，使用 [Terrain_3D.html](previews/Terrain_3D.html) 的水平剖面。两个页面均可在支持 WebGL 2 和 gzip 解压的现代浏览器中离线打开。全图可左键旋转、右键平移、滚轮缩放、双击地面定位。选择路线后用滑块查看沿程坐标，黄线会叠加在遮挡物上方。预览未运行物理引擎。

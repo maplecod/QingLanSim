@@ -95,8 +95,11 @@ class RoverUSD(unittest.TestCase):
                 self.assertEqual(call.args,(f'/World/qinglan_rover/Joints/{side}_wheel_joint','angular'))
             driver.command(NS(linear=NS(x=.7),angular=NS(z=.5)))
             driver.tick(.02)
-            for attr,rate in zip(attrs,wheel_rates(.7,.5)):
-                attr.Set.assert_called_with(math.degrees(rate))
+            for attr in attrs:attr.Set.assert_called_with(0.)
+            driver.tick(.04)
+            speed = cfg['vehicle']['max_acceleration'] * .02
+            for attr,rate in zip(attrs,wheel_rates(speed,.5*speed/.7)):
+                self.assertAlmostEqual(attr.Set.call_args.args[0], math.degrees(rate))
             clock.return_value=1.+cfg['vehicle']['command_timeout']
             driver.tick(.04)
             for attr in attrs:attr.Set.assert_called_with(0.)

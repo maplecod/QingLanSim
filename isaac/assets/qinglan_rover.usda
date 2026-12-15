@@ -2557,7 +2557,7 @@ def Xform "qinglan_rover"
     def Scope "Joints"
     {
         def PhysicsRevoluteJoint "left_wheel_joint" (
-            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
         )
         {
             rel physics:body0 = </qinglan_rover/base_link>
@@ -2568,6 +2568,7 @@ def Xform "qinglan_rover"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
+            float physxJoint:maxJointVelocity = 16042.8182637
             uniform token drive:angular:physics:type = "force"
             float drive:angular:physics:stiffness = 0
             float drive:angular:physics:damping = 0.12
@@ -2578,7 +2579,7 @@ def Xform "qinglan_rover"
             custom string ql:topic = "/rover/drive"
         }
         def PhysicsRevoluteJoint "right_wheel_joint" (
-            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
         )
         {
             rel physics:body0 = </qinglan_rover/base_link>
@@ -2589,6 +2590,7 @@ def Xform "qinglan_rover"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
+            float physxJoint:maxJointVelocity = 16042.8182637
             uniform token drive:angular:physics:type = "force"
             float drive:angular:physics:stiffness = 0
             float drive:angular:physics:damping = 0.12

@@ -158,9 +158,11 @@ def make_launch(folder, kind, ground, fixed, px4, gui, qr, rviz=False, *, fcu_ur
     paths.extend(env.get("GAZEBO_PLUGIN_PATH", "").split(os.pathsep))
     env["GAZEBO_PLUGIN_PATH"] = os.pathsep.join(dict.fromkeys(filter(None, paths)))
     if px4:
-        from .flight import px4_runtime
+        from .flight import px4_environment
+        from fleet.flight_limits import write_limits
         air = "quad" if kind == "dock" else kind
-        _, _, env = px4_runtime(px4, air, env)
+        _, env = px4_environment(px4, air, env)
+        write_limits(folder, air)
     for name in ("GAZEBO_PLUGIN_PATH", "GAZEBO_MODEL_PATH", "LD_LIBRARY_PATH"):
         if env.get(name) and (px4 or name == "GAZEBO_PLUGIN_PATH"):
             ET.SubElement(root, "env", name=name, value=env[name])
@@ -175,7 +177,7 @@ def make_launch(folder, kind, ground, fixed, px4, gui, qr, rviz=False, *, fcu_ur
                       name="qinglan_" + module, output="screen", required="true",
                       args=" ".join(shlex.quote(str(v)) for v in (module, *args)))
     if px4:
-        node("px4", air, px4)
+        node("px4", air, px4, folder)
         if fcu_url is not None:
             # 只启动 MAVROS，避免重复创建 Gazebo、机体、飞控或地面站链路。
             mavros = ET.SubElement(root, "include", file="$(find mavros)/launch/px4.launch")

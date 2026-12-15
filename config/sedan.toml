@@ -5,12 +5,14 @@ platform = "sedan"
 # 仿真速度和加减速度限制。实际轮距、轴距与关节限位取自模型。
 command_timeout = 0.50
 odometry_timeout = 0.40
-max_linear = 15.0
+max_linear = 30.0       # 后轴中心最大前进速度 m/s
+max_reverse = 15.0      # 最大倒车速度绝对值 m/s
+max_lateral_acceleration = 3.0  # 侧向加速度上限 m/s²
 max_angular = 1.0
 max_acceleration = 2.0
 max_deceleration = 4.0
 steer_rate = 0.65
-max_wheel_speed = 52.0
+max_wheel_speed = 100.0 # 后轮角速度上限 rad/s，30 m/s 直行需要约 89.55 rad/s
 speed_kp = 0.12
 speed_ki = 0.15
 
@@ -67,7 +69,7 @@ vertical_fov_deg = 20.0
 horizontal_samples = 121
 vertical_samples = 7
 max_range = 100.0
-velocity_limit = 45.0
+velocity_limit = 65.0
 seed = 141
 
 [[sensors]]
@@ -82,7 +84,7 @@ vertical_fov_deg = 20.0
 horizontal_samples = 121
 vertical_samples = 7
 max_range = 45.0
-velocity_limit = 45.0
+velocity_limit = 65.0
 seed = 142
 
 [[sensors]]
@@ -97,7 +99,7 @@ vertical_fov_deg = 20.0
 horizontal_samples = 121
 vertical_samples = 7
 max_range = 45.0
-velocity_limit = 45.0
+velocity_limit = 65.0
 seed = 143
 
 [[sensors]]
@@ -112,5 +114,5 @@ vertical_fov_deg = 20.0
 horizontal_samples = 121
 vertical_samples = 7
 max_range = 45.0
-velocity_limit = 45.0
+velocity_limit = 65.0
 seed = 144

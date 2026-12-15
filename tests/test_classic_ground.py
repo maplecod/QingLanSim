@@ -83,18 +83,33 @@ class ClassicGround(unittest.TestCase):
         self.wall = 2.
 
     def test_rover_wall_timeout_and_rewind(self):
-        self.ros.ns = 1_000_000
         drive = ground.Drive(self.ros, "rover", config("rover")["vehicle"])
         commands = self.ros.outputs["/rover/drive"]
         write = self.ros.inputs["/rover/cmd_vel"]
         write(twist(9., -6.))
+        drive.tick()  # /clock 尚未送达
+        self.assertEqual(commands[-1], twist())
+        self.ros.ns = 75_000_000_000
         drive.tick()
-        self.assertEqual((commands[-1].linear.x, commands[-1].angular.z), (1.5, -2.2))
+        self.assertEqual(commands[-1], twist())
+        self.ros.ns += 40_000_000
+        drive.tick()
+        self.assertAlmostEqual(commands[-1].linear.x, .06)
+        self.assertLess(commands[-1].angular.z, 0.)
+        self.assertLessEqual(abs(commands[-1].linear.x * commands[-1].angular.z), 3.)
         self.wall += .5
         drive.tick()  # /clock 暂停
         self.assertEqual(commands[-1], twist())
         write(twist(.5, .3))
+        drive.tick()
+        self.assertEqual(commands[-1], twist())
+        self.ros.ns += 40_000_000
+        drive.tick()
+        self.assertAlmostEqual(commands[-1].linear.x, .06)
         self.ros.ns = 0
+        drive.tick()
+        self.assertEqual(commands[-1], twist())
+        self.ros.ns += 80_000_000
         drive.tick()
         self.assertEqual(commands[-1], twist())
         drive.stop()

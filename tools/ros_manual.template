@@ -155,7 +155,7 @@ dialog::backdrop{background:#0d253861}
 <body>
 <header><div class="top">
 <a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#006b60"/><path fill="none" stroke="#caf9e4" stroke-width="2.7" d="M7 24L15 11 22 22 26 16 31 24M9 28H26"/><circle cx="24" cy="9" r="2" fill="white"/></svg>青岚 <span>ROS 使用手册</span></a>
-<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#topics">话题查询</a></nav>
+<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#motion">运动约束</a><a href="#topics">话题查询</a></nav>
 <a class="button" href="../青岚仿真指南.html#start">仿真指南 ↗</a>
 </div></header>
 <div class="frame">
@@ -238,8 +238,11 @@ dialog::backdrop{background:#0d253861}
 <p class="jump"><a href="#ros1">ROS 1 启动</a><a href="#px4">ROS 2 共用节点</a></p>
 {{mavros}}
 </section>
+<section id="motion" class="manual"><div class="crumb">05　/　运动约束<a href="MOTION.md">Markdown 原文 ↗</a></div>
+{{motion}}
+</section>
 <section id="topics">
-<div class="crumb">05　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
+<div class="crumb">06　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
 <h1>按机型查话题</h1>
 <p>方向从算法节点的角度读取。订阅仿真观测，发布控制目标。点击话题名即可复制。清单来自工程默认配置，实际连接请用下方命令确认。</p>
 <div class="filter">
@@ -272,7 +275,7 @@ dialog::backdrop{background:#0d253861}
 const $=id=>document.getElementById(id);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const ports=JSON.parse($('ports').textContent);
-const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',topics:'话题查询'};
+const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',motion:'运动约束',topics:'话题查询'};
 function el(tag,txt,cls){
  const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;
 }

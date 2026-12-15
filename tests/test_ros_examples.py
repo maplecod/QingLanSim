@@ -88,6 +88,8 @@ class RosExamples(unittest.TestCase):
     def test_offline_manual_matches_sources(self):
         html = (ROOT / "docs/ROS_USAGE.html").read_text(encoding="utf8")
         self.assertTrue(html == ros_manual.build(), "分册或话题已变更，请运行 python3 tools/ros_manual.py")
+        self.assertTrue(ros_manual.GUIDE.read_text(encoding="utf8") == ros_manual.guide_text(),
+                        "运动参数已变更，请运行 python3 tools/ros_manual.py")
         for section in ros_manual.SOURCES.values():
             self.assertIn(f'<section id="{section}"', html)
         for kind in ("quad", "plane"):

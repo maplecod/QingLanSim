@@ -39,6 +39,8 @@ python3 tools/px4_io.py sim plane -- python3 tools/px4_state.py
 
 [地速示例](../tools/px4_state.py) 订阅原生 `VehicleLocalPosition`。当 `v_xy_valid` 有效且 `vx`、`vy` 均为有限数时，输出水平地速，按消息时间戳约每 0.5 秒打印一次。地速与空速含义不同。这个示例自身只订阅位置，前置检查仍会等待原生三路状态。
 
+本工程为独立 SITL 设置四旋翼水平速度上限 20 m/s 和固定翼校准空速上限 60 m/s。使用 `px4_io.py` 检查接口不会改写飞控参数。固定翼应另查有效的校准空速，不能用地速示例验收，详见[运动约束说明](MOTION.md)。
+
 换成自己的节点时先加载算法工作区，再把 `--` 后的内容改为实际节点命令，例如 `ros2 run my_package my_node`。节点要接受 ROS 2 的 `--ros-args`。工具不支持在 `--` 后直接传入 `ros2 launch`。使用 launch 文件时，把对应的 remappings 和时间参数配置到目标 Node。
 
 **Isaac Sim** 保留 [Gazebo 飞行动力学和位姿同步](DUAL_SIM.md)。由 Isaac Sim 发布载荷时，Gazebo 终端用 `python3 run.py plane --dds`，另启位姿同步和 Isaac Sim 的 `--ros`。避免两套仿真器同时发布同名图像或时钟。固定翼使用 `--payload` 还要按镜像说明单独桥接 [云台关节反馈](../config/mirror_gimbal.yaml)。所有 ROS 2 进程应设置相同的仿真域号。

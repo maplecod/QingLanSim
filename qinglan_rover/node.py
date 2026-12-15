@@ -106,7 +106,8 @@ def main():
     node.create_subscription(Twist,velocity('rover').topic,lambda m:command.update(m,time.monotonic()),1)
     def tick():
         msg=Twist()
-        msg.linear.x,msg.angular.z=command.sample(time.monotonic())
+        sim=node.get_clock().now().nanoseconds*1e-9
+        msg.linear.x,msg.angular.z=command.sample(time.monotonic(),sim,ros_clock=True)
         pub.publish(msg)
     steady=Clock(clock_type=ClockType.STEADY_TIME)
     node.create_timer(.04,tick,clock=steady)

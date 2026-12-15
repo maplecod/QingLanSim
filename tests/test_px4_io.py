@@ -154,12 +154,14 @@ class AgentTest(unittest.TestCase):
         proc.poll.return_value = 0
         agent = ["MicroXRCEAgent", "udp4", "-p", "8888"]
         with patch("run.shutil.which", return_value="gz"), patch("run.check_px4", return_value="px4"), \
+             patch("fleet.flight_limits.sitl_command", return_value=(["px4"], Path.cwd())) as sitl, \
              patch("run.wait_sensors"), patch("run.dds_command", return_value=agent), \
              patch("run.bridge_command", return_value=["parameter_bridge"]), \
              patch("run.subprocess.Popen", return_value=proc) as spawn, patch("run.stop") as stop, \
              patch("run.os", wraps=os) as platform, redirect_stdout(io.StringIO()):
             platform.name, platform.environ, platform.pathsep = "posix", os.environ, ":"
             self.assertEqual(run.main(["plane", "--ros", "--dds"]), 0)
+            self.assertEqual(sitl.call_args.args[:2], ("px4", "plane"))
             self.assertEqual(spawn.call_args_list[-2].args[0], agent)
             self.assertEqual(spawn.call_args_list[-1].args[0], ["px4"])
             self.assertIn(("MicroXRCEAgent", proc, True), stop.call_args.args[0])

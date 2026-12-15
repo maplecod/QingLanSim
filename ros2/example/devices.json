@@ -1,9 +1,14 @@
 {
   "vehicle": {
-    "name": "qinglan_rover",
+    "max_linear": 30.0,
+    "max_reverse": 1.5,
+    "max_angular": 2.2,
+    "max_wheel_speed": 280.0,
     "command_timeout": 0.5,
-    "max_linear": 1.5,
-    "max_angular": 2.2
+    "max_acceleration": 1.5,
+    "max_deceleration": 2.5,
+    "max_lateral_acceleration": 3.0,
+    "name": "qinglan_rover"
   },
   "sensors": [
     {
@@ -46,7 +51,7 @@
       "elevation_resolution_deg": 5.0,
       "noise_std": 0.025,
       "min_snr_db": 8.0,
-      "velocity_limit": 12.0,
+      "velocity_limit": 65.0,
       "seed": 41,
       "max_returns": 256,
       "horizontal_samples": 121,
@@ -84,7 +89,7 @@
       "elevation_resolution_deg": 5.0,
       "noise_std": 0.025,
       "min_snr_db": 8.0,
-      "velocity_limit": 12.0,
+      "velocity_limit": 65.0,
       "seed": 42,
       "max_returns": 256,
       "horizontal_samples": 121,

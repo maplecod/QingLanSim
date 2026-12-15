@@ -264,6 +264,8 @@ rostopic pub -1 /rover/cmd_vel geometry_msgs/Twist '{}'
 
 双轮车把限幅速度送到差速轮。`car`、`sedan`、`offroad` 根据速度反馈和曲率分配前轮转角与后轮转速，不支持原地旋转。要求轿车以 1 m/s 左转，后轴中心参考半径 8 m 时，可令 `linear.x = 1.0`、`angular.z = 0.125`。将实测 `odom.twist.twist.linear.x`、`angular.z` 与目标对照，再核对 `map_pose` 轨迹。不要直接向 `/rover/drive` 或 `/car/actuator/*` 发指令。
 
+四车前进速度上限均为 30 m/s，倒车和正常加减速按车型设置。行驶时侧向加速度上限为 3 m/s²。更新底盘插件后请重新执行 `bash ros1/build.sh` 并加载工作区，避免继续使用旧关节限制。车型数值与制动距离见[运动约束说明](MOTION.md)。
+
 四款车默认指令中断 0.50 s 后目标清零，阿克曼车辆另有 0.40 s 的里程计超时，均使用单调时钟。停车距离受物理状态影响。算法如果只发布 `nav_msgs/Path`，还要用轨迹跟踪器将路径和当前位姿转换为周期性的 `Twist`。订阅时用消息的 `header.stamp` 对齐传感器，仿真复位后清空旧轨迹和同步队列。参见[算法接入](ROS_DEVELOPMENT.md)。
 
 ### 足式机器人关节控制
@@ -381,6 +383,7 @@ DONT_RUN=1 make -C "$HOME/PX4-Autopilot" px4_sitl_default gazebo-classic_plane
 
 - `beside` 把四旋翼放在车旁，`pad` 放在车顶。`--no-px4` 可以只看被动物理、感知和车控，飞行器不会自主悬停。`check` 固定两机并禁用车控。
 - 飞行动力和控制通道基于本地 PX4 Classic 的 iris 或 plane，载荷、外形、碰撞与安装位姿来自青岚。与原 Harmonic 机型的质量和飞行响应可能不同。验收时单独确认舵面、转速、传感器、姿态和空速响应。
+- 本工程启动的 SITL 使用[独立仿真配置](../config/flight.toml)。四旋翼水平速度上限 20 m/s，固定翼校准空速上限 60 m/s。启动脚本加载机型后再核对参数。已有 MAVROS 连接状态和参数回读都不能代替实际速度测量，Harmonic 的静推估算也不能直接套用到 Classic。
 - Gazebo 与单机 SITL 实例 0 使用 TCP 4560。首次验证请在 QGroundControl 中检查心跳与传感器，保持未解锁。需要飞控话题时可用 `python3 run.py plane --ros1 --mavros`，通过独立的 UDP 链路连接飞控。已有外部 MAVROS 时省略 `--mavros`。启动器不会发飞行指令。详见 [MAVROS 安装、端口与实机复用](PX4_MAVROS.md)。
 - `python3 -m ros1.check plane` 和 `python3 -m ros1.check quad` 检查仿真位姿、时钟、动态 TF 及机载观测，不检查 MAVROS 或降落板识别结果。验收程序不接受 `dock` 参数。车机联合时按上文话题分开检查车辆、四旋翼和识别结果。飞控连接另看 `rostopic echo -n 1 /mavros/state` 中的 `connected`，再核对 `rostopic hz /mavros/local_position/pose`。
 - 只在仿真环境使用本指南。避免在同一 ROS Master 上同时接入实体车、实体飞控或重复的控制节点。

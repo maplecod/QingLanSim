@@ -11,6 +11,7 @@
 | 启动 Gazebo 或 Isaac Sim | [run.py](run.py) · [run_isaac.py](run_isaac.py) | [双平台运行指南](docs/DUAL_SIM.md) |
 | 选择场景、设出生点 | [区域边界](maps/zones.json) · [起点配置](config/spawn.toml) | [12 区左下角和中心](docs/MAP.md) · [坐标转换](docs/COORDINATES.md) |
 | 调传感器、接车控和 PX4 | [车型配置](config/) · [八款模型](models/) | [差速车](docs/ROVER.md) · [四轮车与飞行器](docs/VEHICLES.md) |
+| 核对限速、转弯、制动和飞行约束 | [车辆配置](config/) · [飞行配置](config/flight.toml) | [运动参数、运行流程与新增机型](docs/MOTION.md) |
 | PX4 仿真与实机共用算法 | [安装助手](tools/px4_setup.py) · [话题配置](config/px4_io.json) | [Ubuntu 22.04 / 24.04 共用节点](docs/PX4_IO.md) · [20.04 MAVROS](docs/PX4_MAVROS.md) |
 | 智能驾驶和具身机器人 | [轿车与越野车](fleet/road.py) · [人形与机器狗](fleet/legged.py) | [配置、传感器、控制和试验](docs/EMBODIED.md) · [姿态工具](tools/posture.py) |
 | 接入规划器、测试降落标记 | [规划示例](tools/planner_demo.py) · [标记识别](tools/read_pad.py) | [控制话题](docs/PLANNING.md) · [双码降落板](docs/LANDING.md) |
@@ -18,6 +19,12 @@
 | 使用 ROS 2 Humble / Jazzy | [Gazebo Harmonic](run.py) · [Isaac Sim 5.1](run_isaac.py) | [安装、启动、RViz2、控制和录包](docs/ROS2.md) |
 | 接入自己的 ROS 1 或 ROS 2 程序 | [分版本代码与实验](docs/ROS_DEVELOPMENT.md) · [话题清单](tools/ros_interfaces.py) | [按机型查方向和类型](docs/ROS_USAGE.html#topics) |
 | 重建或检查工程 | [workspace.py](workspace.py) · [Windows 双击检查](scripts/Check_Workspace.cmd) | [重建和检查](#重建和检查) |
+
+## 运动参数速查
+
+四款车的前进速度指令上限均为 **30 m/s**。倒车速度上限按车型区分，差速车 1.5 m/s、巡检车 3 m/s、轿车 15 m/s、越野车 10 m/s。侧向加速度限制为 3 m/s²。以 30 m/s 等速转弯，半径至少 300 m，狭窄路段需要提前减速。人形机器人、机器狗继续使用各自的关节限制。
+
+仿真四旋翼的水平速度设定值上限为 **20 m/s**，固定翼的校准空速设定值上限为 **60 m/s**。巡航速度保持独立。默认静止启动，实际速度还受执行器、接触、气动和控制模式影响。调参和验证见[运动约束说明](docs/MOTION.md)。
 
 ## PX4 仿真和实机使用同一节点
 
@@ -185,7 +192,7 @@ Isaac Sim 中四款车和两款足式机器人通过 PhysX 关节驱动。四旋
 | 越野场 `course` | [course.sdf](worlds/course.sdf) | [course.usda](isaac/stages/course.usda) |
 | 山洞 `cave` | [cave.sdf](worlds/cave.sdf) | [cave.usda](isaac/stages/cave.usda) |
 
-共 17 个静态入口，包含全图和 16 个独立入口。单独分区以本区为原点。东区局部位置 (0, 18) 在全图为 (1500, 18)，切换为 `--world qinglan --site cave_spine` 会自动换算。固定翼起飞请使用机场及有足够跑道的场景。预装载具的 `demo_*` 示例直接使用文件打开，传给 `--world` 时请选择静态场景名。
+共 17 个共享静态入口，包含全图和 16 个独立入口。另有 [Harmonic 运动试验场](config/motion_test.sdf)，按文件路径加载。单独分区以本区为原点。东区局部位置 (0, 18) 在全图为 (1500, 18)，切换为 `--world qinglan --site cave_spine` 会自动换算。固定翼起飞请使用机场及有足够跑道的场景。预装载具的 `demo_*` 示例直接使用文件打开，传给 `--world` 时请选择静态场景名。
 
 ## 从源码到仿真场景
 
@@ -214,8 +221,8 @@ python3 workspace.py build    # 隔离生成地图和八款模型，测试通过
 python3 workspace.py check    # 从源码重新生成并核对，再跑测试
 ```
 
-[离线 ROS 手册](docs/ROS_USAGE.html)由 [ROS 1](docs/ROS1.md)、[ROS 2](docs/ROS2.md)、[算法接入](docs/ROS_DEVELOPMENT.md)、[PX4 安装](docs/PX4_SETUP.md)、[共用节点](docs/PX4_IO.md)、[MAVROS](docs/PX4_MAVROS.md) 六份分册及默认接口清单生成。改文档后可单独执行 `python3 tools/ros_manual.py`，也可随全库重建更新。
+[离线 ROS 手册](docs/ROS_USAGE.html)由 [ROS 1](docs/ROS1.md)、[ROS 2](docs/ROS2.md)、[算法接入](docs/ROS_DEVELOPMENT.md)、[PX4 安装](docs/PX4_SETUP.md)、[共用节点](docs/PX4_IO.md)、[MAVROS](docs/PX4_MAVROS.md)、[运动约束](docs/MOTION.md) 七份分册及默认接口清单生成。改文档后可单独执行 `python3 tools/ros_manual.py`，也可随全库重建更新。
 
-飞控与载荷映射在 [px4_io.json](config/px4_io.json) 中维护。编辑源码、TOML 和手工定义的 `worlds/bench.sdf`。其余 SDF、USD 和三维预览会随重建更新。更新前请保留对生成文件的手动修改。过期的 USD 地块只按旧清单移入本地归档。基础区和东区在同一构建过程中合并，全程只维护一个 `worlds/qinglan.sdf`。离线测试验证装配、几何、接口和控制计算，原生物理、ROS 1 与 ROS 2 实时话题、飞行及渲染需在对应平台另行验收。
+飞控与载荷映射在 [px4_io.json](config/px4_io.json) 中维护。编辑源码、TOML 及手工定义的 `worlds/bench.sdf` 和 [独立运动试验场](config/motion_test.sdf)。模型和地图生成的 SDF、USD 及三维预览会随重建更新。更新前请保留对生成文件的手动修改。过期的 USD 地块只按旧清单移入本地归档。基础区和东区在同一构建过程中合并，全程只维护一个 `worlds/qinglan.sdf`。离线测试验证装配、几何、接口和控制计算，原生物理、ROS 1 与 ROS 2 实时话题、飞行及渲染需在对应平台另行验收。
 
 保留 [qinglan_rover](package.xml) ROS 2 包名和原话题，单独安装差速车包时也包含 17 张地图。兼容旧参数的 [scripts/run_rover.py](scripts/run_rover.py) 直接转交统一入口。整个目录可作为一个 Git 仓库。提交前运行 `git status --short`，检查 [忽略规则](.gitignore) 和暂存清单。历史归档和其他试验输出已排除，公开发布前还需确定维护者信息和许可证。

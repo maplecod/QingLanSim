@@ -1,0 +1,26 @@
+# 差速车单雷达建图示例。安装坐标用米，角度用度。非厂商标定。
+[vehicle]
+name = "qinglan_rover"
+command_timeout = 0.50   # 秒，ROS 速度指令中断后清零
+max_linear = 30.0        # 前进速度上限 m/s
+max_reverse = 1.5        # 倒车速度上限 m/s，填写正值
+max_angular = 2.2        # 偏航角速度上限 rad/s，允许原地转向
+max_acceleration = 1.5   # 正常加速 m/s²
+max_deceleration = 2.5   # 正常减速 m/s²，换向先停稳
+max_lateral_acceleration = 3.0  # 侧向加速度上限 m/s²
+max_wheel_speed = 280.0  # 每侧车轮角速度上限 rad/s
+
+[[sensors]]
+kind = "lidar"
+name = "lidar_top"
+topic = "/rover/lidar/top"
+xyz = [0.0, 0.0, 0.49]
+rpy_deg = [0.0, 0.0, 0.0]
+rate = 10.0
+horizontal_samples = 720
+horizontal_fov_deg = 360.0
+vertical_samples = 32
+vertical_fov_deg = 30.0
+min_range = 0.20
+max_range = 30.0
+noise_std = 0.008

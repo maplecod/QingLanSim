@@ -125,7 +125,8 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(dirs[share+'/docs/images'],['docs/images/Rover_View.jpg'])
         self.assertEqual(dirs[share+'/docs/previews'],['docs/previews/Rover_3D.html'])
         self.assertEqual(dirs[share+'/maps'],['maps/zones.json'])
-        self.assertEqual(set(dirs[share+'/config']),{'config/rover.toml','config/multi.toml','config/spawn.toml'})
+        self.assertEqual(set(dirs[share+'/config']),{'config/rover.toml','config/multi.toml',
+                         'config/rover32.toml','config/dual16.toml','config/spawn.toml'})
         self.assertEqual(dirs[share+'/terrain'],['terrain/sites.json'])
         self.assertEqual(set(dirs[share+'/worlds']),{'worlds/'+name+'.sdf' for name in WORLDS})
         for folder,names in dirs.items():
@@ -186,7 +187,12 @@ class ConfigTest(unittest.TestCase):
     def test_command_timeout(self):
         c=Command(DEFAULT['vehicle']);self.assertEqual(c.sample(9),(0,0))
         c.update(NS(linear=NS(x=2.6),angular=NS(z=-3.5)),10)
-        self.assertEqual(c.sample(10.25),(1.5,-2.2));self.assertEqual(c.sample(10.51),(0,0))
+        self.assertEqual(c.sample(10.,1.), (0.,0.))
+        v,w=c.sample(10.04,1.04)
+        self.assertAlmostEqual(v,.06)
+        self.assertLess(w,0)
+        self.assertLessEqual(abs(w*v),3.)
+        self.assertEqual(c.sample(10.51,1.04),(0,0))
         c.update(NS(linear=NS(x=math.nan),angular=NS(z=1.)),20)
         self.assertEqual(c.sample(20.1),(0,0))
 

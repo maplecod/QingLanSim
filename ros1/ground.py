@@ -32,7 +32,6 @@ class Drive:
         self.rover = kind == "rover"
         self.lock = RLock()
         self.stopped = Event()
-        self.previous_sim = None
         if self.rover:
             self.ctrl = RoverController(params)
             self.pub = ros.Publisher("/rover/drive", Twist, queue_size=1)
@@ -67,12 +66,9 @@ class Drive:
                 return
             now = time.monotonic()
             if self.rover:
-                sim = self.ros.Time.now().to_nsec()
-                if self.previous_sim is not None and sim < self.previous_sim:
-                    self.ctrl.reset()
-                self.previous_sim = sim
+                sim = self.ros.Time.now().to_sec()
                 out = self.twist()
-                out.linear.x, out.angular.z = self.ctrl.sample(now)
+                out.linear.x, out.angular.z = self.ctrl.sample(now, sim, ros_clock=True)
                 self.pub.publish(out)
             elif self.ctrl.stale(now):
                 self.publish_car(self.ctrl.tick(now))

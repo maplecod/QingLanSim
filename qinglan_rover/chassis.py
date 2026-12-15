@@ -9,6 +9,7 @@ from xml.etree import ElementTree as ET
 
 TRACK = 0.478
 RADIUS = 0.110
+DRIVE_LIMITS = dict(max_linear=30., max_reverse=1.5, max_angular=2.2, max_wheel_speed=280.)
 TIRE_WIDTH = 0.072
 TIRE_MASS = 0.900
 BODY_MASS = 13.200
@@ -142,7 +143,7 @@ def _body(model):
     return base
 
 
-def _wheel(model, side, sign):
+def _wheel(model, side, sign, max_wheel_speed):
     """圆柱局部 Z 轴转至车体 +Y。两侧关节的正速度均使小车朝 +X 前进。"""
     name = side + "_wheel"
     wheel = _tag(model, "link", name=name)
@@ -181,22 +182,28 @@ def _wheel(model, side, sign):
     limit = _tag(axis, "limit")
     _tag(limit, "lower", "-1e16")
     _tag(limit, "upper", "1e16")
-    _tag(_tag(axis, "dynamics"), "damping", .01)
+    _tag(limit, "velocity", max_wheel_speed)
+    # 粘性阻尼在 30 m/s 时每轮约消耗 0.55 N·m，给加速与接触阻力留出扭矩。
+    _tag(_tag(axis, "dynamics"), "damping", .002)
 
 
-def make_chassis(name: str) -> tuple[ET.Element, ET.Element]:
+def make_chassis(name: str, limits=None) -> tuple[ET.Element, ET.Element]:
     """返回可直接加入 SDF 世界的 model 及其传感器安装 link。"""
     model = ET.Element("model", name=name, canonical_link="base_link")
     _tag(model, "static", "false")
     _tag(model, "self_collide", "false")
     base = _body(model)
-    _wheel(model, "left", 1)
-    _wheel(model, "right", -1)
+    p = DRIVE_LIMITS if limits is None else limits
+    _wheel(model, "left", 1, p["max_wheel_speed"])
+    _wheel(model, "right", -1, p["max_wheel_speed"])
     controller = _tag(model, "plugin", filename="gz-sim-diff-drive-system",
                       name="gz::sim::systems::DiffDrive")
     for k, v in [
         ("left_joint", "left_wheel_joint"), ("right_joint", "right_wheel_joint"),
         ("wheel_separation", TRACK), ("wheel_radius", RADIUS),
+        # 加速度由共用控制器限制。插件只限制速度，急停不会再被二次缓启动。
+        ("min_linear_velocity", -p["max_reverse"]), ("max_linear_velocity", p["max_linear"]),
+        ("min_angular_velocity", -p["max_angular"]), ("max_angular_velocity", p["max_angular"]),
         ("topic", "/rover/drive"), ("odom_topic", "/rover/odom"),
         ("tf_topic", "/rover/tf"), ("frame_id", "odom"),
         ("child_frame_id", "base_link"), ("odom_publish_frequency", 50),

@@ -173,6 +173,9 @@ def launch(args, folder):
             if not data['aligned_to_qinglan']:
                 print('独立场景的 map 与本地世界重合，未与青岚全图配准。',flush=True)
     if need_px4:
+        from fleet.flight_limits import write_limits
+        limits = write_limits(folder, aircraft)
+        print('本次 SITL 计划参数', limits['parameters'], flush=True)
         print(f'PX4 SITL  ·  SYS_AUTOSTART={AUTOSTART[aircraft]}  ·  PX4_GZ_MODEL_NAME={NAME[aircraft]}', flush=True)
     if fixed:
         print(f'双尺度标记静态检查，镜头在平台正上方 {distance:g} m。未启动飞控与车辆控制器。', flush=True)
@@ -183,7 +186,9 @@ def launch(args, folder):
     if use_ros:
         bridge = bridge_command(folder)
     if need_px4:
+        from fleet.flight_limits import sitl_command
         executable = check_px4(px4, aircraft)
+        sitl, sitl_dir = sitl_command(executable, aircraft, folder)
     if qr:
         try:
             import cv2
@@ -226,7 +231,7 @@ def launch(args, folder):
                 print(f'启动 PX4 DDS Agent，UDP {agent[-1]}，ROS_DOMAIN_ID={env.get("ROS_DOMAIN_ID", "0")}', flush=True)
                 start('MicroXRCEAgent', agent)
             print('已发现 IMU、气压计和卫星定位话题，正在启动 PX4。默认保持未解锁。', flush=True)
-            start('PX4', [str(executable)], cwd=px4,
+            start('PX4', sitl, cwd=sitl_dir,
                   settings=px4_env(env, aircraft, world), console=True)
         while True:
             for label, proc, _ in children:

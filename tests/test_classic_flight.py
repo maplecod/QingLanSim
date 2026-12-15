@@ -113,7 +113,13 @@ class ClassicAircraft(unittest.TestCase):
                 (build / path).touch()
             (build / "bin/px4").chmod(0o755)
             env = {"PX4_SYS_AUTOSTART": "4001", "PX4_SIMULATOR": "gz", "GAZEBO_PLUGIN_PATH": "my_plugins"}
-            cmd, cwd, result = flight.px4_runtime(root, "quad", env)
+            (build / "etc/init.d-posix/rcS").write_bytes(b". ${R}etc/init.d/rc.vehicle_setup\n")
+            folder = root / "output"
+            cmd, cwd, result = flight.px4_runtime(root, "quad", env, folder)
+            self.assertEqual(cwd, folder / "sitl_quad")
+            self.assertFalse((build / "qinglan_sitl").exists())
+            self.assertIn("MPC_XY_VEL_MAX 20 fail", (cwd / "rc.ql").read_text(encoding="utf8"))
+            self.assertIn("-d", cmd)
             self.assertTrue(cwd.is_dir())
             self.assertEqual(cmd[:2], [str(build / "bin/px4"), str(build / "etc")])
             self.assertEqual(result["PX4_SIM_MODEL"], "gazebo-classic_iris")

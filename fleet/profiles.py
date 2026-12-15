@@ -1,11 +1,22 @@
 """新增地面平台的几何、配置和控制类型。配置按机型解析，禁止混用。"""
 from pathlib import Path
 from . import sensors
+from .road import SPECS
 
-ROAD = ("sedan", "offroad")
+ROAD = tuple(SPECS)
+ACKERMANN = ("car", *ROAD)
 LEGS = ("humanoid", "quadruped")
 NEW = ROAD + LEGS
 CONFIG = Path(__file__).resolve().parents[1] / "config"
+
+
+def motion(kind, config=None):
+    """供遥控器、规划器及离线检查读取与启动器同源的阿克曼参数。"""
+    if kind == "car":
+        return sensors.load_config(Path(config or CONFIG / "car.toml").expanduser())["vehicle"]
+    if kind in ROAD:
+        return load(kind, config)["vehicle"]
+    raise ValueError("未注册的阿克曼底盘 " + str(kind))
 
 
 def load(kind, config=None):
@@ -20,14 +31,7 @@ def load(kind, config=None):
     if kind in LEGS and raw.get("vehicle"):
         raise ValueError("腿式平台仅支持关节目标，不能配置车速控制器")
     cfg = sensors.validate(raw, namespace=kind)
-    if kind in ROAD:
-        from .road import SPECS
-        spec = SPECS[kind]
-        cfg["vehicle"].update({k: spec[k] for k in ("wheelbase", "track", "radius", "steer_limit")})
-        if (cfg["vehicle"]["steer_rate"] > spec["steer_rate"]
-                or cfg["vehicle"]["max_wheel_speed"] > spec["wheel_speed"]):
-            raise ValueError("转角变化率或车轮速度超过当前底盘的关节限制")
-    else:
+    if kind in LEGS:
         from .articulation import joint_table
         cfg["vehicle"] = {}
         reserved = {j["child"] for j in joint_table(kind)}

@@ -12,6 +12,11 @@ TRACK = .560
 RADIUS = .145
 WIDTH = .085
 STEER_LIMIT = .60
+# 执行关节硬上限。前轮虽自由滚动，同样要容许高速下外侧轮的轨迹速度。
+WHEEL_SPEED_LIMIT = 220.0  # rad/s
+STEER_SPEED_LIMIT = 1.5    # rad/s
+SPEC = dict(wheelbase=WHEELBASE, track=TRACK, radius=RADIUS, steer_limit=STEER_LIMIT,
+            wheel_speed=WHEEL_SPEED_LIMIT, steer_rate=STEER_SPEED_LIMIT, max_reverse=3.)
 WHEEL_MASS = 1.8
 KNUCKLE_MASS = .45
 ZERO = (0., 0., 0.)
@@ -80,6 +85,7 @@ def _joint(m, name, parent, child, steer=False):
     angle = STEER_LIMIT if steer else 1e16
     _t(lim, 'lower', -angle)
     _t(lim, 'upper', angle)
+    _t(lim, 'velocity', STEER_SPEED_LIMIT if steer else WHEEL_SPEED_LIMIT)
     _t(_t(a, 'dynamics'), 'damping', .065 if steer else .012)
 
 

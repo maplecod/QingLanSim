@@ -1,0 +1,9 @@
+# 只在本工程启动的 PX4 SITL 中使用。仿真上限与正常巡航值分开。
+[quad]
+max_horizontal = 20.0   # 水平速度设定值上限 m/s，不改变爬升和降落速度
+max_acceleration = 5.0  # PX4 水平加速度参数 m/s²，具体生效范围取决于飞行模式
+tilt_limit_deg = 45.0   # 飞行中最大倾角 °，起降限制不变
+
+[plane]
+max_airspeed = 60.0     # 最大可指令校准空速 CAS m/s，非地速
+roll_limit_deg = 40.0   # 定高类模式的横滚设定值上限 °

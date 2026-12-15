@@ -135,9 +135,9 @@ class Driver(_GroundBody):
         pos, q, lin, ang = self.sample(UsdGeom.XformCache(), sim)
         wall = time.monotonic()
         if self.rover:
-            v, w = self.ctrl.sample(wall)
             if vtest is not None:
-                v, w = min(vtest, self.ctrl.cfg["max_linear"]), 0.
+                self.ctrl.command(vtest, 0., wall)
+            v, w = self.ctrl.sample(wall, sim)
             outputs = wheel_rates(v, w)
         else:
             if vtest is not None:

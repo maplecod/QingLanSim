@@ -251,12 +251,13 @@ class QinglanDrive final : public ModelPlugin {
       double rate = goal_[i];
       if (servo) {
         const double pos = std::max(joint->LowerLimit(0), std::min(joint->UpperLimit(0), goal_[i]));
-        const double limit = (legs_ || road_) ? speeds_[i] :
-                             (kind_ == "plane" ? joint->GetVelocityLimit(0) : 1.5);
         const double gain = legs_ ? 22.0 : 15.0;
-        rate = std::max(-limit, std::min(limit, gain * (pos - joint->Position(0))));
-      } else if (road_) {
-        rate = std::max(-speeds_[i], std::min(speeds_[i], rate));
+        rate = gain * (pos - joint->Position(0));
+      }
+      // 转向、轮轴、云台和足式关节的速度上限统一取自模型，单位 rad/s。
+      const double limit = (legs_ || road_) ? speeds_[i] : joint->GetVelocityLimit(0);
+      if (std::isfinite(limit) && limit >= 0.0) {
+        rate = std::max(-limit, std::min(limit, rate));
       }
       // ODE 有限扭矩电机保留轮胎打滑和碰撞效应。重置会清空 fmax，逐步重新设置。
       const double effort = (legs_ || road_) ? efforts_[i] :

@@ -2,7 +2,7 @@
 
 外形完全用参数化几何构建。米、千克、弧度。机头 +X，左翼 +Y，向上 +Z。
 轮底距原点 0.150 m。平地推荐出生高度为地面高程 + 0.165 m。
-质量、惯量、升阻力与动力参数参照 PX4 的 rc_cessna 仿真模型。
+质量、惯量与升阻力参考 PX4 的 rc_cessna。Harmonic 推进模型采用独立的等效静推 18 N。
 https://github.com/PX4/PX4-gazebo-models/blob/947f75b2/models/rc_cessna/model.sdf
 https://github.com/PX4/PX4-Autopilot/blob/d31c6923/ROMFS/px4fmu_common/init.d-posix/airframes/4003_gz_rc_cessna
 """
@@ -277,7 +277,7 @@ def _propeller(model):
     _plugin(model, "multicopter-motor-model", "MulticopterMotorModel",
             jointName="rotor_puller_joint", linkName="rotor_puller", turningDirection="cw",
             timeConstantUp=.0125, timeConstantDown=.025, maxRotVelocity=1000,
-            motorConstant=1.2e-5, momentConstant=.016, commandSubTopic="command/motor_speed",
+            motorConstant=1.8e-5, momentConstant=.016, commandSubTopic="command/motor_speed",
             motorNumber=0, rotorDragCoefficient=8.06428e-5, rollingMomentCoefficient=1e-6,
             rotorVelocitySlowdownSim=10, motorType="velocity")
 

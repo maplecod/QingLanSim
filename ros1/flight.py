@@ -29,8 +29,8 @@ def _layout(root, kind):
     return build, models, sdf
 
 
-def px4_runtime(root, kind, env):
-    """返回启动命令、独立工作目录和环境。gzserver 也需要使用返回的环境。"""
+def px4_environment(root, kind, env):
+    """校验 Classic 构建并为 gzserver 和 PX4 准备相同的插件环境。"""
     build, models, _ = _layout(root, kind)
     binary = build / "bin/px4"
     if not binary.is_file() or not os.access(str(binary), os.X_OK):
@@ -55,10 +55,15 @@ def px4_runtime(root, kind, env):
                       ("LD_LIBRARY_PATH", plugin)):
         entries = [str(path)] + settings.get(key, "").split(os.pathsep)
         settings[key] = os.pathsep.join(dict.fromkeys(filter(None, entries)))
-    # PX4 会在当前工作目录建立 etc 链接并保存参数。两个机型不可共用参数文件。
-    work = build / "qinglan_sitl" / AIRFRAMES[kind]
-    work.mkdir(parents=True, exist_ok=True)
-    return [str(binary), str(etc), "-s", "etc/init.d-posix/rcS", "-i", "0", "-d"], work, settings
+    return binary, settings
+
+
+def px4_runtime(root, kind, env, folder):
+    """在场景目录中准备参数和启动脚本，不向外部 PX4 工程写入文件。"""
+    from fleet.flight_limits import sitl_command
+    binary, settings = px4_environment(root, kind, env)
+    command, work = sitl_command(binary, kind, folder, classic=True)
+    return command, work, settings
 
 
 def _surface(link, joint):

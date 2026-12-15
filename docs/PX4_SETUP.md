@@ -71,6 +71,8 @@ ros2 interface show px4_msgs/msg/VehicleLocalPosition
 
 环境脚本按已安装组件设置 `PX4_HOME`、`PX4_AGENT_PREFIX`、`PX4_MSGS_PREFIX` 和 Agent 搜索路径，并加载对应的 colcon 环境。若找不到 `px4-gz_bridge`，先确认构建时已安装 Harmonic 开发库。仅存在 PX4 主程序无法保证 Gazebo 模块已编入。
 
+本工程的 [SITL 启动逻辑](../fleet/flight_limits.py) 还会读取构建目录的 `etc/init.d-posix/rcS`，生成本次仿真独立的启动脚本。若该启动脚本缺少唯一的 `rc.vehicle_setup` 调用，需核对所用 PX4 版本。安装助手只准备组件，启动时的参数检查与速度验收见[运动约束说明](MOTION.md)。
+
 下例选固定翼，把两处 `plane` 换成 `quad` 可检查四旋翼。两个终端都先加载相同的系统 ROS 和上面生成的环境。仿真域 42、实机域 0 仅为示例，工具不自动分配域。
 
 ```bash

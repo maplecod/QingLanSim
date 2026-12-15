@@ -8071,6 +8071,7 @@
           <limit>
             <lower>-0.6</lower>
             <upper>0.6</upper>
+            <velocity>1.5</velocity>
           </limit>
           <dynamics>
             <damping>0.065</damping>
@@ -8675,6 +8676,7 @@
           <limit>
             <lower>-1e+16</lower>
             <upper>1e+16</upper>
+            <velocity>220.0</velocity>
           </limit>
           <dynamics>
             <damping>0.012</damping>
@@ -8732,6 +8734,7 @@
           <limit>
             <lower>-0.6</lower>
             <upper>0.6</upper>
+            <velocity>1.5</velocity>
           </limit>
           <dynamics>
             <damping>0.065</damping>
@@ -9336,6 +9339,7 @@
           <limit>
             <lower>-1e+16</lower>
             <upper>1e+16</upper>
+            <velocity>220.0</velocity>
           </limit>
           <dynamics>
             <damping>0.012</damping>
@@ -9940,6 +9944,7 @@
           <limit>
             <lower>-1e+16</lower>
             <upper>1e+16</upper>
+            <velocity>220.0</velocity>
           </limit>
           <dynamics>
             <damping>0.012</damping>
@@ -10544,6 +10549,7 @@
           <limit>
             <lower>-1e+16</lower>
             <upper>1e+16</upper>
+            <velocity>220.0</velocity>
           </limit>
           <dynamics>
             <damping>0.012</damping>

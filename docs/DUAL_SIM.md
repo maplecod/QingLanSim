@@ -154,6 +154,8 @@ python3 tools/keyboard.py car --speed 0.6 --radius 3
 
 ## 5　PX4 机体在 Isaac Sim 中同步
 
+四车在两个后端都按车型配置限制前进、倒车、加减速和转向。飞行器的速度约束由 Gazebo 一侧启动的 PX4 SITL 处理。四旋翼水平速度上限为 20 m/s，固定翼校准空速上限为 60 m/s。Isaac Sim 只接收飞机位姿并生成观测，不能仅凭镜像轨迹推断固定翼空速。详见[运动参数和验证方法](MOTION.md)。
+
 同一主机上按 A、B、C 顺序启动，三个终端都进入工程根目录。A 运行 Gazebo 和 PX4，B 通过本机 UDP 转发位姿，C 运行 Isaac Sim 并发布 ROS 2 数据。下面以四旋翼为例。先按 [PX4 安装指南](PX4_SETUP.md) 准备 SITL、Agent 和 `px4_msgs`。只做镜像且已经编译 PX4 时，可使用原有 `PX4_HOME`，省略下方 PX4 环境脚本和 `--dds`。
 
 ### 终端 A · 飞行动力学和飞控

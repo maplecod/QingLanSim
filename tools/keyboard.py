@@ -2,23 +2,34 @@
 """四款地面车辆仿真遥控器。单个按键同时表达前后与转向，支持终端自动重复。"""
 import argparse
 import math
+from pathlib import Path
 import sys
 import time
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.dont_write_bytecode = True
+
+from fleet import motion, profiles
 
 # 车辆横摆角速度为车速与曲率的乘积，倒车时左右方向相应改变。
 KEYS = {'q':(1,1), 'w':(1,0), 'e':(1,-1), 'a':(-1,1), 's':(-1,0), 'd':(-1,-1)}
 
 
-def velocity(key, vehicle, speed, radius):
-    if vehicle == 'rover' and key in ('j','l'):
-        return 0., .6 if key=='j' else -.6
-    direction,side=KEYS.get(key,(0,0))
-    return direction*speed,direction*speed*side/radius
+def velocity(key, vehicle, speed, radius, limits=None):
+    limits = limits or motion.load(vehicle)
+    if vehicle == 'rover' and key in ('j', 'l'):
+        return 0., min(.6, limits.max_yaw(0.)) * (1 if key == 'j' else -1)
+    direction, side = KEYS.get(key, (0, 0))
+    p = limits.params
+    v = max(-p['max_reverse'], min(p['max_linear'], direction * speed))
+    return v, direction * side * min(abs(v) / radius, limits.max_yaw(v))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('vehicle', choices=('car','rover','sedan','offroad'), nargs='?', default='car')
+    parser.add_argument('vehicle', choices=motion.WHEELED, nargs='?', default='car')
+    parser.add_argument('--config', type=Path, help='与启动器一致的车辆 TOML')
     parser.add_argument('--speed', type=float, default=.8, help='速度绝对值 m/s')
     parser.add_argument('--radius', type=float, default=None, help='转弯半径 m，轿车和越野车默认 8，其他默认 3')
     parser.add_argument('--ros1', action='store_true', help='使用 ROS Noetic 原生 rospy')
@@ -26,10 +37,14 @@ def main():
     if not sys.stdin.isatty() or sys.platform != 'linux':
         parser.error('请在 Ubuntu 交互终端运行')
     if args.radius is None:
-        args.radius=8. if args.vehicle in ('sedan','offroad') else 3.
-    limit,minimum={'rover':(1.5,.3),'car':(3.,1.38),'sedan':(15.,5.2),'offroad':(10.,5.)}[args.vehicle]
-    if not (.01 <= args.speed <= limit and math.isfinite(args.radius) and args.radius >= minimum):
-        parser.error(f'速度范围 0.01～{limit} m/s，半径至少为 {minimum} m')
+        args.radius = 8. if args.vehicle in profiles.ROAD else 3.
+    try:
+        limits = motion.load(args.vehicle, args.config)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    limit = limits.params['max_linear']
+    if not (.01 <= args.speed <= limit and math.isfinite(args.radius) and args.radius > 0):
+        parser.error(f'速度范围 0.01～{limit:g} m/s，目标半径必须为正数')
     import select
     import termios
     import tty
@@ -54,7 +69,11 @@ def main():
         running = rclpy.ok
     fd = sys.stdin.fileno()
     saved = termios.tcgetattr(fd)
-    print({'rover':'差速车','car':'四轮巡检车','sedan':'轿车','offroad':'越野车'}[args.vehicle], topic)
+    print({'rover':'差速车','car':'四轮巡检车','sedan':'轿车','offroad':'越野车'}.get(args.vehicle, args.vehicle), topic)
+    v, w = velocity('q', args.vehicle, args.speed, args.radius, limits)
+    radius = f'{v/w:.2f} m' if w else '只能直行'
+    braking = v*v/(2*limits.params['max_deceleration'])
+    print(f'前进 {v:g} m/s，转弯时的稳态半径 {radius}，理想制动距离 {braking:.1f} m，未计延迟和打滑。')
     if args.vehicle=='rover':print('J / L  原地左转、原地右转')
     print('Q / W / E  左转前进、直行、右转前进')
     print('A / S / D  左打方向倒车、直退、右打方向倒车')
@@ -69,7 +88,7 @@ def main():
                 if key in ('x','\x1b',''):
                     break
                 last = t
-                command.linear.x,command.angular.z=velocity(key,args.vehicle,args.speed,args.radius)
+                command.linear.x,command.angular.z=velocity(key,args.vehicle,args.speed,args.radius,limits)
             if t-last > .30:
                 command = Twist()
             pub.publish(command)

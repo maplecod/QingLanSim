@@ -8193,7 +8193,7 @@
             <lower>-1e+16</lower>
             <upper>1e+16</upper>
             <effort>1900.0</effort>
-            <velocity>50.0</velocity>
+            <velocity>80.0</velocity>
           </limit>
           <dynamics>
             <damping>0.06</damping>
@@ -9462,7 +9462,7 @@
             <lower>-1e+16</lower>
             <upper>1e+16</upper>
             <effort>1900.0</effort>
-            <velocity>50.0</velocity>
+            <velocity>80.0</velocity>
           </limit>
           <dynamics>
             <damping>0.06</damping>
@@ -10686,7 +10686,7 @@
             <lower>-1e+16</lower>
             <upper>1e+16</upper>
             <effort>1900.0</effort>
-            <velocity>50.0</velocity>
+            <velocity>80.0</velocity>
           </limit>
           <dynamics>
             <damping>0.06</damping>
@@ -11910,7 +11910,7 @@
             <lower>-1e+16</lower>
             <upper>1e+16</upper>
             <effort>1900.0</effort>
-            <velocity>50.0</velocity>
+            <velocity>80.0</velocity>
           </limit>
           <dynamics>
             <damping>0.06</damping>
@@ -11921,16 +11921,16 @@
         <joint_name>steer_left</joint_name>
         <topic>/offroad/actuator/steer_left</topic>
         <use_velocity_commands>true</use_velocity_commands>
-        <cmd_min>-1.5</cmd_min>
-        <cmd_max>1.5</cmd_max>
+        <cmd_min>-0.95</cmd_min>
+        <cmd_max>0.95</cmd_max>
         <initial_position>0.0</initial_position>
       </plugin>
       <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
         <joint_name>steer_right</joint_name>
         <topic>/offroad/actuator/steer_right</topic>
         <use_velocity_commands>true</use_velocity_commands>
-        <cmd_min>-1.5</cmd_min>
-        <cmd_max>1.5</cmd_max>
+        <cmd_min>-0.95</cmd_min>
+        <cmd_max>0.95</cmd_max>
         <initial_position>0.0</initial_position>
       </plugin>
       <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">

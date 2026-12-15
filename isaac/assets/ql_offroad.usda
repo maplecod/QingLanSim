@@ -10000,7 +10000,7 @@ def Xform "ql_offroad"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
-            float physxJoint:maxJointVelocity = 2864.78897565
+            float physxJoint:maxJointVelocity = 4583.66236105
         }
         def PhysicsRevoluteJoint "steer_right" (
             prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
@@ -10038,7 +10038,7 @@ def Xform "ql_offroad"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
-            float physxJoint:maxJointVelocity = 2864.78897565
+            float physxJoint:maxJointVelocity = 4583.66236105
         }
         def PhysicsRevoluteJoint "wheel_rl" (
             prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
@@ -10052,7 +10052,7 @@ def Xform "ql_offroad"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
-            float physxJoint:maxJointVelocity = 2864.78897565
+            float physxJoint:maxJointVelocity = 4583.66236105
             uniform token drive:angular:physics:type = "force"
             float drive:angular:physics:stiffness = 0
             float drive:angular:physics:damping = 16.5806278939
@@ -10074,7 +10074,7 @@ def Xform "ql_offroad"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
-            float physxJoint:maxJointVelocity = 2864.78897565
+            float physxJoint:maxJointVelocity = 4583.66236105
             uniform token drive:angular:physics:type = "force"
             float drive:angular:physics:stiffness = 0
             float drive:angular:physics:damping = 16.5806278939

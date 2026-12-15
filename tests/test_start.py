@@ -15,6 +15,9 @@ class TestStart(unittest.TestCase):
         opt = SimpleNamespace(kind=kind,world=None,px4=Path(folder)/'px4',gazebo_only=False,
                               overview=False,config=None,spawn=None,generate_only=None,
                               headless=True,timeout=3,start=mode,ros=(mode=='check'))
+        startup = opt.px4 / 'build/px4_sitl_default/etc/init.d-posix/rcS'
+        startup.parent.mkdir(parents=True, exist_ok=True)
+        startup.write_text('. ${R}etc/init.d/rc.vehicle_setup\n', encoding='utf8')
         # 此处只模拟进程启动和结束，真实的 SDF 装配不做替代。
         gz, proc = Mock(), Mock()
         gz.poll.return_value = 0
@@ -62,6 +65,9 @@ class TestStart(unittest.TestCase):
                 self.assertEqual(len(calls),2)
                 self.assertEqual(calls[1].kwargs['env']['PX4_GZ_MODEL_NAME'],NAME[kind])
                 self.assertEqual(Path(calls[1].args[0][0]).name,'px4')
+                self.assertIn('rc.ql', calls[1].args[0])
+                rc = (calls[1].kwargs['cwd']/'rc.ql').read_text(encoding='utf8')
+                self.assertIn('MPC_XY_VEL_MAX 20' if kind == 'quad' else 'FW_AIRSPD_MAX 60', rc)
 
     def test_rover_and_empty_map(self):
         for k in ('rover','map','fleet'):

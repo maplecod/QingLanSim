@@ -5,12 +5,14 @@
 [vehicle]
 command_timeout = 0.50   # 按墙上时间检查速度指令超时
 odometry_timeout = 0.40  # 按墙上时间检查里程计中断
-max_linear = 3.0         # 后轴中心前进/倒车限幅 m/s
+max_linear = 30.0        # 后轴中心前进速度上限 m/s
+max_reverse = 3.0        # 倒车速度绝对值上限 m/s
 max_angular = 1.5        # 航向角速度指令上限 rad/s
+max_lateral_acceleration = 3.0 # 侧向加速度上限 m/s²，30 m/s 时转弯半径至少 300 m
 max_acceleration = 1.35  # 正常加速限制 m/s²
 max_deceleration = 2.20  # 正常减速限制 m/s²
 steer_rate = 0.85        # 前轮等效中心转角变化率 rad/s
-max_wheel_speed = 26.0   # 单后轮角速度上限 rad/s
+max_wheel_speed = 220.0  # 单后轮角速度上限 rad/s，30 m/s 直行需要约 206.90 rad/s
 speed_kp = 0.16          # 速度反馈比例系数
 speed_ki = 0.22          # 积分系数
 
@@ -67,13 +69,14 @@ azimuth_resolution_deg = 3.0
 elevation_resolution_deg = 5.0
 noise_std = 0.025
 min_snr_db = 8.0
-velocity_limit = 12.0
+velocity_limit = 65.0
 max_returns = 256
 seed = 41
 
 [[sensors]]
 kind = "mmwave"
 name = "radar_rear"
+velocity_limit = 65.0
 topic = "/car/radar/rear"
 enabled = true
 xyz = [-0.256, 0.0, 0.228]

@@ -88,8 +88,9 @@ def vehicle_model(kind,config=None):
         else:
             # 仅驱动执行关节，阿克曼几何与速度反馈由独立控制器处理。
             for joint in ('steer_left','steer_right'):
+                limit = float(m.findtext(f"joint[@name='{joint}']/axis/limit/velocity"))
                 plugin(m,'joint-position-controller','JointPositionController',joint_name=joint,
-                       topic=prefix+'/actuator/'+joint,use_velocity_commands='true',cmd_min=-1.5,cmd_max=1.5,initial_position=0.)
+                       topic=prefix+'/actuator/'+joint,use_velocity_commands='true',cmd_min=-limit,cmd_max=limit,initial_position=0.)
             for joint in ('wheel_rl','wheel_rr'):
                 plugin(m,'joint-controller','JointController',joint_name=joint,topic=prefix+'/actuator/'+joint,
                        use_force_commands='false',initial_velocity=0.)

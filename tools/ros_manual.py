@@ -2,6 +2,7 @@
 """从 ROS、PX4 分册与项目默认接口生成离线使用手册。"""
 from html import escape
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -11,13 +12,15 @@ if not __package__:
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(ROOT))
 
+from fleet import flight_limits, motion
 from qinglan_io.compat import manifest
 from qinglan_io.px4 import bindings
 from tools.ros_interfaces import ports_for
 
 DOCS = ROOT / "docs"
 SOURCES = {"ROS1.md": "ros1", "ROS2.md": "ros2", "ROS_DEVELOPMENT.md": "dev",
-           "PX4_IO.md": "px4", "PX4_SETUP.md": "setup", "PX4_MAVROS.md": "mavros"}
+           "PX4_IO.md": "px4", "PX4_SETUP.md": "setup", "PX4_MAVROS.md": "mavros",
+           "MOTION.md": "motion"}
 LABELS = {"rover": "双轮差速车", "car": "四轮巡检车", "sedan": "轿车", "offroad": "越野车",
           "humanoid": "人形机器人", "quadruped": "机器狗", "quad": "四旋翼", "plane": "固定翼"}
 TOKEN = re.compile(r"`([^`]+)`|(!?)\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*")
@@ -151,7 +154,33 @@ def build():
     return html.replace("{{topics}}", payload)
 
 
+GUIDE = ROOT / "青岚仿真指南.html"
+
+
+def guide_text():
+    """只更新内嵌参数。离线打开指南时不必启动 HTTP 服务或安装 Python。"""
+    data = flight_limits.load_limits()
+    for kind in motion.WHEELED:
+        car = motion.load(kind)
+        p = car.params
+        # 试算滑块每档 0.05 m/s，直接采样控制器的约束，避免另写一套 JS 运动学。
+        n = math.ceil(20 * max(p['max_linear'], p['max_reverse']))
+        data[kind] = dict(radius=car.radius, track=car.track, length=car.wheelbase,
+                          forward=p['max_linear'], reverse=p['max_reverse'],
+                          angular=p['max_angular'], brake=p['max_deceleration'],
+                          yaw=[round(car.max_yaw(i / 20), 9) for i in range(n + 1)])
+    payload = json.dumps(data, separators=(',', ':'), allow_nan=False).replace('<', r'\u003c')
+    source = GUIDE.read_text(encoding="utf8")
+    marker = '<script id="motionProfiles" type="application/json">'
+    if source.count(marker) != 1:
+        raise ValueError('指南缺少唯一的运动参数区')
+    before, rest = source.split(marker)
+    _, end = rest.split('</script>', 1)
+    return before + marker + payload + '</script>' + end
+
+
 if __name__ == "__main__":
     target = DOCS / "ROS_USAGE.html"
     target.write_bytes(build().encode("utf8"))
-    print("已更新", target.name)
+    GUIDE.write_bytes(guide_text().encode("utf8"))
+    print("已更新", target.name, GUIDE.name)

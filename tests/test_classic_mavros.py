@@ -45,6 +45,9 @@ class ClassicMavros(unittest.TestCase):
                     check.assert_not_called()
                 self.assertEqual(before, [(out/name).read_bytes() for name in ("sim.world", "coordinates.json")])
                 launch = ET.parse(str(out/"classic.launch"))
+                node = launch.find("node[@name='qinglan_px4']")
+                self.assertIn(str(out.resolve()), node.get("args"))
+                self.assertTrue((out/"flight_limits.json").is_file())
                 includes = [n for n in launch.findall("include")
                             if n.get("file") == "$(find mavros)/launch/px4.launch"]
                 self.assertEqual(len(includes), 1)

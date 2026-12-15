@@ -13,11 +13,13 @@ SPECS = {
     'sedan': dict(wheelbase=2.85, track=1.62, radius=.335, steer_limit=.60,
                   tire_width=.235, clearance=.156, mass=1640., wheel_mass=23.,
                   knuckle_mass=6., front=3.74, rear=-1.02, half_width=.935,
-                  wheel_effort=1300., wheel_speed=70., steer_effort=850., steer_rate=1.10),
+                  wheel_effort=1300., wheel_speed=100., steer_effort=850., steer_rate=1.10,
+                  max_reverse=15.),
     'offroad': dict(wheelbase=2.94, track=1.69, radius=.415, steer_limit=.64,
                     tire_width=.285, clearance=.277, mass=2380., wheel_mass=36.,
                     knuckle_mass=8., front=3.85, rear=-1.00, half_width=1.00,
-                    wheel_effort=1900., wheel_speed=50., steer_effort=1250., steer_rate=.95),
+                    wheel_effort=1900., wheel_speed=80., steer_effort=1250., steer_rate=.95,
+                    max_reverse=10.),
 }
 
 BLACK, RUBBER, TREAD = '101921', '171f26', '27313a'

@@ -9,7 +9,8 @@ try:
 except ImportError:  # Noetic 的系统 Python 3.8
     import tomli as tomllib
 import xml.etree.ElementTree as ET
-from .chassis import make_chassis, sensor_visual
+from .chassis import make_chassis, sensor_visual, RADIUS
+from .controller import DEFAULTS as MOTION_DEFAULTS, motion_config
 from .radar import DEFAULTS as RADAR, RadarModel
 
 DEFAULTS = {
@@ -20,7 +21,7 @@ DEFAULTS = {
     'depth': dict(rate=15, width=640, height=480, horizontal_fov_deg=86.,
                   min_range=.15, max_range=10.),
 }
-BODY = dict(name='qinglan_rover', command_timeout=.5, max_linear=1.5, max_angular=2.2)
+BODY = dict(name='qinglan_rover', **MOTION_DEFAULTS)
 ID=re.compile(r'[a-zA-Z][a-zA-Z0-9_]*')
 TOPIC=re.compile(r'(/[a-zA-Z_][a-zA-Z0-9_]*)+')
 def expect(flag,reason):
@@ -42,10 +43,11 @@ def validate(cfg):
     expect(isinstance(cfg,dict) and not set(cfg)-{'vehicle','sensors'},'只允许 [vehicle] 和 [[sensors]]')
     vehicle=cfg.get('vehicle',{})
     expect(isinstance(vehicle,dict) and not set(vehicle)-set(BODY),'vehicle 字段无法识别')
-    body={**BODY,**vehicle}
+    body=motion_config({'name':BODY['name'],**vehicle})
+    for key in ('max_linear', 'max_reverse'):
+        expect(body[key] <= RADIUS * body['max_wheel_speed'] + 1e-9,
+               f"{key} 直行不可达，max_wheel_speed 至少需要 {body[key]/RADIUS:.6f} rad/s")
     expect(isinstance(body['name'],str) and ID.fullmatch(body['name']),'非法车辆名称')
-    for key in ('command_timeout','max_linear','max_angular'):
-        expect(numeric(body[key]) and body[key]>0,'车辆参数必须为正数 '+key)
     sensors=cfg.get('sensors',[])
     expect(isinstance(sensors,list),'请用 [[sensors]] 定义列表')
     used={'base_link','odom','world','left_wheel','right_wheel','map'}
@@ -126,7 +128,7 @@ def add_sensor(link,s):
     return e
 
 def model(cfg):
-    m,link=make_chassis(cfg['vehicle']['name'])
+    m,link=make_chassis(cfg['vehicle']['name'],motion_config(cfg['vehicle']))
     for spec in cfg['sensors']: add_sensor(link,spec)
     return m
 

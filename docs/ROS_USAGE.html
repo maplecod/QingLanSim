@@ -155,7 +155,7 @@ dialog::backdrop{background:#0d253861}
 <body>
 <header><div class="top">
 <a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#006b60"/><path fill="none" stroke="#caf9e4" stroke-width="2.7" d="M7 24L15 11 22 22 26 16 31 24M9 28H26"/><circle cx="24" cy="9" r="2" fill="white"/></svg>青岚 <span>ROS 使用手册</span></a>
-<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#topics">话题查询</a></nav>
+<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#motion">运动约束</a><a href="#topics">话题查询</a></nav>
 <a class="button" href="../青岚仿真指南.html#start">仿真指南 ↗</a>
 </div></header>
 <div class="frame">
@@ -378,6 +378,7 @@ rostopic echo -n 1 /rover/camera/front/camera_info</code></pre>
 <pre data-lang="bash"><code># 停止前一条循环发布后，运行停车指令
 rostopic pub -1 /rover/cmd_vel geometry_msgs/Twist &#x27;{}&#x27;</code></pre>
 <p>双轮车把限幅速度送到差速轮。<code>car</code>、<code>sedan</code>、<code>offroad</code> 根据速度反馈和曲率分配前轮转角与后轮转速，不支持原地旋转。要求轿车以 1 m/s 左转，后轴中心参考半径 8 m 时，可令 <code>linear.x = 1.0</code>、<code>angular.z = 0.125</code>。将实测 <code>odom.twist.twist.linear.x</code>、<code>angular.z</code> 与目标对照，再核对 <code>map_pose</code> 轨迹。不要直接向 <code>/rover/drive</code> 或 <code>/car/actuator/*</code> 发指令。</p>
+<p>四车前进速度上限均为 30 m/s，倒车和正常加减速按车型设置。行驶时侧向加速度上限为 3 m/s²。更新底盘插件后请重新执行 <code>bash ros1/build.sh</code> 并加载工作区，避免继续使用旧关节限制。车型数值与制动距离见<a href="#motion">运动约束说明</a>。</p>
 <p>四款车默认指令中断 0.50 s 后目标清零，阿克曼车辆另有 0.40 s 的里程计超时，均使用单调时钟。停车距离受物理状态影响。算法如果只发布 <code>nav_msgs/Path</code>，还要用轨迹跟踪器将路径和当前位姿转换为周期性的 <code>Twist</code>。订阅时用消息的 <code>header.stamp</code> 对齐传感器，仿真复位后清空旧轨迹和同步队列。参见<a href="#dev">算法接入</a>。</p>
 <h3 id="ros1-17">足式机器人关节控制</h3>
 <p>使用 <code>humanoid</code> 或 <code>quadruped</code> 启动仿真。机器人不接收 <code>cmd_vel</code>。读取 <code>joint_states</code> 时通过 <code>name</code> 与 <code>position</code> 的对应关系取角度，避免依赖数组顺序。示例以人形为主。</p>
@@ -451,6 +452,7 @@ DONT_RUN=1 make -C &quot;$HOME/PX4-Autopilot&quot; px4_sitl_default gazebo-class
 <ul>
 <li><code>beside</code> 把四旋翼放在车旁，<code>pad</code> 放在车顶。<code>--no-px4</code> 可以只看被动物理、感知和车控，飞行器不会自主悬停。<code>check</code> 固定两机并禁用车控。</li>
 <li>飞行动力和控制通道基于本地 PX4 Classic 的 iris 或 plane，载荷、外形、碰撞与安装位姿来自青岚。与原 Harmonic 机型的质量和飞行响应可能不同。验收时单独确认舵面、转速、传感器、姿态和空速响应。</li>
+<li>本工程启动的 SITL 使用<a href="../config/flight.toml">独立仿真配置</a>。四旋翼水平速度上限 20 m/s，固定翼校准空速上限 60 m/s。启动脚本加载机型后再核对参数。已有 MAVROS 连接状态和参数回读都不能代替实际速度测量，Harmonic 的静推估算也不能直接套用到 Classic。</li>
 <li>Gazebo 与单机 SITL 实例 0 使用 TCP 4560。首次验证请在 QGroundControl 中检查心跳与传感器，保持未解锁。需要飞控话题时可用 <code>python3 run.py plane --ros1 --mavros</code>，通过独立的 UDP 链路连接飞控。已有外部 MAVROS 时省略 <code>--mavros</code>。启动器不会发飞行指令。详见 <a href="#mavros">MAVROS 安装、端口与实机复用</a>。</li>
 <li><code>python3 -m ros1.check plane</code> 和 <code>python3 -m ros1.check quad</code> 检查仿真位姿、时钟、动态 TF 及机载观测，不检查 MAVROS 或降落板识别结果。验收程序不接受 <code>dock</code> 参数。车机联合时按上文话题分开检查车辆、四旋翼和识别结果。飞控连接另看 <code>rostopic echo -n 1 /mavros/state</code> 中的 <code>connected</code>，再核对 <code>rostopic hz /mavros/local_position/pose</code>。</li>
 <li>只在仿真环境使用本指南。避免在同一 ROS Master 上同时接入实体车、实体飞控或重复的控制节点。</li>
@@ -685,7 +687,8 @@ python3 tools/keyboard.py offroad --speed 0.6 --radius 8</code></pre>
 <pre data-lang="bash"><code>ros2 topic pub --once /sedan/cmd_vel geometry_msgs/msg/Twist &#x27;{}&#x27;
 ros2 topic echo /sedan/odom --once --qos-reliability best_effort</code></pre>
 <ul>
-<li>跟踪器向 <code>/K/cmd_vel</code> 连续发布 <code>geometry_msgs/msg/Twist</code>，<code>linear.x</code> 为 m/s，<code>angular.z</code> 为偏航角速度 rad/s。阿克曼车取 <code>angular.z = linear.x × 曲率</code>，前轮转角由控制器计算。巡检车、轿车和越野车的最小转弯半径分别约为 1.38、5.16、4.96 m。</li>
+<li>跟踪器向 <code>/K/cmd_vel</code> 连续发布 <code>geometry_msgs/msg/Twist</code>，<code>linear.x</code> 为 m/s，<code>angular.z</code> 为偏航角速度 rad/s。阿克曼车取 <code>angular.z = linear.x × 曲率</code>，前轮转角由控制器计算。巡检车、轿车和越野车的低速几何最小转弯半径分别约为 1.38、5.16、4.96 m。</li>
+<li>四车前进速度上限均为 30 m/s。受 3 m/s² 侧向加速度约束，满速时等速转弯半径至少为 300 m。倒车、制动及轮速限制见<a href="#motion">运动约束说明</a>。</li>
 <li>四款车默认指令超时 0.50 s，三款阿克曼车还检查里程计是否超过 0.40 s 未更新。超时清零目标，停车距离受速度和物理接触影响。发布程序退出前应主动发零速。</li>
 <li>接入自己的算法时，先只读时钟、状态和传感器，确认坐标、单位和新鲜度，再让唯一的跟踪器发速度。<code>nav_msgs/msg/Path</code> 还需要跟踪器才能执行。底盘内部的 <code>/rover/drive</code> 与 <code>/K/actuator/*</code> 交由工程管理。参考<a href="#dev">算法接入</a>与<a href="../tools/planner_demo.py">闭环示例</a>。</li>
 </ul>
@@ -741,6 +744,7 @@ python3 tools/px4_io.py sim plane</code></pre>
 <li>若要让 SITL 与算法统一使用场景时钟，按 <a href="https://docs.px4.io/v1.16/en/ros2/user_guide">PX4 时间同步说明</a> 在仿真端关闭 <code>UXRCE_DDS_SYNCT</code>，并将仿真配置的 <code>sim.use_sim_time</code> 设为 <code>true</code>。此时检查器还会等待 <code>/clock</code>。实机保持 <code>real.use_sim_time=false</code>，按实际飞控设置核对域号。</li>
 </ul>
 <h3 id="ros2-28">四旋翼和固定翼分别看什么</h3>
+<p>飞行配置和启动参数复核见<a href="#motion">运动约束说明</a>。四旋翼关注水平速度，固定翼关注校准空速。后者需要另查空速来源及有效性，地速和地图真值都不能代替校准空速。</p>
 <p>四旋翼启动后，另一个系统 ROS 终端执行下方命令。检查上、下两组 <code>PointCloud2</code>、下视 <code>Image</code> 和 <code>CameraInfo</code>。点云不会自动接到飞控避障。</p>
 <pre data-lang="bash"><code>ros2 topic echo /quad/map_pose --once
 ros2 topic echo /quad/lidar/down/points --once --no-arr --qos-reliability best_effort
@@ -975,7 +979,7 @@ python3 tools/ros_interfaces.py plane --sensors --control</code></pre>
 <tr><td><code>sedan</code></td><td><code>/sedan/cmd_vel</code></td><td>阿克曼，最小转弯半径约 5.16 m</td><td><code>starter</code>，再试 <code>grade_08</code></td></tr>
 <tr><td><code>offroad</code></td><td><code>/offroad/cmd_vel</code></td><td>阿克曼，最小转弯半径约 4.96 m</td><td><code>starter</code>，再试 <code>gravel_1</code></td></tr>
 </tbody></table></div>
-<p>三款阿克曼车的参考点都在后轴中心地面投影。<code>linear.x</code> 为前向速度 v，单位 m/s。<code>angular.z</code> 为横摆角速度 ω，单位 rad/s。控制器需要 <code>ω = v × κ</code>，其中 κ 为有符号曲率。例如果车辆以 1 m/s 沿半径 8 m 的左弯前进，发送 1.0 与 0.125。转角、方向盘角和度数都不能直接作为 ω。</p>
+<p>三款阿克曼车的参考点都在后轴中心地面投影。表中的最小半径按低速转向几何计算。<code>linear.x</code> 为前向速度 v，单位 m/s。<code>angular.z</code> 为横摆角速度 ω，单位 rad/s。控制器需要 <code>ω = v × κ</code>，其中 κ 为有符号曲率。例如车辆以 1 m/s 沿半径 8 m 的左弯前进，发送 1.0 与 0.125。转角、方向盘角和度数都不能直接作为 ω。四车在 30 m/s 时按侧向加速度约束计算的半径至少为 300 m，跟踪器应在入弯前减速。参数和测试流程见<a href="#motion">运动约束说明</a>。</p>
 <h3 id="dev-12">先用现成工具验证闭环</h3>
 <p>退出原场景，在空旷的 <code>starter</code> 启动同一台虚拟车，确认没有键盘、其他跟踪器或实际硬件接入。下列 A、B 两列在不同终端运行，均先加载对应环境。先运行只读验收，成功后再运行试车命令。</p>
 <div class="scroll"><table><thead><tr><th>环境</th><th>终端 A</th><th>终端 B 只读验收</th><th>终端 B 短距离试车</th></tr></thead><tbody>
@@ -1058,6 +1062,7 @@ source &quot;$HOME/.local/share/qinglan/px4/$ROS_DISTRO/setup.bash&quot;
 export ROS_DOMAIN_ID=42
 python3 tools/px4_io.py sim plane -- python3 tools/px4_state.py</code></pre>
 <p><a href="../tools/px4_state.py">地速示例</a> 订阅原生 <code>VehicleLocalPosition</code>。当 <code>v_xy_valid</code> 有效且 <code>vx</code>、<code>vy</code> 均为有限数时，输出水平地速，按消息时间戳约每 0.5 秒打印一次。地速与空速含义不同。这个示例自身只订阅位置，前置检查仍会等待原生三路状态。</p>
+<p>本工程为独立 SITL 设置四旋翼水平速度上限 20 m/s 和固定翼校准空速上限 60 m/s。使用 <code>px4_io.py</code> 检查接口不会改写飞控参数。固定翼应另查有效的校准空速，不能用地速示例验收，详见<a href="#motion">运动约束说明</a>。</p>
 <p>换成自己的节点时先加载算法工作区，再把 <code>--</code> 后的内容改为实际节点命令，例如 <code>ros2 run my_package my_node</code>。节点要接受 ROS 2 的 <code>--ros-args</code>。工具不支持在 <code>--</code> 后直接传入 <code>ros2 launch</code>。使用 launch 文件时，把对应的 remappings 和时间参数配置到目标 Node。</p>
 <p><strong>Isaac Sim</strong> 保留 <a href="DUAL_SIM.md">Gazebo 飞行动力学和位姿同步</a>。由 Isaac Sim 发布载荷时，Gazebo 终端用 <code>python3 run.py plane --dds</code>，另启位姿同步和 Isaac Sim 的 <code>--ros</code>。避免两套仿真器同时发布同名图像或时钟。固定翼使用 <code>--payload</code> 还要按镜像说明单独桥接 <a href="../config/mirror_gimbal.yaml">云台关节反馈</a>。所有 ROS 2 进程应设置相同的仿真域号。</p>
 <h2 id="px4-2">2. 在实机运行同一节点</h2>
@@ -1164,6 +1169,7 @@ command -v MicroXRCEAgent
 ros2 pkg prefix px4_msgs
 ros2 interface show px4_msgs/msg/VehicleLocalPosition</code></pre>
 <p>环境脚本按已安装组件设置 <code>PX4_HOME</code>、<code>PX4_AGENT_PREFIX</code>、<code>PX4_MSGS_PREFIX</code> 和 Agent 搜索路径，并加载对应的 colcon 环境。若找不到 <code>px4-gz_bridge</code>，先确认构建时已安装 Harmonic 开发库。仅存在 PX4 主程序无法保证 Gazebo 模块已编入。</p>
+<p>本工程的 <a href="../fleet/flight_limits.py">SITL 启动逻辑</a> 还会读取构建目录的 <code>etc/init.d-posix/rcS</code>，生成本次仿真独立的启动脚本。若该启动脚本缺少唯一的 <code>rc.vehicle_setup</code> 调用，需核对所用 PX4 版本。安装助手只准备组件，启动时的参数检查与速度验收见<a href="#motion">运动约束说明</a>。</p>
 <p>下例选固定翼，把两处 <code>plane</code> 换成 <code>quad</code> 可检查四旋翼。两个终端都先加载相同的系统 ROS 和上面生成的环境。仿真域 42、实机域 0 仅为示例，工具不自动分配域。</p>
 <pre data-lang="bash"><code># 终端 A，启动单机仿真
 export ROS_DOMAIN_ID=42
@@ -1218,6 +1224,7 @@ python3 run.py quad --ros1 --mavros --px4 &quot;$HOME/PX4-Autopilot&quot; --fcu-
 <pre data-lang="bash"><code>python3 run.py quad --ros1 --mavros --px4 &quot;$HOME/PX4-Autopilot&quot; --generate-only output/noetic_quad
 grep -E &#x27;qinglan_px4|mavros|fcu_url|gcs_url&#x27; output/noetic_quad/classic.launch</code></pre>
 <p>应看到一个 <code>qinglan_px4</code> 节点和一处 MAVROS 的 <code>px4.launch</code> 引用。导出跳过 ROS 包检查，不会连接飞控。生成文件引用本机绝对路径，换目录后需要重新生成。实际心跳、估计状态及载荷同步均需在线验证。</p>
+<p>同目录的 <code>flight_limits.json</code> 记录仿真计划参数。运行时由独立 PX4 SITL 启动脚本加载并核对，MAVROS 只负责通信。Classic 使用外部机型的动力学，固定翼需单独核实校准空速，不能直接使用 Harmonic 的静态计算结果。详见<a href="#motion">运动约束说明</a>。</p>
 <h2 id="mavros-4">区分飞控估计、仿真真值与载荷</h2>
 <p>第二个终端加载相同工作区后，先看 <code>connected</code> 是否为 <code>true</code>，再看定位是否持续更新。心跳正常只能说明链路连通。定位话题还取决于 PX4 估计器、数据流和 MAVROS 插件配置。</p>
 <pre data-lang="bash"><code>rostopic info /mavros/state
@@ -1238,8 +1245,97 @@ rostopic hz /mavros/local_position/pose</code></pre>
 <p>在实机端加载算法工作区，复用相同的 ROS 1 节点。先确认 <code>rostopic type /mavros/state</code> 返回 <code>mavros_msgs/State</code>。若飞控话题带命名空间，可在算法启动文件中重映射。例如实际话题为 <code>/uav1/mavros/state</code> 时，在算法的 <code>&lt;node&gt;</code> 下加入 <code>&lt;remap from=&quot;/mavros/state&quot; to=&quot;/uav1/mavros/state&quot;/&gt;</code>，其余订阅按实际名称对应调整。</p>
 <p>MAVROS 的局部位姿通常按 ROS ENU 输出，避免重复按原始 PX4 NED 转换。实机没有仿真真值话题。相机和雷达仍由各自驱动发布，另行核对坐标系、时间戳、点云字段和外参。重映射只改变名称，若实机输出自定义消息，需由对应驱动或转换节点提供算法所需类型。</p>
 </section>
+<section id="motion" class="manual"><div class="crumb">05　/　运动约束<a href="MOTION.md">Markdown 原文 ↗</a></div>
+<h1>青岚仿真速度与运动约束</h1>
+<p>从工程根目录运行以下命令。<strong>四款车的前进速度指令上限为 30 m/s，四旋翼的水平速度设定值上限为 20 m/s，固定翼的校准空速设定值上限为 60 m/s。</strong> 人形机器人和机器狗沿用关节位置、速度及执行器限制。参数只作用于相应仿真入口，配置修改后重启仿真。</p>
+<div class="scroll"><table><thead><tr><th>机型</th><th>默认上限</th><th>转弯参考</th><th>配置</th></tr></thead><tbody>
+<tr><td>四轮巡检车 car</td><td>前进 30 m/s，倒车 3 m/s</td><td>满速半径 ≥ 300 m</td><td><a href="../config/car.toml">car.toml</a></td></tr>
+<tr><td>差速车 rover</td><td>前进 30 m/s，倒车 1.5 m/s</td><td>满速半径 ≥ 300 m，可在停车后原地转向</td><td><a href="../config/rover.toml">rover.toml</a></td></tr>
+<tr><td>轿车 sedan</td><td>前进 30 m/s，倒车 15 m/s</td><td>满速半径 ≥ 300 m</td><td><a href="../config/sedan.toml">sedan.toml</a></td></tr>
+<tr><td>越野车 offroad</td><td>前进 30 m/s，倒车 10 m/s</td><td>满速半径 ≥ 300 m</td><td><a href="../config/offroad.toml">offroad.toml</a></td></tr>
+<tr><td>四旋翼 quad</td><td>水平速度设定值 20 m/s</td><td>横向加速度 5 m/s² 时为 80 m</td><td><a href="../config/flight.toml">flight.toml</a></td></tr>
+<tr><td>固定翼 plane</td><td>校准空速设定值 60 m/s</td><td>近地、无风、真空速约 60 m/s、横滚 40° 时约 437.5 m</td><td><a href="../config/flight.toml">flight.toml</a></td></tr>
+<tr><td>人形机器人 humanoid</td><td>26 个关节分别限制</td><td>按关节目标验收</td><td><a href="EMBODIED.md">关节说明</a></td></tr>
+<tr><td>机器狗 quadruped</td><td>12 个关节分别限制</td><td>按关节目标验收</td><td><a href="EMBODIED.md">关节说明</a></td></tr>
+</tbody></table></div>
+<h2 id="motion-1">离线确认</h2>
+<p>从工程根目录运行。以下命令不连接飞控，不发布速度指令。</p>
+<pre data-lang="bash"><code>python3 tools/check_motion.py
+python3 tools/check_airframe.py
+python3 run.py plane --world config/motion_test.sdf --generate-only sim-output/plane</code></pre>
+<ol>
+<li><a href="../tools/check_motion.py">运动学检查</a> 调用车辆控制器，按 50 Hz 理想反馈检查超限请求、满速转弯、正常制动和轮速，另列出飞机的无风定高转弯估算。</li>
+<li><a href="../tools/check_airframe.py">飞行器静态检查</a> 从 Harmonic 运行时生成的 SDF 读取质量、等效升阻面、推进参数，从默认场景读取重力。以上两条命令均支持 <code>--json</code>。请查看数值与风险提示，脚本执行成功只说明完成了计算。</li>
+<li>第三条命令导出场景和 <code>flight_limits.json</code>。该文件记录本次计划参数及理想转弯估算。确认参数实际生效需要查看运行时 SITL 日志。</li>
+</ol>
+<h2 id="motion-2">四款车的速度和转向如何联动</h2>
+<p>跟踪器向 <code>/{机型}/cmd_vel</code> 发布 Twist。<code>linear.x</code> 是纵向速度 v，前进为正，倒车为负。<code>angular.z</code> 是横摆角速度 ω，逆时针为正。差速车以驱动轴中心为参考点，三款阿克曼车以后轴中心为参考点。控制器按车型读取 <code>[vehicle]</code>，处理换向、加减速和转向约束，再分配关节目标。验收时从 <code>/{机型}/odom</code> 读取速度反馈，并用 <code>/{机型}/map_pose</code> 对照实际轨迹。</p>
+<div class="scroll"><table><thead><tr><th>车型</th><th>轮半径 m</th><th>30 m/s 直行轮速 rad/s</th><th>轮速上限 rad/s</th><th>横摆角速度上限 rad/s</th><th>低速几何最小半径</th></tr></thead><tbody>
+<tr><td>car</td><td>0.145</td><td>206.90</td><td>220</td><td>1.5</td><td>1.38 m</td></tr>
+<tr><td>rover</td><td>0.110</td><td>272.73</td><td>280</td><td>2.2</td><td>停车后可原地转向</td></tr>
+<tr><td>sedan</td><td>0.335</td><td>89.55</td><td>100</td><td>1.0</td><td>5.16 m</td></tr>
+<tr><td>offroad</td><td>0.415</td><td>72.29</td><td>80</td><td>1.0</td><td>4.96 m</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>先算弯道速度。</strong> 行驶时按 <code>a_lat = |vω| = v²/R</code> 估算侧向加速度，默认上限为 3 m/s²。30 m/s 时满足该约束的最大横摆角速度约为 0.10 rad/s。半径 30 m 时侧向限速约为 9.49 m/s。若规划器在高速下请求急转，控制器会限制曲率，车辆可能偏离原路径。应在入弯前预留减速距离。</li>
+<li><strong>再核对轮速。</strong> TOML 中前进与倒车上限都不能超过轮半径乘以轮速上限，否则启动时提示直行不可达。 设轮距为 B、轮半径为 r，左右驱动轮角速度分别为 <code>(v − Bω/2)/r</code> 和 <code>(v + Bω/2)/r</code>。阿克曼车还约束前轮机械角、转向速率和外前轮滚动速度。详情见<a href="../fleet/controller.py">阿克曼控制器</a>和<a href="../qinglan_rover/controller.py">差速控制器</a>。</li>
+<li><strong>区分正常停车与失效处理。</strong> 正常加减速按仿真时间限制，换向先经过零速。默认速度指令超时 0.50 秒，阿克曼车另有 0.40 秒里程计超时。看门狗使用单调墙钟。超时清零控制目标，物理车体仍需时间停稳。</li>
+<li><strong>核对自定义配置。</strong> 旧配置如显式写了原限速，应核对 <code>max_linear</code>、<code>max_reverse</code>、<code>max_angular</code>、<code>max_acceleration</code>、<code>max_deceleration</code>、<code>max_lateral_acceleration</code>、<code>max_wheel_speed</code>。倒车上限填正数。差速车的 <a href="../config/multi.toml">multi.toml</a>、<a href="../config/rover32.toml">32 线配置</a> 和<a href="../config/dual16.toml">双 16 线配置</a> 使用相同运动约束。</li>
+<li><strong>核对毫米波关联。</strong> 四车原配毫米波的 <code>velocity_limit</code> 显式设为 65 m/s。若两车各以 30 m/s 迎面驶来，径向相对速度可达 60 m/s。该字段只限定相邻帧候选距离差，不能增加探测距离，也不保证多目标时匹配唯一。无法唯一关联时速度可能为 NaN。</li>
+</ul>
+<div class="scroll"><table><thead><tr><th>平台</th><th>加速 / 减速 (m/s²)</th><th>0 到 30 m/s</th><th>加速距离</th><th>30 到 0 m/s 正常制动距离</th></tr></thead><tbody>
+<tr><td>car</td><td>1.35 / 2.20</td><td>22.22 s</td><td>333.3 m</td><td>204.5 m</td></tr>
+<tr><td>rover</td><td>1.50 / 2.50</td><td>20.00 s</td><td>300.0 m</td><td>180.0 m</td></tr>
+<tr><td>sedan</td><td>2.00 / 4.00</td><td>15.00 s</td><td>225.0 m</td><td>112.5 m</td></tr>
+<tr><td>offroad</td><td>1.80 / 4.00</td><td>16.67 s</td><td>250.0 m</td><td>112.5 m</td></tr>
+</tbody></table></div>
+<p>表中时间和距离按匀加减速公式 <code>t = v/a</code>、<code>s = v²/(2a)</code> 计算。额外延迟 τ 还会增加约 <code>vτ</code> 的反应距离。30 m/s 相当于 108 km/h，现有近距感知量程不足以覆盖满速制动。普通地图和避障试验请根据可见距离另选车速。<a href="../tools/planner_demo.py">短程直线示例</a> 的速度范围仍为 0.1～0.5 m/s。</p>
+<p>使用<a href="../tools/keyboard.py">键盘工具</a>时，<code>--speed</code> 默认为 0.8 m/s。<code>--radius</code> 是请求半径，车速较高时会受横摆和侧向加速度限制。启动器和键盘工具应加载同一份自定义配置。例如在两个 ROS 2 终端分别运行下列两行，ROS 1 用户在两条命令末尾都加 <code>--ros1</code>。</p>
+<pre data-lang="bash"><code>python3 run.py rover --world starter --config config/multi.toml
+python3 tools/keyboard.py rover --config config/multi.toml --speed 0.3 --radius 1</code></pre>
+<h2 id="motion-3">飞行器与 PX4 SITL</h2>
+<p><a href="../fleet/flight_limits.py">启动配置代码</a> 读取 <a href="../config/flight.toml">flight.toml</a>，在独立仿真目录中生成启动脚本副本 <code>rc.ql</code>。机型默认值加载后、控制模块启动前设置本次参数，随后用 <code>param compare</code> 复核。启动日志应出现 <code>Qinglan SITL checked</code>。若启动脚本没有唯一的 <code>rc.vehicle_setup</code> 入口、巡航等既有设置与上限冲突或回读不一致，检查本机 PX4 版本及机型配置。启动器不改原 PX4 源码、ROMFS 或实机参数。</p>
+<div class="scroll"><table><thead><tr><th>环境</th><th>仿真入口与状态来源</th></tr></thead><tbody>
+<tr><td>ROS 2 Humble / Jazzy</td><td><a href="#setup">安装助手</a> 准备兼容的 SITL。Harmonic 飞行场景用 <code>--ros</code> 开启载荷和位姿桥接，另加 <code>--dds</code> 启动本次 Agent。已有 Agent 时省略 <code>--dds</code></td></tr>
+<tr><td>ROS 1 Noetic</td><td><a href="#ros1">Classic 11</a> 使用单独构建的 PX4 Classic 模型，飞控话题可用 <a href="#mavros">MAVROS</a>。已有 MAVROS 时省略 <code>--mavros</code></td></tr>
+<tr><td>Isaac Sim 5.1</td><td>飞机通过<a href="DUAL_SIM.md">飞行镜像</a>接收 Gazebo 与 PX4 计算的位姿。由 Isaac 发布载荷时，Gazebo 飞机端省略 <code>--ros</code>，避免重复发布</td></tr>
+</tbody></table></div>
+<p>只有实际运行 SITL 的飞行场景才会加载上述参数，动态 <code>dock</code> 按四旋翼处理。<code>--gazebo-only</code>、Classic 的 <code>--no-px4</code>、静态验码和展示模式均不运行飞控。仿真和实机共用算法时按<a href="#px4">飞控接口指南</a>分开配置数据源，<code>sim</code> 和 <code>real</code> 不负责写入飞行参数。</p>
+<div class="scroll"><table><thead><tr><th>机型</th><th>PX4 参数</th><th>数值与含义</th></tr></thead><tbody>
+<tr><td>四旋翼</td><td><code>MPC_XY_VEL_MAX</code></td><td>20 m/s，速度控制模式的水平速度设定上限</td></tr>
+<tr><td>四旋翼</td><td><code>MPC_ACC_HOR_MAX</code> / <code>MPC_TILTMAX_AIR</code></td><td>5 m/s² 和 45°，实际加速度还受模式和可用推力约束</td></tr>
+<tr><td>四旋翼</td><td><code>MPC_XY_VEL_ALL</code> / <code>SYS_VEHICLE_RESP</code></td><td>−10 和 −0.4，使用独立参数，保留原有手动、任务巡航和垂直速度设置</td></tr>
+<tr><td>固定翼</td><td><code>FW_AIRSPD_MAX</code></td><td>60 m/s，校准空速 CAS，保留机型原来的失速、最小及巡航空速</td></tr>
+<tr><td>固定翼</td><td><code>FW_R_LIM</code></td><td>40°，适用于相应的定高类模式</td></tr>
+</tbody></table></div>
+<p>飞行器的上限不自动改变任务速度，且不保证物理上一定能达到或绝不超速。四旋翼以 R = v²/a 估算，不能同时把全部水平加速度用于转弯和提速。定高协调固定翼转弯以 R = V²/(g tan φ) 估算，其中 V 为真空速。高空及有风条件需按真空速和风场重新计算，地面轨迹会变化。40° 横滚时载荷因子约 1.31，失速速度相对平飞提高约 14%。</p>
+<p>Harmonic 四旋翼保留原动力模型。按 20 m/s 和 5 m/s² 横向加速度估算，仅计旋翼平移阻力时，推力需求上界约 29.17 N，倾角上界约 43.51°。模型理想静推合计 34.19 N。该估算未计机身阻力和执行器分配损失。</p>
+<p>Harmonic 固定翼保持插件原转速上限，理想静推由 12 N 改为 18 N。在近地、无风、舵面中立且忽略俯仰力矩配平的一阶估算中，60 m/s 平飞所需阻力补偿约 13.36 N，40° 横滚时约 14.51 N。静态估算不覆盖螺旋桨前进比、飞控饱和、气动配平或风。Classic 的动力模型来自本地 PX4，需另验。</p>
+<h2 id="motion-4">独立场地与实测验收</h2>
+<p>随包提供 <a href="../config/motion_test.sdf">Gazebo Harmonic 空场</a>，平面 2400 × 1800 m、纵向标记间距 100 m。场地使用独立局部原点，传入完整相对路径，用 <code>--spawn</code> 指定局部位置。下面的命令从已加载 <a href="#ros2">ROS 2 环境</a>的终端运行，每次选择一个机型。飞行示例需已加载 PX4 环境，外部 Agent 已启动时去掉 <code>--dds</code>。仿真域 42 为示例，不连接实机。启动器不会自动驾驶、解锁或起飞。</p>
+<pre data-lang="bash"><code>export ROS_DOMAIN_ID=42
+python3 run.py car --world config/motion_test.sdf --spawn -800 0 0.015 0
+python3 run.py rover --world config/motion_test.sdf --spawn -800 0 0.015 0
+python3 run.py sedan --world config/motion_test.sdf --spawn -800 0 0.015 0
+python3 run.py offroad --world config/motion_test.sdf --spawn -800 0 0.015 0
+python3 run.py quad --world config/motion_test.sdf --ros --dds
+python3 run.py plane --world config/motion_test.sdf --ros --dds</code></pre>
+<ol>
+<li>先确认车型、场景和独立仿真域。以低速检查方向、制动和反馈，再分段验收速度。记录请求值、实际速度、角速度与时间戳。不要在小场地执行满速试验。</li>
+<li>车辆查看 <code>/car/odom</code>、<code>/rover/odom</code>、<code>/sedan/odom</code> 或 <code>/offroad/odom</code>，对照真值轨迹检查打滑、稳态速度与侧向加速度。若原生仿真出现打滑或转向滞后，请降低场景速度并核对接触参数。</li>
+<li>四旋翼使用有效的 <a href="https://docs.px4.io/v1.16/en/msg_docs/VehicleLocalPosition">VehicleLocalPosition</a> 水平分量计算 <code>hypot(vx, vy)</code>。固定翼从仿真飞控日志核对 <a href="https://docs.px4.io/v1.16/en/msg_docs/AirspeedValidated">AirspeedValidated</a> 的 <code>calibrated_airspeed_m_s</code> 及数据源有效性，同时检查高度、推力余量和持续速度误差。<a href="../tools/px4_state.py">地速示例</a> 不能用于验收固定翼校准空速。离线计算仍需配合 PX4 和 Gazebo 动态试验。</li>
+</ol>
+<h2 id="motion-5">后续增加模型</h2>
+<ol>
+<li><strong>先确定模型类型。</strong> 复用现有阿克曼结构的新车，在 <a href="../fleet/road.py">fleet/road.py</a> 的 <code>SPECS</code> 登记独立车型名和机械参数，核对 <a href="../fleet/profiles.py">fleet/profiles.py</a> 的车型分组，新增对应的 <code>config/&lt;车型名&gt;.toml</code>。几何和关节限值来自模型，速度、加减速和传感器配置由 TOML 提供。使用新的转向或驱动形式时，还要增加匹配的控制器和执行器分配。</li>
+<li><strong>接通模型和约束。</strong> 将轮式车型接入 <a href="../fleet/motion.py">fleet/motion.py</a> 的统一运动参数入口。新飞机需在 <a href="../fleet/flight_limits.py">fleet/flight_limits.py</a> 的 <code>FIELDS</code> 登记字段、范围、PX4 参数映射和适用的机动公式，同时更新飞行 TOML。所有新机型都要核对 <a href="../fleet/assemble.py">fleet/assemble.py</a> 的机型、出生点和场景装配。飞机还要核对 SITL 机型编号、执行器和仿真传感器。</li>
+<li><strong>逐端接入。</strong> 检查启动器、坐标与话题清单、相关 ROS 1 / ROS 2 桥接和 Isaac Sim 适配。更新键盘控制、预览、手册及显式列举车型的检查工具。只增加一个配置文件无法完成新机型接入。</li>
+<li><strong>补齐回归测试。</strong> 轮式车型至少覆盖正反向、换向、急转、轮速、超时和停车。飞机检查参数导出、独立启动目录和功率或推力约束。按需扩展检查工具，再用 Python 3.11 或更高版本执行 <code>python3 workspace.py build</code> 和 <code>python3 workspace.py check</code>。ROS 1 原生插件变化后按 <a href="#ros1">Noetic 手册</a>重新编译，最后在目标后端实测。</li>
+</ol>
+<p>参数依据见 <a href="https://docs.px4.io/v1.16/en/advanced_config/parameter_reference">PX4 v1.16 参数表</a>、<a href="https://docs.px4.io/v1.16/en/modules/modules_command">PX4 参数命令</a> 和 <a href="https://docs.px4.io/v1.16/en/config_fw/position_tuning_guide_fixedwing">固定翼调试指南</a>。</p>
+</section>
 <section id="topics">
-<div class="crumb">05　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
+<div class="crumb">06　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
 <h1>按机型查话题</h1>
 <p>方向从算法节点的角度读取。订阅仿真观测，发布控制目标。点击话题名即可复制。清单来自工程默认配置，实际连接请用下方命令确认。</p>
 <div class="filter">
@@ -1272,7 +1368,7 @@ rostopic hz /mavros/local_position/pose</code></pre>
 const $=id=>document.getElementById(id);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const ports=JSON.parse($('ports').textContent);
-const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',topics:'话题查询'};
+const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',motion:'运动约束',topics:'话题查询'};
 function el(tag,txt,cls){
  const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;
 }

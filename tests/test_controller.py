@@ -10,12 +10,13 @@ from fleet.bridge import interfaces
 
 class TestCar(unittest.TestCase):
     def test_straight(self):
-        self.assertEqual(distribute(RADIUS, 0., 26), Target(0, 0, 1, 1))
-        self.assertEqual(distribute(-RADIUS, 0., 26), Target(0, 0, -1, -1))
+        for direction in (-1., 1.):
+            self.assertEqual(distribute(direction * RADIUS, 0., BODY['max_wheel_speed']),
+                             Target(0, 0, direction, direction))
 
     def test_common_center(self):
         for k in (.05, .4, -.2, KMAX, -KMAX):
-            x = distribute(1., k, 26)
+            x = distribute(1., k, BODY['max_wheel_speed'])
             self.assertAlmostEqual(L/math.tan(x.steer_left)+TRACK/2, 1/k)
             self.assertAlmostEqual(L/math.tan(x.steer_right)-TRACK/2, 1/k)
             self.assertAlmostEqual((x.wheel_rr-x.wheel_rl)*RADIUS / TRACK, k)
@@ -24,9 +25,9 @@ class TestCar(unittest.TestCase):
     def test_turn_limits(self):
         for v in (-1e6, 1e6):
             for sign in (-1., 1.):
-                t = distribute(v, sign*30, 26)
+                t = distribute(v, sign*30, BODY['max_wheel_speed'])
                 self.assertAlmostEqual(max(abs(t.steer_left), abs(t.steer_right)), .58)
-                self.assertAlmostEqual(max(abs(t.wheel_rl), abs(t.wheel_rr)), 26)
+                self.assertAlmostEqual(max(abs(t.wheel_rl), abs(t.wheel_rr)), BODY['max_wheel_speed'])
                 self.assertAlmostEqual((t.wheel_rr-t.wheel_rl)/(t.wheel_rr+t.wheel_rl), sign*KMAX*TRACK/2)
         self.assertAlmostEqual(1/KMAX, 1.378954019, places=6)
 

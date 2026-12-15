@@ -6184,7 +6184,9 @@ def Xform "ql_car"
             custom string ql:controlMode = "position"
             custom string ql:topic = "/car/actuator/steer_left"
         }
-        def PhysicsRevoluteJoint "wheel_fl"
+        def PhysicsRevoluteJoint "wheel_fl" (
+            prepend apiSchemas = ["PhysxJointAPI"]
+        )
         {
             rel physics:body0 = </ql_car/knuckle_left>
             point3f physics:localPos0 = (0, 0, 0)
@@ -6194,6 +6196,7 @@ def Xform "ql_car"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
+            float physxJoint:maxJointVelocity = 12605.0714929
         }
         def PhysicsRevoluteJoint "steer_right" (
             prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
@@ -6219,7 +6222,9 @@ def Xform "ql_car"
             custom string ql:controlMode = "position"
             custom string ql:topic = "/car/actuator/steer_right"
         }
-        def PhysicsRevoluteJoint "wheel_fr"
+        def PhysicsRevoluteJoint "wheel_fr" (
+            prepend apiSchemas = ["PhysxJointAPI"]
+        )
         {
             rel physics:body0 = </ql_car/knuckle_right>
             point3f physics:localPos0 = (0, 0, 0)
@@ -6229,9 +6234,10 @@ def Xform "ql_car"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
+            float physxJoint:maxJointVelocity = 12605.0714929
         }
         def PhysicsRevoluteJoint "wheel_rl" (
-            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
         )
         {
             rel physics:body0 = </ql_car/base_link>
@@ -6242,6 +6248,7 @@ def Xform "ql_car"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
+            float physxJoint:maxJointVelocity = 12605.0714929
             uniform token drive:angular:physics:type = "force"
             float drive:angular:physics:stiffness = 0
             float drive:angular:physics:damping = 0.3
@@ -6252,7 +6259,7 @@ def Xform "ql_car"
             custom string ql:topic = "/car/actuator/wheel_rl"
         }
         def PhysicsRevoluteJoint "wheel_rr" (
-            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
         )
         {
             rel physics:body0 = </ql_car/base_link>
@@ -6263,6 +6270,7 @@ def Xform "ql_car"
             quatf physics:localRot1 = (1, 0, 0, 0)
             bool physics:collisionEnabled = false
             uniform token physics:axis = "Y"
+            float physxJoint:maxJointVelocity = 12605.0714929
             uniform token drive:angular:physics:type = "force"
             float drive:angular:physics:stiffness = 0
             float drive:angular:physics:damping = 0.3

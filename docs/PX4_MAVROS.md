@@ -60,6 +60,8 @@ grep -E 'qinglan_px4|mavros|fcu_url|gcs_url' output/noetic_quad/classic.launch
 
 应看到一个 `qinglan_px4` 节点和一处 MAVROS 的 `px4.launch` 引用。导出跳过 ROS 包检查，不会连接飞控。生成文件引用本机绝对路径，换目录后需要重新生成。实际心跳、估计状态及载荷同步均需在线验证。
 
+同目录的 `flight_limits.json` 记录仿真计划参数。运行时由独立 PX4 SITL 启动脚本加载并核对，MAVROS 只负责通信。Classic 使用外部机型的动力学，固定翼需单独核实校准空速，不能直接使用 Harmonic 的静态计算结果。详见[运动约束说明](MOTION.md)。
+
 ## 区分飞控估计、仿真真值与载荷
 
 第二个终端加载相同工作区后，先看 `connected` 是否为 `true`，再看定位是否持续更新。心跳正常只能说明链路连通。定位话题还取决于 PX4 估计器、数据流和 MAVROS 插件配置。

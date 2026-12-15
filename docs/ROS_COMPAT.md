@@ -121,6 +121,7 @@ python3 tools/ros_interfaces.py plane --sensors --control
 - **双轮差速车**由 [node.Command](../qinglan_rover/node.py) 读取 Twist，传给 `RoverController.command(v,w,wall)`。Gazebo 节点每 40 ms 获取一次限幅后的命令，发布内部 `/rover/drive` 给差速插件。Isaac 的 [Driver](../isaac/driving.py) 调用同一核心后换算左右轮角速度。
 - **四轮车**由 [drive_node](../fleet/drive_node.py) 将 Twist 和里程计交给阿克曼控制器，计算前轮转角和后轮角速度。Gazebo 使用 `/car/actuator/*`，Isaac 直接驱动关节。ROS 1 侧只控制 `/car/cmd_vel`，不跨版本回传执行器。
 - 四款车默认速度指令超时均为 0.50 s，三款阿克曼车另有 0.40 s 里程计超时。保护逻辑按单调时钟计算。网关不得定时重发缓存中的最后一条速度，也不得在断线重连时回放缓存。Twist 没有时间戳，应在入口限制队列和命令寿命。
+- 正常加减速按仿真时间计算，四款车的前进速度、倒车速度及转向约束见[运动参数和验证](MOTION.md)。旧规划器如只支持低速，可保留原来更低的速度上限。
 
 ### 两架飞机怎样执行
 

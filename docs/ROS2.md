@@ -272,7 +272,8 @@ ros2 topic pub --once /sedan/cmd_vel geometry_msgs/msg/Twist '{}'
 ros2 topic echo /sedan/odom --once --qos-reliability best_effort
 ```
 
-- 跟踪器向 `/K/cmd_vel` 连续发布 `geometry_msgs/msg/Twist`，`linear.x` 为 m/s，`angular.z` 为偏航角速度 rad/s。阿克曼车取 `angular.z = linear.x × 曲率`，前轮转角由控制器计算。巡检车、轿车和越野车的最小转弯半径分别约为 1.38、5.16、4.96 m。
+- 跟踪器向 `/K/cmd_vel` 连续发布 `geometry_msgs/msg/Twist`，`linear.x` 为 m/s，`angular.z` 为偏航角速度 rad/s。阿克曼车取 `angular.z = linear.x × 曲率`，前轮转角由控制器计算。巡检车、轿车和越野车的低速几何最小转弯半径分别约为 1.38、5.16、4.96 m。
+- 四车前进速度上限均为 30 m/s。受 3 m/s² 侧向加速度约束，满速时等速转弯半径至少为 300 m。倒车、制动及轮速限制见[运动约束说明](MOTION.md)。
 - 四款车默认指令超时 0.50 s，三款阿克曼车还检查里程计是否超过 0.40 s 未更新。超时清零目标，停车距离受速度和物理接触影响。发布程序退出前应主动发零速。
 - 接入自己的算法时，先只读时钟、状态和传感器，确认坐标、单位和新鲜度，再让唯一的跟踪器发速度。`nav_msgs/msg/Path` 还需要跟踪器才能执行。底盘内部的 `/rover/drive` 与 `/K/actuator/*` 交由工程管理。参考[算法接入](ROS_DEVELOPMENT.md)与[闭环示例](../tools/planner_demo.py)。
 
@@ -368,6 +369,8 @@ python3 tools/px4_io.py sim plane
 - 若要让 SITL 与算法统一使用场景时钟，按 [PX4 时间同步说明](https://docs.px4.io/v1.16/en/ros2/user_guide) 在仿真端关闭 `UXRCE_DDS_SYNCT`，并将仿真配置的 `sim.use_sim_time` 设为 `true`。此时检查器还会等待 `/clock`。实机保持 `real.use_sim_time=false`，按实际飞控设置核对域号。
 
 ### 四旋翼和固定翼分别看什么
+
+飞行配置和启动参数复核见[运动约束说明](MOTION.md)。四旋翼关注水平速度，固定翼关注校准空速。后者需要另查空速来源及有效性，地速和地图真值都不能代替校准空速。
 
 四旋翼启动后，另一个系统 ROS 终端执行下方命令。检查上、下两组 `PointCloud2`、下视 `Image` 和 `CameraInfo`。点云不会自动接到飞控避障。
 
