@@ -208,6 +208,7 @@ gz sim -r worlds/demo_plane.sdf
 | ROS 2 合并输出 | 同时间戳配对后发布 | `/car/lidar/top/scan` 为 LaserScan，`/car/lidar/top/points` 为 PointCloud2 |
 | 前后毫米波检测近似 | 2 × 12 Hz | `/car/radar/front/detections`、`/car/radar/rear/detections`，均为 PointCloud2，原始射线点云后缀为 `/raw` |
 | 前视 RGB-D | 1 × 15 Hz，640 × 480 | `/car/camera/front/` 下有 `image`、`depth_image`、`camera_info`、`points` |
+| 基座 IMU | 100 Hz | `/car/imu`，`sensor_msgs/msg/Imu`，坐标系 `base_link`。不通过 `[[sensors]]` 增删 |
 | 时间与坐标 | 仿真时间 | `/clock`、`/tf`、`/tf_static` |
 
 **激光雷达和车身的关系。** 左前雷达的车体系坐标为 (0.872, 0.331, 0.510) m，偏航 +45°。右后雷达为 (−0.152, −0.331, 0.510) m，偏航 −135°。两部的 90° 非扫描扇区均朝向车身，角度采样间距 0.5°，各自量程 0.12～30 m。默认水平扫描共 1,082 束，离线射线检查未发现车体、平台或停放的四旋翼遮挡。两部雷达能覆盖全部方位，但各自有最小量程，且离地 0.510 m 的单线扫描无法发现低于该面的矮障碍。可在图册中打开“雷达视野”。

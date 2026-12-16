@@ -214,6 +214,7 @@ def payload_checks(kind, timeout, config=None):
         jobs.extend((p.topic, p.ros2_type) for p in ports_for(kind, config)
                     if p.group in ("sensor", "raw", "joint"))
     elif kind == "car":
+        jobs.append(("/car/imu", "sensor_msgs/msg/Imu"))
         for head in ("front","rear","top"):
             jobs.append((f"/car/lidar/{head}/scan","sensor_msgs/msg/LaserScan"))
             jobs.append((f"/car/lidar/{head}/points","sensor_msgs/msg/PointCloud2"))

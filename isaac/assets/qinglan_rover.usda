@@ -1645,6 +1645,16 @@ def Xform "qinglan_rover"
             custom int2 ql:resolution = (640, 480)
             custom float ql:horizontalFov = 1.50098315672
         }
+        def Xform "body_imu"
+        {
+            double3 xformOp:translate = (0, 0, 0)
+            quatf xformOp:orient = (1, 0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            custom string ql:sensorType = "imu"
+            custom string ql:topic = "/rover/imu"
+            custom string ql:frameId = "base_link"
+            custom float ql:updateRate = 100
+        }
     }
     def Xform "left_wheel" (
         prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]

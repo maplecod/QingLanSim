@@ -179,7 +179,7 @@ class SensorSpecs(TestCase):
 
     @skipIf(np is None,'需要 NumPy')
     def test_cart_pipeline(self):
-        received = self._pipeline({'ql_car':self.models['ql_car']}, self.cfg)
+        received = self._pipeline({'ql_car':self.models['ql_car']}, self.cfg, (1.25, 1.27, 1.29))
         self.assertEqual(len(received['/car/lidar/top/scan']),1)
         self.assertEqual(len(received['/car/lidar/top/scan'][0].ranges),720)
         self.assertEqual(received['/car/lidar/top/points'][0].width,1082)
@@ -189,6 +189,10 @@ class SensorSpecs(TestCase):
         self.assertEqual(len(received['/car/camera/front/image'][0].data),18)
         self.assertEqual(len(received['/car/camera/front/points'][0].data),72)
         self.assertEqual(received['/car/camera/front/points'][0].header.frame_id,'camera_front_optical')
+        imu = received['/car/imu'][0]
+        self.assertEqual(imu.header.frame_id, 'base_link')
+        self.assertEqual(imu.header.stamp.nanosec, 270000000)
+        self.assertAlmostEqual(imu.linear_acceleration.z, 9.80665)
 
     @skipIf(np is None,'需要 NumPy')
     def test_rover_pipeline(self):
@@ -197,17 +201,22 @@ class SensorSpecs(TestCase):
                 cfg = configure.load_config(ROOT/'config'/filename)
                 model = configure.model(cfg)
                 models = {model.get('name'): model}
-                received = self._pipeline(models, cfg)
+                received = self._pipeline(models, cfg, (1.25, 1.27, 1.29))
                 # 时钟和里程计由主循环和底盘驱动另行提供。
                 _, rows = build.interfaces(cfg)
                 expected = {row['topic']:row['frame'] for row in rows
                             if row['topic'] not in ('/clock', '/rover/odom')}
                 self.assertEqual(set(received)-{'/tf', '/tf_static'}, set(expected))
                 for topic, frame in expected.items():
-                    self.assertEqual(len(received[topic]), 1, topic)
+                    self.assertGreaterEqual(len(received[topic]), 1, topic)
                     msg = received[topic][0]
                     self.assertEqual(msg.header.frame_id, frame)
-                    self.assertEqual((msg.header.stamp.sec,msg.header.stamp.nanosec), (1,250000000))
+                    if topic.endswith('/imu'):
+                        self.assertEqual(len(received[topic]), 1)
+                        self.assertEqual(msg.header.stamp.nanosec, 270000000)
+                        self.assertAlmostEqual(msg.linear_acceleration.z, 9.80665)
+                    else:
+                        self.assertEqual((msg.header.stamp.sec,msg.header.stamp.nanosec), (1,250000000))
                 self.assertFalse(received['/tf'])
                 tf = received['/tf_static'][0].transforms
                 self.assertEqual({item.child_frame_id for item in tf},

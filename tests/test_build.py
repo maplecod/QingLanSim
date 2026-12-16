@@ -23,7 +23,8 @@ DEFAULT=load_config(CF)
 class ConfigTest(unittest.TestCase):
     def test_default_topic_map(self):
         b,out=interfaces(DEFAULT)
-        self.assertEqual((len(b),len(out)),(11,12))
+        self.assertEqual((len(b),len(out)),(12,13))
+        self.assertIn('/rover/imu',[o['topic'] for o in out])
         alltopics=[o['topic'] for o in out]
         self.assertTrue(set(TARGETS)<=set(alltopics))
         self.assertEqual(len({r['ros_topic_name'] for r in b}),len(b))
@@ -34,11 +35,12 @@ class ConfigTest(unittest.TestCase):
         m=load_config(ROOT/'config/multi.toml')
         self.assertEqual(len(m['sensors']),6)
         b,rows=interfaces(m)
-        self.assertEqual(len(rows),17)
+        self.assertEqual(len(rows),18)
+        self.assertIn('/rover/imu',[r['topic'] for r in rows])
         self.assertNotIn('/rover/lidar/top/scan',[r['topic'] for r in rows])
         self.assertIn('/rover/lidar/left/scan',[r['topic'] for r in rows])
         self.assertEqual(len(list(static_transforms(m['sensors']))),8)
-        self.assertEqual(len(model(m).findall('.//sensor')),6)
+        self.assertEqual(len(model(m).findall('.//sensor')),7)
     def test_disabled_moved_added(self):
         data=tomllib.loads(CF.read_text(encoding='utf8'))
         data['sensors'][0]['enabled']=False
@@ -54,14 +56,19 @@ class ConfigTest(unittest.TestCase):
         for edits in [dict(name='radar_rear'),dict(topic='/rover/radar/rear'),dict(rate=0),
                       dict(xyz=[0,1]),dict(name='base_link'),dict(topic='invalid'),
                       dict(vertical_samples=5),dict(kind='test'),dict(max_range=.001),
-                      dict(xyz=[1,0,math.inf]),dict(enabled='no'),dict(unknown=True)]:
+                      dict(xyz=[1,0,math.inf]),dict(enabled='no'),dict(unknown=True),
+                      dict(name='body_imu')]:
             c=deepcopy(raw);c['sensors'][0].update(edits)
             with self.subTest(edits=edits):
                 with self.assertRaises(ValueError):validate(c)
     def test_no_sensors(self):
         c=validate({});m=model(c)
-        self.assertFalse(m.findall('.//sensor'))
-        self.assertEqual(len(interfaces(c)[1]),2)
+        imu=m.find(".//sensor[@name='body_imu']")
+        self.assertEqual([s.get('name') for s in m.findall('.//sensor')],['body_imu'])
+        self.assertEqual(imu.findtext('topic'),'/rover/imu')
+        self.assertEqual(imu.findtext('gz_frame_id'),'base_link')
+        self.assertEqual(float(imu.findtext('update_rate')),100)
+        self.assertEqual(len(interfaces(c)[1]),3)
     def test_plugin_body(self):
         m=model(DEFAULT);body=m.find("link[@name='base_link']")
         self.assertEqual(len(m.findall('joint')),2)
@@ -74,7 +81,11 @@ class ConfigTest(unittest.TestCase):
             wheel=m.find(f"link[@name='{side}_wheel']")
             self.assertTrue(np.allclose(list(map(float,wheel.findtext('pose').split()))[:3],[0,d*.239,.11]))
             self.assertEqual(m.findtext('plugin/'+side+'_joint'),side+'_wheel_joint')
-        self.assertEqual(len(body.findall('sensor')),4)
+        self.assertEqual(len(body.findall('sensor')),5)
+        imu=body.find("sensor[@name='body_imu']")
+        self.assertEqual(imu.get('type'),'imu')
+        self.assertEqual(imu.findtext('topic'),'/rover/imu')
+        self.assertEqual(imu.findtext('gz_frame_id'),'base_link')
         self.assertEqual(m.findtext('plugin/topic'),'/rover/drive')
     def test_pose_scan_tf(self):
         m=model(DEFAULT)
@@ -100,7 +111,7 @@ class ConfigTest(unittest.TestCase):
                 self.assertEqual(len(sim.findall(".//model[@name='qinglan_rover']")),1)
                 for uri in sim.findall('.//uri'):self.assertTrue(Path(uri.text).is_file())
                 self.assertEqual(sim.find('world').get('name'),manifest['world'])
-                self.assertEqual(len(sim.findall('.//sensor')),4)
+                self.assertEqual(len(sim.findall('.//sensor')),5)
                 self.assertEqual(len([p for p in sim.findall('world/plugin') if p.get('name').endswith('::Sensors')]),1)
                 if name in ('highlands','course','cave'):
                     expected=[0,18,.015,90] if name=='cave' else [-205,-188,.015,0]

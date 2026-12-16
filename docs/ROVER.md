@@ -59,6 +59,7 @@ python3 scripts/subscribe.py
 | /rover/camera/front/depth_image | sensor_msgs/msg/Image | 15 Hz | 轴向深度，默认 32FC1，单位 m |
 | /rover/camera/front/camera_info | sensor_msgs/msg/CameraInfo | 15 Hz | 图像尺寸和相机内参 |
 | /rover/camera/front/points | sensor_msgs/msg/PointCloud2 | 15 Hz | 由深度与 K 反投影的 XYZ 有组织点云，按需发布 |
+| /rover/imu | sensor_msgs/msg/Imu | 100 Hz | 基座 IMU，坐标系 base_link。不在 [[sensors]] 中配置 |
 | /rover/odom | nav_msgs/msg/Odometry | 50 Hz | 默认以上电首帧为原点。Harmonic 取轮式里程计，Isaac Sim 取刚体相对位姿与速度 |
 | /rover/map_pose | geometry_msgs/msg/PoseStamped | 跟随仿真更新 | 地图系仿真真值，位置单位 m，姿态为四元数，frame_id 为 map |
 | /tf、/tf_static | tf2_msgs/msg/TFMessage | 动态、静态 | map → odom、odom → base_link 和传感器外参 |

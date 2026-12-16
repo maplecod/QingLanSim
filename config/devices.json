@@ -195,6 +195,11 @@
       "frame": "odom"
     },
     {
+      "topic": "/car/imu",
+      "msg": "sensor_msgs/msg/Imu",
+      "frame": "base_link"
+    },
+    {
       "topic": "/car/lidar/front/scan",
       "msg": "sensor_msgs/msg/LaserScan",
       "frame": "lidar_front"

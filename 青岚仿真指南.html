@@ -336,7 +336,7 @@ nav>div{justify-content:space-between;gap:8px 15px}
 <a class="preview rover" href="docs/previews/Rover_3D.html"><img alt="查看双轮差速小车和传感器安装位置" src="docs/images/Rover_View.jpg"></a>
 <div class="inner"><span class="kicker">04　 /　 传感器标定</span>
 <h3>QL-02 双轮差速小车</h3>
-<p>车宽 0.55 m，质量 15 kg。默认配备顶部激光雷达、前后毫米波雷达和前视 RGB-D 相机。可在两个平台使用同一份安装配置。</p>
+<p>车宽 0.55 m，质量 15 kg。默认配备基座 IMU、顶部激光雷达、前后毫米波雷达和前视 RGB-D 相机。可在两个平台使用同一份安装配置。</p>
 <div><a class="jump" href="docs/previews/Rover_3D.html">查看小车与视场 ↗</a><a href="docs/ROVER.md">差速车说明</a></div></div></article>
 </div><p class="tip" style="margin-top:12px">使用支持 WebGL 2 的现代浏览器离线打开预览。网页只显示几何与参数，不会启动仿真或发送控制指令。</p></section>
 <section id="start"><h2><span>02</span>选择模型、地图和起点</h2>
@@ -673,6 +673,7 @@ ros2 topic echo /rover/odom</pre>
 <tr><td>车顶激光</td><td>/rover/lidar/top/scan<br>/rover/lidar/top/points</td><td>LaserScan、PointCloud2 · 10 Hz</td></tr>
 <tr><td>前后毫米波</td><td>/rover/radar/front/detections<br>/rover/radar/rear/detections</td><td>PointCloud2 · 12 Hz</td></tr>
 <tr><td>前视 RGB-D</td><td>/rover/camera/front/image<br>/rover/camera/front/depth_image<br>/rover/camera/front/camera_info<br>/rover/camera/front/points</td><td>Image、CameraInfo、PointCloud2 · 15 Hz</td></tr>
+<tr><td>基座 IMU</td><td>/rover/imu</td><td>Imu · 100 Hz，坐标系 base_link</td></tr>
 <tr><td>统一位姿</td><td>/rover/map_pose</td><td>PoseStamped · map</td></tr>
 <tr><td>里程计</td><td>/rover/odom</td><td>Odometry · 50 Hz</td></tr></tbody></table></div>
 <ul><li><strong>激光雷达</strong>　单线输出二维扫描和点云，多线模式使用三维点云。默认顶部扫描 360°，每圈 720 点。</li>
@@ -717,6 +718,7 @@ python3 tools/planner_demo.py car --distance 2.0</pre>
 <tr><td>激光</td><td>/car/lidar/front/scan<br>/car/lidar/rear/scan<br>/car/lidar/top/scan</td><td>LaserScan<br>对应点云后缀 /points</td></tr>
 <tr><td>毫米波</td><td>/car/radar/front/detections<br>/car/radar/rear/detections</td><td>PointCloud2</td></tr>
 <tr><td>前视 RGB-D</td><td>/car/camera/front/image<br>/car/camera/front/depth_image<br>/car/camera/front/points</td><td>Image、PointCloud2</td></tr>
+<tr><td>基座 IMU</td><td>/car/imu</td><td>Imu · 100 Hz，坐标系 base_link</td></tr>
 </tbody></table></div>
 <pre>ros2 topic hz /car/lidar/top/scan
 ros2 topic echo /car/radar/front/detections --once --no-arr --qos-reliability best_effort</pre>

@@ -70,12 +70,11 @@ def vehicle_model(kind,config=None):
         for device in cfg['sensors']:
             sensors.add_sensor(base,device,bracket=legacy)
         prefix='/'+kind
-        if not legacy:
-            imu=ET.SubElement(base,'sensor',name='body_imu',type='imu')
-            for key,val in [('always_on','true'),('update_rate',100),('topic',prefix+'/imu'),
-                            ('gz_frame_id','base_link')]:
-                child(imu,key,val)
-            ET.SubElement(imu,'imu')
+        imu=ET.SubElement(base,'sensor',name='body_imu',type='imu')
+        for key,val in [('always_on','true'),('update_rate',100),('topic',prefix+'/imu'),
+                        ('gz_frame_id','base_link')]:
+            child(imu,key,val)
+        ET.SubElement(imu,'imu')
         if kind in profiles.LEGS:
             from .articulation import joint_table
             for j in joint_table(kind):

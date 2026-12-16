@@ -76,9 +76,8 @@ def ground(kind, cfg, *, merged=None, joints=()):
     ports.extend([
         Channel(base + "/odom", "nav_msgs/Odometry", "odom", "odom", base + "/odom"),
         Channel("/tf", TF, "tf", gz_topic=base + "/tf"),
+        Channel(base + "/imu", "sensor_msgs/Imu", "sensor", "base_link", base + "/imu"),
     ])
-    if kind not in ("rover", "car"):
-        ports.append(Channel(base + "/imu", "sensor_msgs/Imu", "sensor", "base_link", base + "/imu"))
     for device in cfg["sensors"]:
         topic, gz, frame = device["topic"], device["gz"], device["frame"]
         if device["kind"] == "lidar":

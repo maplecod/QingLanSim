@@ -48,6 +48,10 @@ def message(port, probe, seconds, position=0., speed=0.):
         msg.range_min, msg.range_max = .1, 12.
     elif port.group == "joint":
         msg.name, msg.position = ["yaw", "pitch"], [0., 0.]
+    elif port.message == "sensor_msgs/Imu":
+        msg.orientation = q
+        msg.angular_velocity = vec()
+        msg.linear_acceleration = vec(9.81)
     return msg
 
 

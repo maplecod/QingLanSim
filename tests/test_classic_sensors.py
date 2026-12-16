@@ -23,6 +23,11 @@ class ClassicSensors(unittest.TestCase):
             old = {s.get("name"): (s.findtext("pose"), s.findtext("update_rate"))
                    for s in model.findall("link/sensor")}
             convert_sensors(model, kind, config)
+            imu = model.find("link/sensor[@name='body_imu']")
+            self.assertEqual(imu.get("type"), "imu")
+            self.assertEqual(imu.find("plugin").get("filename"), "libgazebo_ros_imu_sensor.so")
+            self.assertEqual(imu.findtext("plugin/topicName"), f"/{kind}/imu")
+            self.assertEqual(imu.findtext("plugin/frameName"), "base_link")
             for device in config["sensors"]:
                 name, prefix = device["name"], device["topic"]
                 with self.subTest(file=file, device=name):

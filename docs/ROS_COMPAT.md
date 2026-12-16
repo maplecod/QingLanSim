@@ -107,7 +107,7 @@ python3 tools/ros_interfaces.py plane --sensors --control
 | 飞行器 | `/{机型}/sim_local_odom` | `nav_msgs/Odometry` | 观测，局部真值独立于 PX4 估计器 |
 | 四款车 | `/{rover,car,sedan,offroad}/cmd_vel` | `geometry_msgs/Twist` | 控制，`linear.x` 为 m/s，`angular.z` 为 rad/s |
 | 足式 | `/{humanoid,quadruped}/joint_states`、`joint_targets` | `sensor_msgs/JointState` | 前者为观测，后者为位置目标，单位 rad |
-| 新增地面模型 | `/{机型}/imu` | `sensor_msgs/Imu` | 观测，基座惯性测量 |
+| 地面 | `/{机型}/imu` | `sensor_msgs/Imu` | 观测，六款地面模型的基座惯性测量 |
 | 地面 | `…/scan`、`…/points`、`…/detections` | `sensor_msgs/LaserScan`、`sensor_msgs/PointCloud2` | 观测，点云和检测保留各自字段布局 |
 | 相机 | `…/image`、`…/depth_image`、`…/camera_info` | `sensor_msgs/Image`、`sensor_msgs/CameraInfo` | 观测，按相机能力选择，同步核对编码、步长、内参和光学帧 |
 | 四旋翼 | `/quad/lidar/{up,down}/points`、`/quad/landing/…` | 点云、图像及可选识别结果 | 观测，板面相对位姿需同时检查 `pose_valid` |

@@ -168,6 +168,11 @@
       "frame": "odom"
     },
     {
+      "topic": "/rover/imu",
+      "msg": "sensor_msgs/msg/Imu",
+      "frame": "base_link"
+    },
+    {
       "topic": "/rover/lidar/top/scan",
       "msg": "sensor_msgs/msg/LaserScan",
       "frame": "lidar_top"

@@ -50,7 +50,7 @@ def validate(cfg):
     expect(isinstance(body['name'],str) and ID.fullmatch(body['name']),'非法车辆名称')
     sensors=cfg.get('sensors',[])
     expect(isinstance(sensors,list),'请用 [[sensors]] 定义列表')
-    used={'base_link','odom','world','left_wheel','right_wheel','map'}
+    used={'body_imu','base_link','odom','world','left_wheel','right_wheel','map'}
     topics=set();out=[]
     for slot,item in enumerate(sensors,1):
         expect(isinstance(item,dict),f'第 {slot} 个传感器格式不符')
@@ -127,9 +127,20 @@ def add_sensor(link,s):
             add(noise,'mean',0);add(noise,'stddev',s['noise_std'])
     return e
 
+def add_body_imu(link):
+    """机体系 IMU 固定在 base_link 原点，不进入可增删的 [[sensors]] 清单。"""
+    e=ET.SubElement(link,'sensor',name='body_imu',type='imu')
+    add(e,'always_on','true')
+    add(e,'update_rate',100)
+    add(e,'topic','/rover/imu')
+    add(e,'gz_frame_id','base_link')
+    ET.SubElement(e,'imu')
+    return e
+
 def model(cfg):
     m,link=make_chassis(cfg['vehicle']['name'],motion_config(cfg['vehicle']))
     for spec in cfg['sensors']: add_sensor(link,spec)
+    add_body_imu(link)
     return m
 
 def write_xml(root,file):

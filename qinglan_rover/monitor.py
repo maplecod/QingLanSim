@@ -57,6 +57,12 @@ def inspect_message(label,msg):
     elif typ=='Odometry':
         if msg.child_frame_id!='base_link':raise ValueError('里程计子帧无效')
         desc=f'x={msg.pose.pose.position.x:.3f} y={msg.pose.pose.position.y:.3f}'
+    elif typ=='Imu':
+        values=(msg.orientation.x,msg.orientation.y,msg.orientation.z,msg.orientation.w,
+                msg.angular_velocity.x,msg.angular_velocity.y,msg.angular_velocity.z,
+                msg.linear_acceleration.x,msg.linear_acceleration.y,msg.linear_acceleration.z)
+        if not all(map(math.isfinite,values)):raise ValueError('惯性测量无效')
+        desc=f'az={msg.linear_acceleration.z:.3f}'
     else:desc='simulation time'
     if measurement is not None and math.isfinite(measurement):desc+=f'  中轴 {measurement:.3f} m'
     return stamp.sec*1_000_000_000+stamp.nanosec,desc,measurement

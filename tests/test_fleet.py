@@ -96,7 +96,12 @@ class TestAssembly(unittest.TestCase):
                          {p.findtext('topic') for p in devices})
         self.assertEqual((ROOT/'config/bridge.yaml').read_text('utf8'),bridge_yaml(channels))
         self.assertEqual(json.loads((ROOT/'config/devices.json').read_text('utf8')),dict(cfg,outputs=outputs))
-        self.assertEqual(len(m.findall('.//sensor')),len(cfg['sensors']))
+        imu=m.find("link[@name='base_link']/sensor[@name='body_imu']")
+        self.assertEqual(imu.get('type'),'imu')
+        self.assertEqual(imu.findtext('topic'),'/car/imu')
+        self.assertEqual(imu.findtext('gz_frame_id'),'base_link')
+        self.assertEqual(float(imu.findtext('update_rate')),100)
+        self.assertEqual(len(m.findall('.//sensor')),len(cfg['sensors'])+1)
 
     def test_flight_channels(self):
         for k,turning in [('quad',['ccw','ccw','cw','cw']),('plane',['cw'])]:
@@ -153,7 +158,8 @@ class TestAssembly(unittest.TestCase):
             f.write_text('[[sensors]]\nkind="lidar"\nname="aft"\nxyz=[0,0,1]\nrpy_deg=[0,0,180]\n')
             dest,_,_ = build_world('car',folder,config=f,pose=[10,21,.02,-90])
             m = ET.parse(dest).find("world/model[@name='ql_car']")
-            self.assertEqual([s.get('name') for s in m.findall('.//sensor')],['aft'])
+            self.assertEqual([s.get('name') for s in m.findall('.//sensor')],['aft','body_imu'])
+            self.assertEqual(m.findtext("link/sensor[@name='body_imu']/topic"),'/car/imu')
             self.assertAlmostEqual(float(m.findtext('pose').split()[-1]),-math.pi/2)
             self.assertIn('/car/aft/scan',dest.with_name('bridge.yaml').read_text('utf8'))
 

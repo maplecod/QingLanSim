@@ -50,7 +50,7 @@ class RoverUSD(unittest.TestCase):
             self.assertEqual(members,[('rover',[1500.,18.,.015,90.])])
             self.assertIn('def Xform "custom_rover"',stage.read_text('utf8'))
             data=(folder/'configured_rover.usda').read_text('utf8')
-            self.assertEqual(data.count('custom string ql:sensorType'),6)
+            self.assertEqual(data.count('custom string ql:sensorType'),7)
             self.assertEqual(data.count('PhysicsDriveAPI:angular'),2)
             self.assertIn('rel physics:body0 = </custom_rover/base_link>',data)
         with redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):

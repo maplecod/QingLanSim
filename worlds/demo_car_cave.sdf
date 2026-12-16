@@ -10606,6 +10606,13 @@
             <optical_frame_id>camera_front_optical</optical_frame_id>
           </camera>
         </sensor>
+        <sensor name="body_imu" type="imu">
+          <always_on>true</always_on>
+          <update_rate>100</update_rate>
+          <topic>/car/imu</topic>
+          <gz_frame_id>base_link</gz_frame_id>
+          <imu />
+        </sensor>
       </link>
       <link name="knuckle_left">
         <pose>0.72 0.28 0.145 0 0 0</pose>

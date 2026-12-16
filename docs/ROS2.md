@@ -196,7 +196,7 @@ python3 run.py quadruped --world course --site steps_05
 | `/K/map_pose` | `geometry_msgs/msg/PoseStamped` | 八款模型的仿真真值，独立场地使用本地参考 |
 | `/K/odom` | `nav_msgs/msg/Odometry` | 六款地面模型的局部里程计和机体速度 |
 | `/K/sim_local_odom` | `nav_msgs/msg/Odometry` | 动态四旋翼和固定翼启用 `--ros` 后的局部仿真真值 |
-| `/K/imu` | `sensor_msgs/msg/Imu` | 轿车、越野车、人形和机器狗的基座 IMU |
+| `/K/imu` | `sensor_msgs/msg/Imu` | 六款地面模型的基座 IMU，坐标系 `base_link` |
 | `/rover/lidar/top/scan` | `sensor_msgs/msg/LaserScan` | 差速车顶置单线雷达，同前缀还有 `points` |
 | `/car/lidar/D/scan` | `sensor_msgs/msg/LaserScan` | 巡检车 `front` 和 `rear` 为原始扫描，默认 `top` 是合并结果 |
 | `/K/lidar/top/points` | `sensor_msgs/msg/PointCloud2` | 六款地面模型。轿车、越野车默认 32 线，两款足式模型默认 16 线，多线设备只输出点云 |

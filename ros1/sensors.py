@@ -1,6 +1,6 @@
 """将青岚载具的感知设备转换为 Gazebo Classic 11 / ROS Noetic 插件。"""
 import xml.etree.ElementTree as ET
-from . import GROUND, NEW
+from . import GROUND
 
 
 def _plugin(sensor, library, **options):
@@ -66,7 +66,7 @@ def convert_sensors(model, kind, cfg=None):
     devices = {s["name"]: s for s in cfg["sensors"]} if cfg is not None else {}
     for sensor in model.findall("link/sensor"):
         name, original = sensor.attrib["name"], sensor.attrib["type"]
-        if kind in NEW and name == "body_imu" and original == "imu":
+        if kind in GROUND and name == "body_imu" and original == "imu":
             # Noetic 插件每个物理步都回调，按传感器采样率限制发布，避免重复发送同一帧。
             _remove(sensor, "topic", "gz_frame_id")
             _plugin(sensor, "gazebo_ros_imu_sensor", robotNamespace="/" + kind,

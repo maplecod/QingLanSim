@@ -14,7 +14,7 @@ from fleet.assemble import (DEFAULT_SCENE, NAME, ROOT, SHOWCASE, build_world,
 from qinglan_frames.catalog import scene_key, to_local, write_manifest
 from qinglan_rover.build import world_file
 from qinglan_rover.chassis import RADIUS, TRACK
-from . import GROUND, LEGS, NEW, WHEELED
+from . import GROUND, LEGS, WHEELED
 from .sensors import convert_sensors
 
 
@@ -123,7 +123,7 @@ def convert_model(model, kind, cfg, *, fixed=False, px4=None):
     # Gazebo Sim 的 IMU 等由 PX4 Classic 的传感器套件接替。
     for link in model.findall("link"):
         for sensor in link.findall("sensor"):
-            if kind in NEW and sensor.get("name") == "body_imu" and sensor.get("type") == "imu":
+            if kind in GROUND and sensor.get("name") == "body_imu" and sensor.get("type") == "imu":
                 continue
             if sensor.get("type") not in ("camera", "gpu_lidar", "rgbd_camera"):
                 link.remove(sensor)

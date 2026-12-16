@@ -247,7 +247,8 @@ rostopic echo -n 1 /rover/camera/front/camera_info
 | 订阅飞行器局部真值 | `/quad/sim_local_odom`、`/plane/sim_local_odom` | `nav_msgs/Odometry`，仿真对照用，MAVROS 的飞控估计另行读取 |
 | 持续发布车速 | `/{rover,car,sedan,offroad}/cmd_vel` | `geometry_msgs/Twist`，`linear.x` 用 m/s，`angular.z` 用 rad/s。推荐 20 Hz |
 | 关节反馈与目标 | `/{humanoid,quadruped}/joint_states`、`joint_targets` | `sensor_msgs/JointState`，按名称配对，单位 rad |
-| 轿车、越野车、人形和机器狗 | `/{机型}/imu`、`/{机型}/lidar/top/points` | `sensor_msgs/Imu`、`sensor_msgs/PointCloud2`，默认多线激光无单层 scan |
+| 订阅基座 IMU | 六款地面模型的 `/{机型}/imu` | `sensor_msgs/Imu`，坐标系 `base_link` |
+| 轿车、越野车、人形和机器狗 | `/{机型}/lidar/top/points` | `sensor_msgs/PointCloud2`，默认多线激光无单层 scan |
 | 订阅激光 | `/rover/lidar/top/scan`、`/car/lidar/front/scan`、`/car/lidar/rear/scan` | `sensor_msgs/LaserScan`。同前缀 `/points` 为 `PointCloud2` |
 | 订阅毫米波检测 | `/rover/radar/front/detections`、`/car/radar/front/detections` 等 | `sensor_msgs/PointCloud2`，含位置、距离、方位、俯仰、径向速度估计和信噪比 |
 | 订阅 RGB-D | `/rover/camera/front/` 或 `/car/camera/front/` | `image`、`depth_image` 用 Image，`camera_info` 用 CameraInfo，`points` 用光学坐标 PointCloud2 |
