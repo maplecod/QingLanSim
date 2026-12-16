@@ -257,6 +257,8 @@ def generate(args, folder):
         save("sensors.rviz", layout(members, cfg, fixed, args.no_map_tf))
     make_launch(folder, kind, ground, fixed, px4, not args.headless, args.qr, args.rviz,
                 fcu_url=fcu_url)
+    from qinglan_frames import lifecycle
+    lifecycle.export(args, "classic", scene, members, folder)
     return data
 
 
@@ -291,6 +293,9 @@ def launch(args, folder):
     if args.generate_only:
         print("仅生成文件。使用 roslaunch", folder/"classic.launch")
         return 0
+    if getattr(args, "lifecycle", None) is not None:
+        from .lifecycle import run_managed
+        return run_managed(args, folder, data)
     process = subprocess.Popen(["roslaunch", str(folder/"classic.launch")])
     try:
         return process.wait()

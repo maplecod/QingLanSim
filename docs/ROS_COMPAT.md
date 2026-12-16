@@ -61,7 +61,7 @@ flowchart TD
 | `devices.json` 中的 `outputs` | 车辆监测工具要检查哪些输出 | 完整的控制输入、TF、飞行器和运行时追加的位姿 |
 | `tools/ros_interfaces.py` 的输出 | 哪些标准话题应交给旧算法，以及期望的单向流向 | 当前是否有发布者、QoS 是否匹配、转发是否真的建立 |
 
-双轮车的 [build.interfaces](../qinglan_rover/build.py) 和四轮车的 [bridge.interfaces](../fleet/bridge.py) 保留旧调用方式。两者现在复用同一个生成器。飞行器仍经 `bridge.aircraft` 装配。车机联合场景的 Gazebo 桥只保留一个 `/clock`。
+双轮车的 [build.interfaces](../qinglan_rover/build.py) 和四轮车的 [bridge.interfaces](../fleet/bridge.py) 保留旧调用方式。两者现在复用同一个生成器。飞行器仍经 `bridge.aircraft` 装配。车机联合场景的 Gazebo 桥只保留一个 `/clock`。Harmonic 运行时坐标节点根据 `sim_odom` 和差速车的 `wheel_odom` 数据发布业务里程计及 TF，算法订阅 `/{机型}/odom` 即可。
 
 ## 3. 从实际配置生成接入清单
 
@@ -103,7 +103,8 @@ python3 tools/ros_interfaces.py plane --sensors --control
 | 共享 | `/clock` | `rosgraph_msgs/Clock` | 观测，当前仿真时间 |
 | 共享 | `/tf`、`/tf_static` | `tf2_msgs/TFMessage` | 观测，静态外参按实际来源选择。当前单机飞行器清单只列动态 TF |
 | 八款 | `/{机型}/map_pose` | `geometry_msgs/PoseStamped` | 观测，`frame_id=map`，仿真真值 |
-| 地面 | `/{机型}/odom` | `nav_msgs/Odometry` | 观测，保留原始里程计语义 |
+| 地面 | `/{机型}/odom` | `nav_msgs/Odometry` | 观测，局部位姿默认以上电首帧归零，速度用机体系表达 |
+| 飞行器 | `/{机型}/sim_local_odom` | `nav_msgs/Odometry` | 观测，局部真值独立于 PX4 估计器 |
 | 四款车 | `/{rover,car,sedan,offroad}/cmd_vel` | `geometry_msgs/Twist` | 控制，`linear.x` 为 m/s，`angular.z` 为 rad/s |
 | 足式 | `/{humanoid,quadruped}/joint_states`、`joint_targets` | `sensor_msgs/JointState` | 前者为观测，后者为位置目标，单位 rad |
 | 新增地面模型 | `/{机型}/imu` | `sensor_msgs/Imu` | 观测，基座惯性测量 |
@@ -147,7 +148,7 @@ python3 tools/ros_interfaces.py plane --sensors --control
 | 消息字段 | ROS 2 Python 时间为 `sec/nanosec`，CameraInfo 为 `k/d` | ROS 1 Python 为 `secs/nsecs` 和 `K/D`。自写适配器可统一用整数纳秒，保留图像步长、字节序和点云字段偏移 |
 | 多车与重映射 | 六款地面模型共用 `odom`、`base_link` | 要同时运行两台动态车，需给 TF 帧及子帧加车辆前缀。只给 ROS 话题加命名空间不能消除 TF 冲突 |
 
-**起点回归样例**　选择 `lab`，场景坐标 `(20, 78, 0.015)` 对应全图 `(-280, 78, 0.015)`。ROS 1 和 ROS 2 读到的 `map_pose` 应一致。差速车的 `odom` 可以从零开始，四轮车原始里程计可以是场景坐标。网关不得第二次叠加分区或出生点偏移。`bench`、`starter` 使用独立本地原点，见[坐标说明](COORDINATES.md)。
+**起点回归样例**　选择 `lab`，场景坐标 `(20, 78, 0.015)` 对应全图 `(-280, 78, 0.015)`。ROS 1 和 ROS 2 读到的 `map_pose` 应一致。六款地面模型的 `odom` 默认都在上电时归零。网关不得第二次叠加分区或出生点偏移。`bench`、`starter` 使用独立本地原点，见[坐标说明](COORDINATES.md)。
 
 ## 6. 已实现的原生 ROS 1 后端
 
@@ -165,7 +166,7 @@ flowchart TD
 ```
 
 - [地面节点](../ros1/ground.py) 调用共用数值控制器、雷达检测模型和深度投影。ROS 1 消息字段处理与 ROS 2 节点隔离。
-- [位姿节点](../ros1/frames.py) 使用 Classic 的同时间戳刚体状态和里程计。差速车从初始刚体姿态归零，四轮车保留场景坐标。
+- [位姿节点](../ros1/frames.py) 使用 Classic 的同时间戳刚体状态和里程计。六款动态地面模型都以本次上电的首帧位姿为局部参考。切换原点时清除所有跨原点缓存。详见[生命周期与里程计](LIFECYCLE.md)。
 - [Classic 飞机适配](../ros1/flight.py) 从用户的 PX4 构建目录读取插件和动力学机型。ROS 1 可观测机载数据并控制固定翼云台。
 - [ROS 1 验收](../ros1/check.py) 支持话题载荷检查及独立车辆的短距离试车。原生运行按 [ROS1.md](ROS1.md) 操作。以下第 7 节仅用于另行部署的跨版本桥。
 

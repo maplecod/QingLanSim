@@ -1,6 +1,7 @@
 """Gazebo Classic 地面车原生 ROS 1 节点。控制和感知各自处理时间与回调。"""
 import argparse
 import json
+import os
 from functools import partial
 from math import pi
 from pathlib import Path
@@ -31,6 +32,7 @@ class Drive:
         self.scalar = Float64
         self.rover = kind == "rover"
         self.lock = RLock()
+        self.enabled = True
         self.stopped = Event()
         if self.rover:
             self.ctrl = RoverController(params)
@@ -46,8 +48,19 @@ class Drive:
 
     def command(self, msg):
         with self.lock:
-            if not self.stopped.is_set():
+            if self.enabled and not self.stopped.is_set():
                 self.ctrl.command(msg.linear.x, msg.angular.z, time.monotonic())
+
+    def enable(self, request):
+        # 墙钟回调在 Gazebo 暂停时仍会运行。边界两侧清空旧速度和 PI 积分。
+        with self.lock:
+            self.enabled = request.data and not self.stopped.is_set()
+            self.ctrl.reset()
+            if self.rover:
+                self.pub.publish(self.twist())
+            else:
+                self.publish_car(self.ctrl.target)
+            return True, ""
 
     def publish_car(self, target):
         for pub, value in zip(self.pubs, target.outputs()):
@@ -55,14 +68,14 @@ class Drive:
 
     def feedback(self, msg):
         with self.lock:
-            if not self.stopped.is_set():
+            if self.enabled and not self.stopped.is_set():
                 twist = msg.twist.twist
                 self.publish_car(self.ctrl.feedback(twist.linear.x, twist.angular.z,
                                                      msg.header.stamp.to_sec(), time.monotonic()))
 
     def tick(self):
         with self.lock:
-            if self.stopped.is_set():
+            if self.stopped.is_set() or not self.enabled:
                 return
             now = time.monotonic()
             if self.rover:
@@ -287,6 +300,11 @@ def main():
         rospy.spin()
         return
     drive = Drive(rospy, args.kind, cfg["vehicle"])
+    if os.getenv("QINGLAN_CLASSIC_SESSION"):
+        from std_srvs.srv import SetBool
+        drive.enabled = False
+        drive.gate = rospy.Service(os.environ["QINGLAN_CLASSIC_SESSION"] + "/enable_drive",
+                                   SetBool, drive.enable)
     rospy.on_shutdown(drive.stop)
     rospy.loginfo("已接入 %s，启动 %d 组感知与静态变换", args.kind, len(devices))
     try:

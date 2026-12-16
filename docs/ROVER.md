@@ -59,7 +59,7 @@ python3 scripts/subscribe.py
 | /rover/camera/front/depth_image | sensor_msgs/msg/Image | 15 Hz | 轴向深度，默认 32FC1，单位 m |
 | /rover/camera/front/camera_info | sensor_msgs/msg/CameraInfo | 15 Hz | 图像尺寸和相机内参 |
 | /rover/camera/front/points | sensor_msgs/msg/PointCloud2 | 15 Hz | 由深度与 K 反投影的 XYZ 有组织点云，按需发布 |
-| /rover/odom | nav_msgs/msg/Odometry | 50 Hz | Gazebo 轮式里程计，Isaac Sim 输出相对起点的刚体位姿与速度 |
+| /rover/odom | nav_msgs/msg/Odometry | 50 Hz | 默认以上电首帧为原点。Harmonic 取轮式里程计，Isaac Sim 取刚体相对位姿与速度 |
 | /rover/map_pose | geometry_msgs/msg/PoseStamped | 跟随仿真更新 | 地图系仿真真值，位置单位 m，姿态为四元数，frame_id 为 map |
 | /tf、/tf_static | tf2_msgs/msg/TFMessage | 动态、静态 | map → odom、odom → base_link 和传感器外参 |
 | /clock | rosgraph_msgs/msg/Clock | 仿真时钟 | 下游 ROS 节点应启用 use_sim_time |
@@ -82,7 +82,9 @@ ros2 topic pub -r 10 /rover/cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.3}, 
 ros2 topic pub --once /rover/cmd_vel geometry_msgs/msg/Twist '{}'
 ```
 
-内部 `/rover/drive` 供速度处理节点和 Gazebo 差速插件使用，业务端使用 `/rover/cmd_vel`。原有 `/rover/odom` 从本次驱动的初始化位姿起算。需要在全图定位时直接使用 `/rover/map_pose`，不要再次加上出生点或分区偏移。
+内部 `/rover/drive` 供速度处理节点和 Gazebo 差速插件使用，业务端使用 `/rover/cmd_vel`。统一入口的 `/rover/odom` 默认以上电首帧为原点。Harmonic 在 ROS 端用 `/rover/wheel_odom` 接收原始轮式数据，`/rover/sim_odom` 用于对齐真值。需要在全图定位时直接使用 `/rover/map_pose`，不要再次加上出生点或分区偏移。
+
+[生命周期面板](LIFECYCLE.md)使用源码入口 `python3 run.py rover` 启动后，在另一终端运行 `python3 tools/lifecycle.py rover --panel`。旧脚本 `scripts/run_rover.py` 也转交统一入口。单独安装并使用 `ros2 launch` 时不会启动该面板的控制会话。
 
 ### 地图坐标与里程计
 

@@ -9,6 +9,7 @@
 | 要做的事 | 入口 | 详细说明 |
 |---|---|---|
 | 启动 Gazebo 或 Isaac Sim | [run.py](run.py) · [run_isaac.py](run_isaac.py) | [双平台运行指南](docs/DUAL_SIM.md) |
+| 仿真上电、暂停、复位和恢复 | [启动配置](config/lifecycle.toml) · [本地面板](tools/lifecycle.py) | [生命周期与里程计](docs/LIFECYCLE.md) |
 | 选择场景、设出生点 | [区域边界](maps/zones.json) · [起点配置](config/spawn.toml) | [12 区左下角和中心](docs/MAP.md) · [坐标转换](docs/COORDINATES.md) |
 | 调传感器、接车控和 PX4 | [车型配置](config/) · [八款模型](models/) | [差速车](docs/ROVER.md) · [四轮车与飞行器](docs/VEHICLES.md) |
 | 核对限速、转弯、制动和飞行约束 | [车辆配置](config/) · [飞行配置](config/flight.toml) | [运动参数、运行流程与新增机型](docs/MOTION.md) |
@@ -19,6 +20,12 @@
 | 使用 ROS 2 Humble / Jazzy | [Gazebo Harmonic](run.py) · [Isaac Sim 5.1](run_isaac.py) | [安装、启动、RViz2、控制和录包](docs/ROS2.md) |
 | 接入自己的 ROS 1 或 ROS 2 程序 | [分版本代码与实验](docs/ROS_DEVELOPMENT.md) · [话题清单](tools/ros_interfaces.py) | [按机型查方向和类型](docs/ROS_USAGE.html#topics) |
 | 重建或检查工程 | [workspace.py](workspace.py) · [Windows 双击检查](scripts/Check_Workspace.cmd) | [重建和检查](#重建和检查) |
+
+## 启动与复位
+
+**默认自动上电。** 日常仿真沿用原命令。要先布置算法再启动传感器，可用 `python3 run.py car --world starter --power manual`，在另一终端运行 `python3 tools/lifecycle.py car --panel`，点击“上电”。不使用图形界面时执行 `python3 tools/lifecycle.py car on`。Classic 和 Isaac Sim 的控制命令分别追加 `--backend classic`、`--backend isaac`。
+
+六款地面模型的 ROS 里程计默认以本次上电首帧为零点。里程计归零保留车辆当前位置，复位回到本次场景的出生点并重新上电。PX4 的估计原点独立，上电不会自动解锁。保存与恢复范围因后端而异，见[生命周期与里程计](docs/LIFECYCLE.md)。
 
 ## 运动参数速查
 
@@ -221,7 +228,7 @@ python3 workspace.py build    # 隔离生成地图和八款模型，测试通过
 python3 workspace.py check    # 从源码重新生成并核对，再跑测试
 ```
 
-[离线 ROS 手册](docs/ROS_USAGE.html)由 [ROS 1](docs/ROS1.md)、[ROS 2](docs/ROS2.md)、[算法接入](docs/ROS_DEVELOPMENT.md)、[PX4 安装](docs/PX4_SETUP.md)、[共用节点](docs/PX4_IO.md)、[MAVROS](docs/PX4_MAVROS.md)、[运动约束](docs/MOTION.md) 七份分册及默认接口清单生成。改文档后可单独执行 `python3 tools/ros_manual.py`，也可随全库重建更新。
+[离线 ROS 手册](docs/ROS_USAGE.html)由 [ROS 1](docs/ROS1.md)、[ROS 2](docs/ROS2.md)、[算法接入](docs/ROS_DEVELOPMENT.md)、[PX4 安装](docs/PX4_SETUP.md)、[共用节点](docs/PX4_IO.md)、[MAVROS](docs/PX4_MAVROS.md)、[运动约束](docs/MOTION.md)、[生命周期](docs/LIFECYCLE.md) 八份分册及默认接口清单生成。改文档后可单独执行 `python3 tools/ros_manual.py`，也可随全库重建更新。
 
 飞控与载荷映射在 [px4_io.json](config/px4_io.json) 中维护。编辑源码、TOML 及手工定义的 `worlds/bench.sdf` 和 [独立运动试验场](config/motion_test.sdf)。模型和地图生成的 SDF、USD 及三维预览会随重建更新。更新前请保留对生成文件的手动修改。过期的 USD 地块只按旧清单移入本地归档。基础区和东区在同一构建过程中合并，全程只维护一个 `worlds/qinglan.sdf`。离线测试验证装配、几何、接口和控制计算，原生物理、ROS 1 与 ROS 2 实时话题、飞行及渲染需在对应平台另行验收。
 

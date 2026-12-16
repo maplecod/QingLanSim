@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
 from fleet.assemble import DEFAULT_SCENE,NAME,VEHICLES,vehicle_model
 from fleet.profiles import ROAD, LEGS, NEW, load
 from isaac.export import STAGES,write_stage,asset_reference,validate_dock
+from qinglan_frames import lifecycle
 from qinglan_frames.catalog import add_arguments,resolve_arguments,write_manifest
 from terrain.sites import select
 
@@ -36,6 +37,7 @@ def options(argv=None):
     a.add_argument('--drive-test',action='store_true',help='在 starter 空场自动低速直行、停车并检查位移')
     a.add_argument('--generate-only',type=Path,metavar='DIR',help='只写 USD 入口层，引用本机工程资源')
     add_arguments(a)
+    lifecycle.add_arguments(a)
     o=a.parse_args(argv)
     resolve_arguments(a,o)
     try:validate_dock(o.kind,o.start,o.pad_distance)
@@ -61,6 +63,7 @@ def options(argv=None):
     o.world=o.world or DEFAULT_SCENE[o.kind]
     if not o.world.isidentifier() or o.world.startswith('demo_') or not (STAGES/(o.world+'.usda')).is_file():
         a.error('没有这个地图，请检查 isaac/stages 或先运行 workspace.py build')
+    lifecycle.configure(a,o)
     return o
 
 
@@ -107,7 +110,7 @@ def passive_bodies(stage,members,driver):
     return bodies
 
 
-def publish_passive(publisher,bodies,stamp):
+def publish_passive(publisher,bodies,stamp,flight=None):
     """每个新仿真时间戳重建变换缓存，获取含父级变换的世界位姿。"""
     from pxr import UsdGeom
     cache=UsdGeom.XformCache()
@@ -116,6 +119,8 @@ def publish_passive(publisher,bodies,stamp):
         q=matrix.ExtractRotationQuat().GetNormalized()
         world_pose=(*matrix.ExtractTranslation(),*q.GetImaginary(),q.GetReal())
         publisher.publish_world(kind,stamp,world_pose)
+        if flight is not None and kind==flight.kind:
+            flight.publish(stamp,world_pose)
 
 
 def start(o,source,members):
@@ -211,12 +216,15 @@ def start(o,source,members):
             from isaac.driving import Driver
             driver=Driver(stage,cfg,node,rover=o.kind=='rover')
             stack.callback(driver.hold)
-        coordinates=None
+        coordinates=flight=None
         if node is not None:
             from qinglan_frames.publisher import MapPublisher
             kinds=tuple(k for k,_ in members)
             coordinates=MapPublisher(node,o.world,kinds,broadcast_tf=not o.no_map_tf)
             passive=passive_bodies(stage,members,driver)
+            if o.lifecycle and passive:
+                from isaac.driving import FlightOdom
+                flight=FlightOdom('quad' if o.kind=='dock' else o.kind,node)
         if node is not None and not o.no_sensors:
             specs=sensor_models(o,members)
             sensors=Sensors(node,stage,specs,cfg)
@@ -225,29 +233,45 @@ def start(o,source,members):
                 from isaac.rtx import Comparison
                 rtx=Comparison(node,specs,cfg,o.rtx,o.rtx_lidar_profile)
                 stack.callback(rtx.close)
+        from isaac.lifecycle import IsaacLifecycle
+        adapter=IsaacLifecycle(world,members,driver,sensors,mirror,flight)
+        session=stack.enter_context(lifecycle.Session(o,'isaac',o.world,members))
+        session.start(adapter)
         frame=0
+        attempted=False
         previous=None
         first_position=None
         n_data=0
         print('已启动',o.kind,o.world,' | ROS 2',bool(node),' | 飞行镜像',bool(mirror),flush=True)
         while app.is_running() and (o.frames==0 or frame<o.frames):
+            session.poll()
+            frame+=1
+            if node is not None and not rclpy.ok():break
+            # 暂停或断电时仍处理面板与窗口事件。禁止物理步进、读取旧指令及发布数据。
+            if not adapter.ready(session.running):
+                app.update()
+                continue
+            attempted=True
             if node is not None:
-                if not rclpy.ok():break
                 rclpy.spin_once(node,timeout_sec=0.)
             capture=mirror.tick() if mirror else None
             world.step(render=True)
-            frame+=1
             if not world.is_playing():
-                if driver:driver.hold()
+                adapter.suspend()
                 continue
             t=capture if mirror else world.current_time
             if t is None or t==previous:continue
+            if previous is not None and t<previous:
+                # 外部 Stop + Play 或镜像源重启会使时钟回退，相关历史与订阅同时失效。
+                adapter.suspend()
+                adapter.power_on(True)
+                adapter.resume()
             previous=t
             n_data+=1
             if node is not None:
                 stamp=_stamp(round(t*1e9))
                 clock.publish(Clock(clock=stamp))
-                if passive:publish_passive(coordinates,passive,stamp)
+                if passive:publish_passive(coordinates,passive,stamp,flight)
             if driver:
                 speed=(.55 if .8<t<3.8 else 0.) if o.drive_test else None
                 xyz=driver.tick(t,speed,map_publisher=coordinates)
@@ -261,7 +285,7 @@ def start(o,source,members):
                         break
             if sensors:sensors.tick(t)
             if rtx:rtx.tick(t)
-        if o.frames and not n_data:raise RuntimeError('未收到有效仿真帧，请检查播放状态或飞行发送端')
+        if o.frames and attempted and not n_data:raise RuntimeError('未收到有效仿真帧，请检查播放状态或飞行发送端')
         print('更新次数',n_data,flush=True)
 
 
@@ -277,6 +301,7 @@ def main():
             path.write_text('#usda 1.0\n(\n    defaultPrim = "World"\n    upAxis = "Z"\n    metersPerUnit = 1\n    subLayers = [@'+ref+'@]\n)\n',encoding='utf8')
         write_manifest(folder,o.world,members,broadcast_tf=not o.no_map_tf,
                        fixed=o.start=='check' or o.kind=='fleet')
+        lifecycle.export(o,'isaac',o.world,members,folder)
         print(path,members)
         return
     with tempfile.TemporaryDirectory(dir=ROOT/'isaac',prefix='session_') as folder:

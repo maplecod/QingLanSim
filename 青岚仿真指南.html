@@ -200,6 +200,11 @@ nav>div{justify-content:space-between;gap:8px 15px}
 .rosOptions input,#converter .rosOptions input{width:16px;height:16px;margin:0;padding:0;cursor:pointer}
 .rosOptions[hidden],.rosOptions label[hidden],#converter .rosOptions label[hidden]{display:none}
 .pxCheck{margin:12px 0}
+#lifeOptions{margin:18px 0 10px;padding:12px 15px;border:1px solid #b9d7d1;border-radius:10px;background:#f3f9f7}
+#lifeOptions .selector{margin:8px 0 10px}
+#lifeOptions pre{margin:6px 0}
+#lifeOptions .tip{margin:4px 0 0}
+#launchPicker button:disabled{opacity:.55;cursor:not-allowed}
 .pxCheck summary{color:var(--ocean);font-weight:600;cursor:pointer}
 .pxCheck .bar{margin-top:8px}
 @media(max-width:480px){.rosOptions label,#converter .rosOptions label{flex-wrap:wrap}}
@@ -397,6 +402,18 @@ ros2 topic echo /rover/map_pose --once --qos-reliability best_effort</pre></div>
 <p class="tip" id="motionTip"></p>
 <div class="presets"><span>快速选择</span><button data-pick="rover,bench,">差速车标定</button><button data-pick="car,highlands,arch_bridge">四轮车过桥</button><button data-pick="rover,cave,cave_spine">洞口试车</button><button data-pick="quad,aerial,">四旋翼穿越场</button><button data-pick="plane,airport,">固定翼机场</button><button data-pick="map,qinglan,">无载具全图</button></div>
 <div class="presets added"><span>空场测试</span><button data-pick="sedan,starter,">轿车</button><button data-pick="offroad,starter,">越野车</button><button data-pick="humanoid,starter,">人形机器人</button><button data-pick="quadruped,starter,">机器狗</button><button data-pick="fleet,qinglan,">八款同场</button></div>
+<div id="lifeOptions">
+<div class="bar"><b>仿真上电与复位</b><a href="docs/ROS_USAGE.html#lifecycle">各后端恢复范围 ↗</a></div>
+<div class="selector">
+<div><label for="pickPower">下方启动命令的上电方式</label><select id="pickPower"><option value="">跟随配置 · 默认自动上电</option><option value="auto">自动上电</option><option value="manual">手动上电</option><option value="restore">恢复上次现场</option></select></div>
+<div><label for="lifeBackend">要控制的会话</label><select id="lifeBackend"><option value="harmonic">Gazebo Harmonic</option><option value="classic">Gazebo Classic · ROS 1</option><option value="isaac">Isaac Sim</option></select></div>
+<div><label for="lifeAction">另开终端执行</label><select id="lifeAction"><option value="--panel">打开控制面板</option><option value="status">查看状态</option><option value="on">上电</option><option value="off">断电</option><option value="pause">暂停</option><option value="resume">继续</option><option value="reset">一键复位</option><option value="zero-odom">里程计归零</option><option value="save">保存现场</option><option value="restore">恢复现场</option></select></div>
+</div>
+<div class="bar"><b>本地会话命令</b><button data-copy="lifeCmd">复制</button></div>
+<pre id="lifeCmd" aria-live="polite"></pre>
+<p class="tip" id="lifeTip" aria-live="polite"></p>
+<p class="tip">本页仅生成命令。先启动下方仿真，再用本机系统 Python 调用面板。里程计归零保留当前位置，一键复位回到出生点。<a href="config/lifecycle.toml">默认配置</a> · <a href="docs/LIFECYCLE.md">启动与复位说明</a></p>
+</div>
 <div class="noetic">
 <div class="bar"><b>ROS 1 Noetic · Gazebo Classic 11</b><button data-copy="ros1Cmd">复制</button></div>
 <div class="flags">
@@ -458,7 +475,7 @@ ros2 topic echo /rover/map_pose --once --qos-reliability best_effort</pre></div>
 export ROS_DOMAIN_ID=42
 python3 tools/planner_demo.py rover --observe-only
 python3 tools/planner_demo.py rover --distance 2.0</pre>
-<p>示例从当前朝向建立直线，向 <code>/rover/cmd_vel</code> 连续发送 Twist，不做障碍物检测。需要使用旧里程计时执行 <code>python3 tools/planner_demo.py rover --source odom --observe-only</code>。自己的规划程序可继续订阅 <code>/rover/odom</code> 读取速度，并结合激光、深度做避障。四轮车不能原地转向。飞机由 PX4 接收设定值。详细的控制约束、TF、DDS 和 C++ 订阅方式见 <a href="docs/PLANNING.md">规划接入指南</a>。</p></details>
+<p>示例从当前朝向建立直线，向 <code>/rover/cmd_vel</code> 连续发送 Twist，不做障碍物检测。使用局部里程计时执行 <code>python3 tools/planner_demo.py rover --source odom --observe-only</code>。自己的规划程序可继续订阅 <code>/rover/odom</code> 读取速度，并结合激光、深度做避障。四轮车不能原地转向。飞机由 PX4 接收设定值。详细的控制约束、TF、DDS 和 C++ 订阅方式见 <a href="docs/PLANNING.md">规划接入指南</a>。</p></details>
 <details id="landing" style="margin:14px 0"><summary>精准降落 · 远近双码与相对位姿</summary>
 <p><a href="docs/previews/Fleet_3D.html#pad-outer">外码 31 · 560 mm</a>　<a href="docs/previews/Fleet_3D.html#pad-inner">内码 0 · 64 mm</a>　<a href="docs/images/Pad_Render.png">车顶正视图</a></p>
 <p>两码共心且顶边朝车头。固定相机和车辆进行测试，下面两个后端任选一个。把 1.0 改为 0.2 可看中心小码，单位为米。Gazebo 的 --pad-reader 自动启动识别器。</p>
@@ -493,11 +510,11 @@ python3 tools/gimbal.py --yaw 0 --pitch 0</pre></details>
 <p>ROS 1 订阅 <code>geometry_msgs/PoseStamped</code>，ROS 2 订阅 <code>geometry_msgs/msg/PoseStamped</code>。八款模型的 <code>header.frame_id</code> 均为 <code>map</code>，位置单位为米，姿态使用四元数，时间戳来自仿真。全图采用 ENU，X 向东、Y 向北、Z 向上。航向 0° 朝东，90° 朝北。</p>
 <div class="jumpnav"><a href="#run">双轮差速车<small>/rover/map_pose</small></a><a href="#car">四轮阿克曼车<small>/car/map_pose</small></a><a href="#quad">四旋翼<small>/quad/map_pose</small></a><a href="#plane">固定翼<small>/plane/map_pose</small></a>
 <a href="#sedan">轿车<small>/sedan/map_pose</small></a><a href="#offroad">越野车<small>/offroad/map_pose</small></a><a href="#humanoid">人形机器人<small>/humanoid/map_pose</small></a><a href="#quadruped">机器狗<small>/quadruped/map_pose</small></a></div>
-<p>Gazebo Classic 使用 <code>--ros1</code>。Gazebo Harmonic 的六款地面模型默认开启 ROS 2，单飞模式加 <code>--ros</code>。Isaac Sim 加 <code>--ros</code>。收到的全图位姿来自仿真世界真值和分区偏移。原始里程计仍使用自己的参考系，局部起步读数为零时，车辆在全图的位置可以是 (1500, 18)。</p>
+<p>Gazebo Classic 使用 <code>--ros1</code>。Gazebo Harmonic 的六款地面模型默认开启 ROS 2，单飞模式加 <code>--ros</code>。Isaac Sim 加 <code>--ros</code>。收到的全图位姿来自仿真世界真值和分区偏移。六款动态地面模型的 <code>odom</code> 默认以上电首帧的位姿为参考。车在全图 (1500, 18) 朝北出发，向前直行 2 m，局部 X 约为 2，全图 Y 约为 20。直接读取 <code>pose</code> 即可，无需逐帧累加。</p>
 <pre>ros2 topic echo /car/map_pose --once
 ros2 topic echo /car/odom --once
 ros2 run tf2_ros tf2_echo map odom</pre>
-<p>地面模型运行时自动对齐 <code>map → odom</code>。如果 SLAM 或外部定位已经发布这条 TF，启动时加 <code>--no-map-tf</code> 防止冲突。全图位姿仍可作为对照真值。飞行器的 <code>map_pose</code> 与 PX4 估计器的本地 NED 数据各自独立，送到飞控前先对齐原点和轴向。</p>
+<p>地面模型运行时自动对齐 <code>map → odom</code>。如果 SLAM 或外部定位已经发布这条 TF，启动时加 <code>--no-map-tf</code> 防止冲突。全图位姿仍可作为对照真值。飞行器的 <code>map_pose</code> 与 <code>sim_local_odom</code> 仅供仿真真值对照。PX4 的估计器保留独立的局部原点与 NED 坐标。</p>
 <p class="tip">ROS 2 位姿发布 QoS 为 Reliable、Volatile、深度 5。订阅可以用 Sensor Data QoS。仿真环境没有自动生成 ROS 2 栅格地图 <code>/map</code>。详细说明见 <a href="docs/COORDINATES.md">坐标接口</a> 与 <a href="docs/PLANNING.md">规划接入</a>。</p>
 </div><div class="block">
 <div class="bar"><h3>12 个区域的左下角</h3><a class="tip" href="docs/previews/Qinglan_3D.html">浏览全图 ↗</a></div>
@@ -632,7 +649,7 @@ python3 run.py rover --world town --config config/multi.toml</pre>
 <p>下列步骤展示 Gazebo 的控制链路。Isaac Sim 端通过物理关节驱动，沿用相同的速度入口和里程计话题。</p>
 <ol><li><a href="qinglan_rover/controller.py">RoverController</a> 按仿真时间限制加减速，同时限制轮速与侧向加速度。<span id="roverLimit"></span>节点每 40 ms 检查一次，距上次命令达到 0.50 s 后输出零速度。节点本身停止运行时，不能依靠这项软件超时保护。</li>
 <li><a href="ros2/example/bridge.yaml">ros_gz_bridge</a> 将内部话题 <code>/rover/drive</code> 单向传给 Gazebo，业务程序只向 cmd_vel 入口发送。</li>
-<li><a href="models/qinglan_rover/model.sdf">DiffDrive 插件</a> 根据轮距和半径设置左右关节速度，并按 50 Hz 的设置输出 <code>/rover/odom</code>。里程计可供上层反馈使用，轮胎打滑时可能与车体实际位姿不同。</li></ol>
+<li><a href="models/qinglan_rover/model.sdf">DiffDrive 插件</a> 根据轮距和半径设置左右关节速度，并按 50 Hz 设置产生轮式里程计。运行时从 <code>/rover/wheel_odom</code> 读取原始数据，以本次上电的参考位姿计算 <code>/rover/odom</code>。里程计可供上层反馈使用，轮胎打滑时可能与车体实际位姿不同。</li></ol>
 <p>设轮距 L = 0.478 m，车轮半径 r = 0.110 m。车体前向速度为 v，左转角速度为 ω。假设纯滚动，左轮比右轮更靠近左转圆心。</p>
 <div class="formula">v<sub>左</sub> = v − ωL/2　　v<sub>右</sub> = v + ωL/2<br>Ω<sub>左</sub> = v<sub>左</sub> / r　　Ω<sub>右</sub> = v<sub>右</sub> / r　　R = |v / ω|（ω ≠ 0）</div>
 <div class="grid"><div><h3>轮速试算</h3>
@@ -1030,14 +1047,38 @@ function noeticCommand(id,k,opt){
   '仿真启动后，在另一个已加载 Noetic 和工作区的终端执行 python3 -m ros1.check '+k+'。';
  $(id+'Tip').textContent=tip+(qr?' 双码识别需要 cv2.aruco。':'');
 }
+function lifeOptions(k,display){
+ const mode=$('pickPower'),backend=$('lifeBackend').value,action=$('lifeAction');
+ const wheeled=['rover','car','sedan','offroad'].includes(k),legs=['humanoid','quadruped'].includes(k);
+ const canRestore=target=>wheeled||(legs&&target!=='harmonic')||(k==='dock'&&target==='isaac');
+ $('lifeOptions').hidden=display;
+ mode.querySelector('[value="restore"]').disabled=!canRestore('isaac');
+ if(display||(mode.value==='restore'&&!canRestore('isaac')))mode.value='';
+ for(const opt of action.options)if(['save','restore'].includes(opt.value))opt.disabled=!canRestore(backend);
+ if(action.selectedOptions[0]?.disabled||display)action.value='--panel';
+ $('lifeCmd').textContent=display?'':'python3 tools/lifecycle.py '+k+' '+action.value+' --backend '+backend;
+ const hint=mode.value==='manual'?'启动后等待上电。':mode.value==='restore'?'需匹配后端、机型、地图、起点和配置的有效快照。':
+   mode.value==='auto'?'本次启动后直接运行。':'默认自动上电，无需再点按钮。';
+ const air=k==='quad'||k==='plane';
+ $('lifeTip').textContent=hint+(air?'飞行镜像与 Gazebo 是两个会话，手动模式需分别上电。镜像复位仅重设局部参考。PX4 保持未解锁。':
+   !canRestore(backend)?'所选后端与机型不支持保存或恢复现场。':'切换上电方式会更新下方启动命令。');
+ for(const [id,target] of [['ros1Cmd','classic'],['gzCmd','harmonic'],['usdCmd','isaac']]){
+  const unavailable=mode.value==='restore'&&!canRestore(target);
+  document.querySelector('button[data-copy="'+id+'"]').disabled=unavailable;
+  if(unavailable)$(id).textContent='当前后端不支持恢复此机型。请选择自动或手动上电。';
+ }
+}
 function showCommands(){
  const k=kind.value,s=scene.value,l=point.value,air=k==='quad'||k==='plane',noCar=k==='map'||k==='fleet',dock=k==='dock';
  const extra=extraModels[k];
- const opt=k==='fleet'?k:k+' --world '+s+(l?' --site '+l:'');
+ const power=$('pickPower').value;
+ const allowPower=!noCar&&!(air&&power==='restore');
+ const opt=k==='fleet'?k:k+' --world '+s+(l?' --site '+l:'')+(allowPower&&power?' --power '+power:'');
  noeticCommand('ros1Cmd',k,opt);
  const [gz,usd]=ros2Commands('pick',k,opt);
  $('gzCmd').textContent=gz;
  $('usdCmd').textContent=usd;
+ lifeOptions(k,noCar);
  $('sdfLink').href='worlds/'+s+'.sdf';$('sdfLink').textContent=s+'.sdf';
  $('usdLink').href='isaac/stages/'+s+'.usda';$('usdLink').textContent=s+'.usda';
  $('motionTip').textContent=k==='fleet'?'八款模型在全图中心静态展示。':extra?
@@ -1051,6 +1092,7 @@ function showCommands(){
  document.querySelectorAll('button[data-pick]').forEach(b=>b.classList.toggle('active',b.dataset.pick===[k,s,l].join(',')));
 }
 kind.onchange=()=>selectScene();scene.onchange=()=>selectSite();point.onchange=showCommands;
+for(const id of ['pickPower','lifeBackend','lifeAction'])$(id).onchange=showCommands;
 for(const suffix of ['Ground','Mavros','Qr','Rviz']){
  $('ros1Cmd'+suffix).onchange=showCommands;
  $('coordRos1'+suffix).onchange=showPosition;

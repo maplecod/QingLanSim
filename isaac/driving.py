@@ -2,6 +2,7 @@
 import math
 import time
 from fleet.controller import Controller, CHANNELS
+from qinglan_frames.geometry import relative_pose as local_pose
 from qinglan_io.channels import velocity
 from qinglan_rover.controller import RoverController
 from .vehicles import mul, inverse, rotate
@@ -24,10 +25,10 @@ def feedback(prev, current):
 
 
 def relative_pose(origin,pos,q):
-    """差速车 odom 与起点对齐，洞口等带初始偏航角的场景也从零开始。"""
+    """USD 使用 wxyz，统一坐标库使用 xyzw。初始滚转、俯仰和航向一并消除。"""
     p0,q0=origin
-    inv=inverse(q0)
-    return rotate(inv,tuple(x-y for x,y in zip(pos,p0))),mul(inv,q)
+    pose=local_pose((*p0,*q0[1:],q0[0]),(*pos,*q[1:],q[0]))
+    return pose[:3], (pose[-1],*pose[3:6])
 
 
 def wheel_rates(linear,angular):
@@ -52,6 +53,40 @@ def angular_drive(stage, base, name):
     return drive
 
 
+def odometry(parent, child, stamp, body, rot, lin, ang):
+    from nav_msgs.msg import Odometry
+    msg = Odometry()
+    msg.header.frame_id, msg.header.stamp, msg.child_frame_id = parent, stamp, child
+    r = msg.pose.pose.orientation
+    r.x, r.y, r.z, r.w = rot[1], rot[2], rot[3], rot[0]
+    for attr, values in ((msg.pose.pose.position, body), (msg.twist.twist.linear, lin),
+                         (msg.twist.twist.angular, ang)):
+        attr.x, attr.y, attr.z = map(float, values)
+    return msg
+
+
+class FlightOdom:
+    """只读飞行真值对照，保留 world 到机体的唯一 TF 链。"""
+    def __init__(self, kind, node):
+        from nav_msgs.msg import Odometry
+        self.kind = kind
+        self.prev = self.origin = None
+        self.publisher = node.create_publisher(Odometry, "/" + kind + "/sim_local_odom", 8)
+
+    def publish(self, stamp, world_pose):
+        p, q = world_pose[:3], (world_pose[6], *world_pose[3:6])
+        t = stamp.sec + stamp.nanosec * 1e-9
+        if self.origin is None or (self.prev and t < self.prev[0]):
+            self.origin = p, q
+        current = t, p, q
+        lin, ang = feedback(self.prev, current)
+        self.prev = current
+        body, rot = relative_pose(self.origin, p, q)
+        prefix = "ql_" + self.kind
+        self.publisher.publish(odometry(prefix + "/sim_odom", prefix + "/base_link", stamp,
+                                        body, rot, lin, ang))
+
+
 class _GroundBody:
     def __init__(self, stage, name, kind, node):
         self.kind = kind
@@ -61,11 +96,34 @@ class _GroundBody:
             raise RuntimeError("缺少根刚体 " + self.base + "base_link")
         self.prev = self.origin = None
         self.node = node
+        self.sub = None
+        self.command_generation = 0
         if node is not None:
             from nav_msgs.msg import Odometry
             from tf2_msgs.msg import TFMessage
             self.odom = node.create_publisher(Odometry, "/" + kind + "/odom", 8)
             self.tf = node.create_publisher(TFMessage, "/tf", 10)
+
+    def suspend(self):
+        self.commands(False)
+        self.hold()
+
+    def commands(self, enabled):
+        """跨暂停或断电边界重建订阅，丢弃 DDS 队列以及已交给执行器的旧回调。"""
+        if self.node is None or enabled == (self.sub is not None):
+            return
+        self.command_generation += 1
+        if not enabled:
+            self.node.destroy_subscription(self.sub)
+            self.sub = None
+            return
+        generation = self.command_generation
+
+        def receive(msg):
+            if generation == self.command_generation:
+                self.command(msg)
+
+        self.sub = self.node.create_subscription(*self.input_port, receive, 1)
 
     def sample(self, cache, sim):
         pos, q = body_pose(cache, self.body)
@@ -78,20 +136,12 @@ class _GroundBody:
 
     def publish(self, sim, pos, q, lin, ang, map_publisher, transforms=()):
         """同一次物理采样同时生成地图位姿、里程计和 TF。内部 wxyz，ROS 为 xyzw。"""
-        from nav_msgs.msg import Odometry
         from tf2_msgs.msg import TFMessage
         from .sensing import _tf, _stamp
-        body, rot = relative_pose(self.origin, pos, q) if self.kind == "rover" else (pos, q)
+        body, rot = relative_pose(self.origin, pos, q)
         stamp = _stamp(round(sim*1e9))
         tf = _tf("odom", "base_link", body, (*rot[1:], rot[0]), stamp)
-        msg = Odometry()
-        msg.header = tf.header
-        msg.child_frame_id = "base_link"
-        msg.pose.pose.position.x, msg.pose.pose.position.y, msg.pose.pose.position.z = map(float, body)
-        msg.pose.pose.orientation = tf.transform.rotation
-        for attr, values in ((msg.twist.twist.linear, lin), (msg.twist.twist.angular, ang)):
-            attr.x, attr.y, attr.z = map(float, values)
-        self.odom.publish(msg)
+        self.odom.publish(odometry("odom", "base_link", stamp, body, rot, lin, ang))
         self.tf.publish(TFMessage(transforms=[tf, *transforms]))
         if map_publisher is not None:
             world_pose = (*pos, *q[1:], q[0])
@@ -117,7 +167,8 @@ class Driver(_GroundBody):
             return
         from geometry_msgs.msg import Twist
         from std_msgs.msg import Float64
-        self.sub = node.create_subscription(Twist, velocity(kind).topic, self.command, 1)
+        self.input_port = Twist, velocity(kind).topic
+        self.commands(True)
         self.targets = [] if rover else [node.create_publisher(Float64, f"/{kind}/actuator/{n}", 1)
                                          for n in CHANNELS]
 
@@ -179,7 +230,8 @@ class LeggedDriver(_GroundBody):
         self.hold()
         if node is not None:
             from sensor_msgs.msg import JointState
-            self.sub = node.create_subscription(JointState, f"/{kind}/joint_targets", self.command, 1)
+            self.input_port = JointState, f"/{kind}/joint_targets"
+            self.commands(True)
             self.states = node.create_publisher(JointState, f"/{kind}/joint_states", 5)
 
     def command(self, msg):
@@ -188,6 +240,21 @@ class LeggedDriver(_GroundBody):
             self.targets = update_targets(self.table, self.targets, msg.name, msg.position)
         except ValueError as error:
             self.node.get_logger().warning(str(error), throttle_duration_sec=2.)
+
+    def latch_positions(self, angles):
+        """复位或切换控制权时，关节以实测位置保持，避免追赶上轮未完成的目标。"""
+        for j in self.table:
+            name = j['name']
+            value = max(j['lower'], min(j['upper'], angles[name]))
+            self.targets[name] = self.request[name] = value
+            self.drives[name].Set(math.degrees(value))
+
+    def suspend(self):
+        angles = self.request.copy()
+        if self.previous_angles is not None:
+            angles = {j['name']:a for j,a in zip(self.table,self.previous_angles,strict=True)}
+        super().suspend()
+        self.latch_positions(angles)
 
     def hold(self):
         self.prev = self.previous_angles = None

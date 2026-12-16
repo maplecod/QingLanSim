@@ -21,6 +21,11 @@ class InterfaceTests(unittest.TestCase):
             expected = {"/clock", "/tf", f"/{kind}/map_pose"}
             if kind in ("rover", "car"):
                 expected.update({"/tf_static", f"/{kind}/odom"})
+            else:
+                expected.add(f"/{kind}/sim_local_odom")
+                odom = next(r for r in rows if r["group"] == "odom")
+                self.assertEqual(odom["frame_id"], f"ql_{kind}/sim_odom")
+                self.assertEqual(odom["ros2_type"], "nav_msgs/msg/Odometry")
             if kind == "plane":
                 expected.add("/plane/gimbal/joint_states")
             self.assertEqual(expected, {r["topic"] for r in rows})

@@ -155,7 +155,7 @@ dialog::backdrop{background:#0d253861}
 <body>
 <header><div class="top">
 <a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#006b60"/><path fill="none" stroke="#caf9e4" stroke-width="2.7" d="M7 24L15 11 22 22 26 16 31 24M9 28H26"/><circle cx="24" cy="9" r="2" fill="white"/></svg>青岚 <span>ROS 使用手册</span></a>
-<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#motion">运动约束</a><a href="#topics">话题查询</a></nav>
+<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#motion">运动约束</a><a href="#lifecycle">上电与复位</a><a href="#topics">话题查询</a></nav>
 <a class="button" href="../青岚仿真指南.html#start">仿真指南 ↗</a>
 </div></header>
 <div class="frame">
@@ -241,8 +241,11 @@ dialog::backdrop{background:#0d253861}
 <section id="motion" class="manual"><div class="crumb">05　/　运动约束<a href="MOTION.md">Markdown 原文 ↗</a></div>
 {{motion}}
 </section>
+<section id="lifecycle" class="manual"><div class="crumb">06　/　上电与复位<a href="LIFECYCLE.md">Markdown 原文 ↗</a></div>
+{{lifecycle}}
+</section>
 <section id="topics">
-<div class="crumb">06　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
+<div class="crumb">07　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
 <h1>按机型查话题</h1>
 <p>方向从算法节点的角度读取。订阅仿真观测，发布控制目标。点击话题名即可复制。清单来自工程默认配置，实际连接请用下方命令确认。</p>
 <div class="filter">
@@ -275,7 +278,7 @@ dialog::backdrop{background:#0d253861}
 const $=id=>document.getElementById(id);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const ports=JSON.parse($('ports').textContent);
-const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',motion:'运动约束',topics:'话题查询'};
+const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',motion:'运动约束',lifecycle:'上电与复位',topics:'话题查询'};
 function el(tag,txt,cls){
  const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;
 }
@@ -328,7 +331,7 @@ function describe(path,group){
  if(group==='extra')return '外部状态 · 需已有发布节点';
  if(group==='pad')return '可选 · 降落板识别';
  const name=path.split('/').pop();
- const map={clock:'仿真时钟',tf:'动态变换',tf_static:'静态外参',map_pose:'地图位姿真值',odom:'里程计',imu:'惯性测量',cmd_vel:'车速与横摆角速度',joint_states:'关节反馈',joint_targets:'关节位置目标',pitch_cmd:'云台俯仰角',yaw_cmd:'云台偏航角',image:'相机图像',depth_image:'相机深度图',camera_info:'相机内参',scan:'激光扫描',detections:'毫米波检测',points:path.includes('/camera/')?'相机深度点云':'激光点云'};
+ const map={clock:'仿真时钟',tf:'动态变换',tf_static:'静态外参',map_pose:'地图位姿真值',odom:'局部里程计',sim_local_odom:'仿真局部真值 · 仅对照',imu:'惯性测量',cmd_vel:'车速与横摆角速度',joint_states:'关节反馈',joint_targets:'关节位置目标',pitch_cmd:'云台俯仰角',yaw_cmd:'云台偏航角',image:'相机图像',depth_image:'相机深度图',camera_info:'相机内参',scan:'激光扫描',detections:'毫米波检测',points:path.includes('/camera/')?'相机深度点云':'激光点云'};
  return map[name]||name;
 }
 for(const [key,info] of Object.entries(ports))$('kind').add(new Option(info.name+' · '+key,key));

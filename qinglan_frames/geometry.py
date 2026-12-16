@@ -29,6 +29,24 @@ def rotate(q,vector):
     return quaternion_product(quaternion_product(q,(*vector,0.)),qi)[:3]
 
 
+def relative_pose(origin, pose):
+    """T_origin_body = inverse(T_world_origin) × T_world_body。包含初始三轴旋转。"""
+    base = checked_pose(origin)
+    current = checked_pose(pose)
+    inv = (-base[3], -base[4], -base[5], base[6])
+    delta = tuple(current[i] - base[i] for i in range(3))
+    return checked_pose((*rotate(inv, delta), *quaternion_product(inv, current[3:])))
+
+
+def compose_pose(parent, local):
+    """T_world_body = T_world_origin × T_origin_body。"""
+    base = checked_pose(parent)
+    offset = checked_pose(local)
+    shifted = rotate(base[3:], offset[:3])
+    return checked_pose((*(base[i] + shifted[i] for i in range(3)),
+                         *quaternion_product(base[3:], offset[3:])))
+
+
 def from_spawn(p):
     """将 (x, y, z, 偏航角度数) 转为七元组。"""
     x,y,z,heading=p

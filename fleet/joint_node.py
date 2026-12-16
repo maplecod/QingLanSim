@@ -1,4 +1,5 @@
 """ROS 2 具名关节目标转为 Gazebo 的单关节伺服输入，反馈由物理关节提供。"""
+import os
 import sys
 from .articulation import axis_rotation, joint_table, update_targets
 
@@ -21,9 +22,13 @@ def main():
     actuator = {j["name"]: node.create_publisher(Float64, base + "/actuator/" + j["name"], 1)
                 for j in table}
     desired = {name: 0.0 for name in actuator}
+    hold_path = os.getenv('QL_JOINT_HOLD')
 
     def command(msg):
         nonlocal desired
+        # 暂停期间仍消费消息，丢弃新的关节目标，恢复时保留暂停前的姿态。
+        if hold_path and os.path.exists(hold_path):
+            return
         try:
             desired = update_targets(table, desired, msg.name, msg.position)
         except (TypeError, ValueError) as exc:

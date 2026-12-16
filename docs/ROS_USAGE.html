@@ -155,7 +155,7 @@ dialog::backdrop{background:#0d253861}
 <body>
 <header><div class="top">
 <a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#006b60"/><path fill="none" stroke="#caf9e4" stroke-width="2.7" d="M7 24L15 11 22 22 26 16 31 24M9 28H26"/><circle cx="24" cy="9" r="2" fill="white"/></svg>青岚 <span>ROS 使用手册</span></a>
-<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#motion">运动约束</a><a href="#topics">话题查询</a></nav>
+<nav aria-label="手册分册"><a href="#home">使用路线</a><a href="#ros1">ROS 1</a><a href="#ros2">ROS 2</a><a href="#dev">算法接入</a><a href="#px4">PX4</a><a href="#motion">运动约束</a><a href="#lifecycle">上电与复位</a><a href="#topics">话题查询</a></nav>
 <a class="button" href="../青岚仿真指南.html#start">仿真指南 ↗</a>
 </div></header>
 <div class="frame">
@@ -246,7 +246,7 @@ dialog::backdrop{background:#0d253861}
 sudo apt update
 sudo apt install build-essential cmake gazebo11 libgazebo11-dev \
     ros-noetic-catkin ros-noetic-gazebo-ros-pkgs ros-noetic-gazebo-plugins \
-    ros-noetic-gazebo-dev ros-noetic-tf2-ros ros-noetic-rviz \
+    ros-noetic-gazebo-dev ros-noetic-gazebo-msgs ros-noetic-std-srvs ros-noetic-tf2-ros ros-noetic-rviz \
     python3-numpy python3-opencv python3-pip
 /usr/bin/python3 -m pip install --user &#x27;tomli==2.0.1&#x27;</code></pre>
 <h3 id="ros1-4">只在 Gazebo 中打开地图或静态模型</h3>
@@ -270,6 +270,7 @@ source &quot;$HOME/qinglan_noetic_ws/devel/setup.bash&quot;</code></pre>
 <p>检查 <code>echo &quot;$ROS_DISTRO&quot;</code> 应输出 <code>noetic</code>，<code>rospack find qinglan_classic</code> 应能找到独立包。插件目录应有 <code>libqinglan_drive.so</code> 和 <code>libqinglan_ray.so</code>。个人工作区目录不同的用户请将下文的默认路径换为自己的目录。</p>
 <h2 id="ros1-6">2. 启动动态模型，读传感器并试车</h2>
 <h3 id="ros1-7">第一次启动</h3>
+<p><a href="#lifecycle">生命周期控制</a>默认自动上电。需要先加载算法时，可运行 <code>python3 run.py car --ros1 --world starter --power manual</code>，再从另一终端运行 <code>python3 tools/lifecycle.py car --panel --backend classic</code> 或 <code>python3 tools/lifecycle.py car on --backend classic</code>。ROS Master 使用本机地址。升级后先按第 1 节重新编译并加载插件。</p>
 <p><strong>终端 A</strong>　选一个独立空场。roslaunch 会在本机需要时启动 ROS Master。先只开一个实例，确保 <code>/clock</code> 唯一。</p>
 <pre data-lang="bash"><code>python3 run.py rover --ros1 --world starter --rviz</code></pre>
 <p>Gazebo 显示场景和实体外观，RViz 显示 ROS 消息和坐标系。看到车体后确认仿真未暂停。先观察，再控制。下文每组先开终端 A，保持运行，再在其他终端使用同一环境。</p>
@@ -317,7 +318,7 @@ python3 tools/keyboard.py car --ros1 --speed 0.5 --radius 3</code></pre>
 <tr><td>人形</td><td><code>python3 run.py humanoid --ros1 --world starter --rviz</code></td><td><code>python3 tools/posture.py humanoid wave --ros1</code></td></tr>
 <tr><td>机器狗</td><td><code>python3 run.py quadruped --ros1 --world starter --rviz</code></td><td><code>python3 tools/posture.py quadruped crouch --ros1</code></td></tr>
 </tbody></table></div>
-<p>建议先执行对应的只读检查，如 <code>python3 -m ros1.check humanoid --timeout 60</code>。两款机器人都支持 <code>stand</code> 回零及 <code>crouch</code> 下蹲目标。<code>wave</code> 是人形举手的目标姿态。关节伺服只控制角度，当前未集成自主步态和平衡控制器。失稳后请重启场景，关节回零不能保证起身。两款飞机的启动和验收见第 5 节。</p>
+<p>建议先执行对应的只读检查，如 <code>python3 -m ros1.check humanoid --timeout 60</code>。两款机器人都支持 <code>stand</code> 回零及 <code>crouch</code> 下蹲目标。<code>wave</code> 是人形举手的目标姿态。关节伺服只控制角度，当前未集成自主步态和平衡控制器。失稳后可用“一键复位”恢复初始姿态，关节回零不能保证起身。两款飞机的启动和验收见第 5 节。</p>
 <h2 id="ros1-11">3. 地图、起点与传感器</h2>
 <h3 id="ros1-12">把同一台车放到指定位置</h3>
 <p>用 <code>python3 run.py --list</code> 查看内置地图、各区左下角和中心。以下命令每次选一条。<code>--spawn</code> 是场景局部坐标，<code>--spawn-map</code> 是全图 ENU。四个值依次表示 X、Y、Z（米）和偏航角（度）。0° 朝东，90° 朝北。<code>--site</code>、<code>--spawn</code>、<code>--spawn-map</code>、<code>--spawn-file</code> 互斥。<code>--spawn-file</code> 已包含地图名，不再传 <code>--world</code>。</p>
@@ -337,7 +338,7 @@ python3 tools/keyboard.py car --ros1 --speed 0.5 --radius 3</code></pre>
 <li><code>--headless</code> 只关闭 gzclient 图形界面，不能与 <code>--rviz</code> 同用。相机仍需要可用的 OpenGL 渲染环境。第一次建议用桌面环境和小地图。<code>fleet</code> 是静态展示，不启动控制器。</li>
 <li>使用外部定位节点提供 <code>map → odom</code> 时加 <code>--no-map-tf</code>。<code>map_pose</code> 仍提供仿真真值。地面模型共用 <code>odom/base_link</code>，不支持同时启动两个同名 TF 树。</li>
 </ul>
-<p>在第一个 <code>lab</code> 示例中，终端 B 对比以下两条。静止时 <code>map_pose</code> 的平面位置应接近 <code>(-280, 78)</code>，<code>odom</code> 应接近 <code>(20, 78)</code>。若改用相同位置的差速车，原始里程计在出生处接近零。向规划器输入 <code>map_pose</code> 时不要再叠加出生位置或区域中心。Z 可能因落地接触而变化。</p>
+<p>在第一个 <code>lab</code> 示例中，终端 B 对比以下两条。静止时 <code>map_pose</code> 的平面位置应接近 <code>(-280, 78)</code>，场景内的放置位置为 <code>(20, 78)</code>，六款地面模型的 <code>odom</code> 默认在上电时归零。向规划器输入 <code>map_pose</code> 时不要再叠加出生位置或区域中心。Z 可能因落地接触而变化。</p>
 <pre data-lang="bash"><code>rostopic echo -n 1 /car/map_pose
 rostopic echo -n 1 /car/odom</code></pre>
 <h3 id="ros1-13">修改感知配置后如何核验</h3>
@@ -364,7 +365,8 @@ rostopic echo -n 1 /rover/camera/front/camera_info</code></pre>
 <div class="scroll"><table><thead><tr><th>规划器操作</th><th>话题</th><th>ROS 1 类型与约定</th></tr></thead><tbody>
 <tr><td>订阅仿真时间</td><td><code>/clock</code></td><td><code>rosgraph_msgs/Clock</code>，启动文件设置 <code>/use_sim_time=true</code></td></tr>
 <tr><td>订阅全图真值</td><td>八款模型的 <code>/{机型}/map_pose</code></td><td><code>geometry_msgs/PoseStamped</code>，<code>frame_id=map</code>，ENU</td></tr>
-<tr><td>订阅地面反馈</td><td>六款地面模型的 <code>/{机型}/odom</code></td><td><code>nav_msgs/Odometry</code>，车体系速度。双轮车以出生位姿归零，其余地面模型保持场景坐标</td></tr>
+<tr><td>订阅地面反馈</td><td>六款地面模型的 <code>/{机型}/odom</code></td><td><code>nav_msgs/Odometry</code>，车体系速度。默认以上电首帧的位置与姿态为参考</td></tr>
+<tr><td>订阅飞行器局部真值</td><td><code>/quad/sim_local_odom</code>、<code>/plane/sim_local_odom</code></td><td><code>nav_msgs/Odometry</code>，仿真对照用，MAVROS 的飞控估计另行读取</td></tr>
 <tr><td>持续发布车速</td><td><code>/{rover,car,sedan,offroad}/cmd_vel</code></td><td><code>geometry_msgs/Twist</code>，<code>linear.x</code> 用 m/s，<code>angular.z</code> 用 rad/s。推荐 20 Hz</td></tr>
 <tr><td>关节反馈与目标</td><td><code>/{humanoid,quadruped}/joint_states</code>、<code>joint_targets</code></td><td><code>sensor_msgs/JointState</code>，按名称配对，单位 rad</td></tr>
 <tr><td>轿车、越野车、人形和机器狗</td><td><code>/{机型}/imu</code>、<code>/{机型}/lidar/top/points</code></td><td><code>sensor_msgs/Imu</code>、<code>sensor_msgs/PointCloud2</code>，默认多线激光无单层 scan</td></tr>
@@ -487,6 +489,7 @@ gz sdf -k output/noetic_rover/sim.world</code></pre>
 <pre data-lang="bash"><code>roslaunch output/noetic_rover/classic.launch</code></pre>
 <pre data-lang="bash"><code># 只运行 Classic 的离线测试，兼容系统 Python 3.8
 python3 -m unittest discover -s tests -p &#x27;test_classic*.py&#x27;</code></pre>
+<p>直接运行导出的 <code>classic.launch</code> 使用常规 roslaunch 流程。需要上电、复位和现场恢复操作时，请用 <code>run.py --ros1</code> 统一入口。动态导出的 <code>lifecycle.json</code> 记录启动计划。</p>
 <p>导出目录包含 <code>sim.world</code>、<code>classic.launch</code>、<code>coordinates.json</code>，动态地面模型另有 <code>devices.json</code>，单机和联合模式还生成 <code>sensors.rviz</code>。<code>--generate-only</code> 不启动 ROS 或 Gazebo。单独的 <code>gz sdf -k</code> 需要本机安装 Classic 命令行工具。跨电脑移动工程后请在新路径重新生成。正常启动使用临时目录，关闭后自动清理。全库重建工具 <code>workspace.py</code> 需要 Python 3.11+，Noetic 日常运行无需重建全库。</p>
 <p>未构建 PX4 时，飞行器可加 <code>--no-px4</code> 导出载荷，或用 <code>dock --start check</code> 导出静态验码场景。导出启用飞控的模型时仍会检查本地 PX4 构建产物。离线单元测试使用简化的 PX4 模型与包查询替身，无需编译 PX4。具体范围见 <a href="#mavros">MAVROS 离线检查</a>。</p>
 <h3 id="ros1-27">从现象定位问题</h3>
@@ -495,7 +498,7 @@ python3 -m unittest discover -s tests -p &#x27;test_classic*.py&#x27;</code></pr
 <tr><td>缺少插件或场景有模型但无话题</td><td><code>ls &quot;$HOME/qinglan_noetic_ws/devel/lib&quot;/libqinglan_*.so</code> 应列出 drive 和 ray。检查 gzserver 的插件报错。请从 roslaunch 启动，确保 ROS API 插件已加载</td></tr>
 <tr><td>报 <code>tomllib</code>、<code>tomli</code> 或 <code>rospy</code> 缺失</td><td>用 <code>/usr/bin/python3</code> 检查依赖。默认 Python 3.8 需要 tomli，先加载 Noetic 环境</td></tr>
 <tr><td>相机没有图像</td><td>先看 <code>rostopic hz /rover/camera/front/image</code>，再检查 OGRE、显示服务与 GPU。CPU 雷达有数据不能证明相机正常</td></tr>
-<tr><td>车辆不走</td><td>检查 <code>/clock</code>、<code>/rover/cmd_vel</code> 或 <code>/car/cmd_vel</code> 的发布者和订阅者。阿克曼车辆另检查对应的 <code>odom</code>。<code>fleet</code> 和 <code>dock --start check</code> 禁用车控</td></tr>
+<tr><td>车辆不走</td><td>先运行 <code>python3 tools/lifecycle.py car status --backend classic</code> 确认上电且正在运行，<code>car</code> 换成实际入口名。检查 <code>/clock</code>、<code>/rover/cmd_vel</code> 或 <code>/car/cmd_vel</code> 的发布者和订阅者。阿克曼车辆另检查对应的 <code>odom</code>。<code>fleet</code> 和 <code>dock --start check</code> 禁用车控</td></tr>
 <tr><td>慢或传感器超时</td><td>换 <code>starter</code> 或 <code>bench</code> 场景，关闭不需要的 RViz 图层或传感器，再调整 <code>ros1.check --timeout</code></td></tr>
 <tr><td>RViz 没有图像或地图</td><td>地面图像默认关闭。确认 Displays 勾选正确话题及 Fixed Frame 存在。<code>map</code> 是坐标系名，启动器不会自动发布 <code>/map</code> 栅格</td></tr>
 <tr><td>报缺少关节 TF 或姿态不变</td><td>确认加载的是新编译插件，<code>/humanoid/joint_states</code> 时间戳在递增，名称和角度在 <code>--list</code> 范围内，检查是否暂停或已跌倒</td></tr>
@@ -588,7 +591,8 @@ ros2 launch qinglan_rover sim.launch.py world:=bench</code></pre>
 <p>终端 A 和 B 均先按第 2 节加载本机 ROS 2 环境和仿真域。</p>
 <h3 id="ros2-8">终端 A 打开空场</h3>
 <pre data-lang="bash"><code>python3 run.py rover --world starter</code></pre>
-<p>保持终端运行。窗口中应出现差速车，场景处于播放状态。<code>starter</code> 适合验证运动，周围可能没有可见目标。需要有已知距离的挡板时换用 <code>bench</code> 并保持静止。</p>
+<p>保持终端运行。默认自动上电，窗口中应出现差速车，场景处于播放状态。<code>starter</code> 适合验证运动，周围可能没有可见目标。需要有已知距离的挡板时换用 <code>bench</code> 并保持静止。</p>
+<p>可在另一终端用 <code>python3 tools/lifecycle.py rover --panel</code> 打开<a href="#lifecycle">本地控制面板</a>。选择手动启动时，在终端 A 的命令末尾加 <code>--power manual</code>，再用面板上电或运行 <code>python3 tools/lifecycle.py rover on</code>。Isaac Sim 的面板与控制命令追加 <code>--backend isaac</code>。</p>
 <h3 id="ros2-9">终端 B 只读检查</h3>
 <pre data-lang="bash"><code>ros2 topic info -v /clock
 ros2 topic list -t
@@ -603,7 +607,7 @@ python3 tools/planner_demo.py rover --observe-only</code></pre>
 <pre data-lang="bash"><code>python3 tools/planner_demo.py rover --distance 2 --speed 0.35
 ros2 topic echo /rover/map_pose --once
 ros2 topic echo /rover/odom --once --qos-reliability best_effort</code></pre>
-<p><a href="../tools/planner_demo.py">示例程序</a>沿起步朝向行驶约 2 m 后发零速。默认朝东时应看到 <code>map_pose</code> 的 X 增加约 2 m，停车后 <code>odom.twist.twist.linear.x</code> 接近 0。用 <code>--source odom</code> 可切换到原始里程计反馈。脚本以车的初始朝向为参考，起步朝北时增加的是全图 Y。</p>
+<p><a href="../tools/planner_demo.py">示例程序</a>沿起步朝向行驶约 2 m 后发零速。默认朝东时应看到 <code>map_pose</code> 的 X 增加约 2 m，停车后 <code>odom.twist.twist.linear.x</code> 接近 0。用 <code>--source odom</code> 可切换到局部里程计反馈。脚本以车的初始朝向为参考，起步朝北时增加的是全图 Y。</p>
 <h2 id="ros2-11">4. 切换机型、地图与起点</h2>
 <h3 id="ros2-12">八款模型如何启动</h3>
 <p>下表是 <strong>Gazebo Harmonic</strong> 命令，位置为各自默认场景坐标，单位 m，默认朝东。每次选择一行。六款地面模型默认启用 ROS 2。飞机需按第 8 节准备 PX4，再加 <code>--ros</code> 开启载荷和地图位姿。</p>
@@ -629,7 +633,7 @@ python3 run.py quadruped --world course --site steps_05</code></pre>
 <li><code>--spawn</code> 取所加载场景的局部坐标。<code>--spawn-map</code> 取全图 ENU，未给 <code>--world</code> 时加载全图。顺序均为 X、Y、Z、偏航角，前三项为米，末项为度，0° 朝东、90° 朝北。Z 填模型原点的绝对高度，换到坡面要另计地面高程。人形原点在骨盆，机器狗原点在躯干。</li>
 <li><code>--spawn-file</code> 从文件读取世界和位姿，不能再传 <code>--world</code>。<code>--site</code> 选择<a href="../terrain/sites.json">试验段</a>首点和朝向，不执行路线。四种定位方式互斥。<code>bench</code> 与 <code>starter</code> 没有全图配准，使用局部起点。</li>
 <li>洞口例子中 <code>/car/map_pose</code> 的 XY 应在 (1500, 18) 附近。<code>cave</code> 分区中心为 (1500, 0)，局部 XY 为 (0, 18)。读取全图位姿后不要再次叠加中心。见 <a href="MAP.md">12 分区起点表</a> 和 <a href="COORDINATES.md">TF 换算</a>。</li>
-<li>地面模型默认广播 <code>map → odom → base_link</code>。差速车里程计以起步为参考，其他地面模型保留场景坐标。要让 SLAM 或定位器接管 <code>map → odom</code>，启动时追加 <code>--no-map-tf</code>，仿真真值 <code>map_pose</code> 仍可用于评估。<code>map</code> 坐标系不会自动产生 <code>/map</code> 占据栅格。</li>
+<li>地面模型默认广播 <code>map → odom → base_link</code>。六款地面模型的 <code>odom</code> 默认以上电首帧的位置和姿态为参考。要让 SLAM 或定位器接管 <code>map → odom</code>，启动时追加 <code>--no-map-tf</code>，仿真真值 <code>map_pose</code> 仍可用于评估。<code>map</code> 坐标系不会自动产生 <code>/map</code> 占据栅格。</li>
 </ul>
 <h2 id="ros2-14">5. 订阅传感器，配置 RViz2 和 QoS</h2>
 <h3 id="ros2-15">选择正确的数据</h3>
@@ -637,7 +641,8 @@ python3 run.py quadruped --world course --site steps_05</code></pre>
 <div class="scroll"><table><thead><tr><th>话题</th><th>类型</th><th>适用对象与用途</th></tr></thead><tbody>
 <tr><td><code>/clock</code></td><td><code>rosgraph_msgs/msg/Clock</code></td><td>跟随场景的节点设 <code>use_sim_time:=true</code>。使用 PX4 DDS 的算法按第 8 节选时钟</td></tr>
 <tr><td><code>/K/map_pose</code></td><td><code>geometry_msgs/msg/PoseStamped</code></td><td>八款模型的仿真真值，独立场地使用本地参考</td></tr>
-<tr><td><code>/K/odom</code></td><td><code>nav_msgs/msg/Odometry</code></td><td>六款地面模型的里程计和机体速度</td></tr>
+<tr><td><code>/K/odom</code></td><td><code>nav_msgs/msg/Odometry</code></td><td>六款地面模型的局部里程计和机体速度</td></tr>
+<tr><td><code>/K/sim_local_odom</code></td><td><code>nav_msgs/msg/Odometry</code></td><td>动态四旋翼和固定翼启用 <code>--ros</code> 后的局部仿真真值</td></tr>
 <tr><td><code>/K/imu</code></td><td><code>sensor_msgs/msg/Imu</code></td><td>轿车、越野车、人形和机器狗的基座 IMU</td></tr>
 <tr><td><code>/rover/lidar/top/scan</code></td><td><code>sensor_msgs/msg/LaserScan</code></td><td>差速车顶置单线雷达，同前缀还有 <code>points</code></td></tr>
 <tr><td><code>/car/lidar/D/scan</code></td><td><code>sensor_msgs/msg/LaserScan</code></td><td>巡检车 <code>front</code> 和 <code>rear</code> 为原始扫描，默认 <code>top</code> 是合并结果</td></tr>
@@ -733,7 +738,7 @@ python3 run.py plane --world airport --ros --dds</code></pre>
 <tr><td><code>--ros</code></td><td>Gazebo 载荷、<code>/clock</code>、<code>/tf</code>、<code>/quad/map_pose</code> 或 <code>/plane/map_pose</code>，以及固定翼云台桥接</td><td><code>ros2 topic info -v /clock</code> 及下方载荷命令</td></tr>
 <tr><td><code>--dds</code></td><td>本次 SITL 的 Micro XRCE-DDS Agent，默认 UDP 8888。已有外部 Agent 时省略</td><td><code>ros2 topic list -t | grep /fmu/</code>，再运行共用接口检查</td></tr>
 </tbody></table></div>
-<p><strong>飞行控制由 PX4 执行。</strong> 飞机没有默认的 <code>cmd_vel</code> 速度入口或 <code>odom</code> 里程计输出。<code>map_pose</code> 是地图系仿真真值。算法需要飞控估计时读取 PX4 局部位置、姿态与状态，注意 NED / FRD 和 ENU / FLU 的区别。另开同域系统终端，加载相同的 PX4 消息环境，按机型执行一条只读检查。</p>
+<p><strong>飞行控制由 PX4 执行。</strong> 飞机不使用地面机型的 <code>cmd_vel</code> 或 <code>odom</code> 接口。<code>map_pose</code> 是地图系仿真真值，<code>sim_local_odom</code> 提供相对起点的真值对照。算法需要飞控估计时读取 PX4 局部位置、姿态与状态，注意 NED / FRD 和 ENU / FLU 的区别。另开同域系统终端，加载相同的 PX4 消息环境，按机型执行一条只读检查。</p>
 <pre data-lang="bash"><code>python3 tools/px4_io.py sim quad
 python3 tools/px4_io.py sim plane</code></pre>
 <p>默认检查 <code>/fmu/out/vehicle_local_position</code>、<code>/fmu/out/vehicle_attitude</code> 和 <code>/fmu/out/vehicle_status</code>。检查器按本机 <code>px4_msgs</code> 解析消息版本后缀。加 <code>--payload</code> 可同时要求对应载荷出帧。若已有自定义飞控通信节点，按 <a href="#px4">共用接口说明</a> 选择 <code>--state-topic</code>。检查通过只说明所需话题和数据可用。完整的接入方式见<a href="PLANNING.md">规划与飞控</a>和 <a href="https://docs.px4.io/v1.16/en/sim_gazebo_gz/">PX4 Gazebo 机型</a>。</p>
@@ -826,8 +831,8 @@ ros2 bag play &quot;$BAG&quot; --clock 50</code></pre>
 <h3 id="ros2-36">按目标选择检查工具</h3>
 <div class="scroll"><table><thead><tr><th>目标</th><th>命令</th><th>要看什么</th></tr></thead><tbody>
 <tr><td>离线检查工程</td><td><code>python3 workspace.py check</code></td><td>使用 Python 3.11+ 和 NumPy，在临时目录重建、比对并运行测试。Humble 的系统 Python 3.10 可直接运行场景</td></tr>
-<tr><td>只看一份配置的装配结果</td><td><code>python3 run.py sedan --world starter --generate-only sim-output/sedan_gz</code></td><td>检查 <code>sim.sdf</code>、<code>bridge.yaml</code>、<code>devices.json</code> 与 <code>coordinates.json</code></td></tr>
-<tr><td>离线检查同起点的 USD</td><td><code>python3 run_isaac.py sedan --world starter --generate-only sim-output/sedan_usd</code></td><td>比对 <code>scene.usda</code> 和 <code>coordinates.json</code>，保留引用路径</td></tr>
+<tr><td>只看一份配置的装配结果</td><td><code>python3 run.py sedan --world starter --generate-only sim-output/sedan_gz</code></td><td>检查 <code>sim.sdf</code>、<code>bridge.yaml</code>、<code>devices.json</code>、<code>coordinates.json</code> 和 <code>lifecycle.json</code></td></tr>
+<tr><td>离线检查同起点的 USD</td><td><code>python3 run_isaac.py sedan --world starter --generate-only sim-output/sedan_usd</code></td><td>比对 <code>scene.usda</code>、<code>coordinates.json</code> 和 <code>lifecycle.json</code>，保留引用路径</td></tr>
 <tr><td>用 Harmonic 检查 SDF</td><td><code>python3 tools/verify_native.py</code></td><td>调用 <code>gz sdf -k</code> 解析模型与演示场景，不启动仿真</td></tr>
 <tr><td>单独验收差速车</td><td><code>python3 tools/verify_rover.py</code></td><td>自动启动独立标定场，静止检查传感器后退出</td></tr>
 <tr><td>检查正在运行的默认巡检车</td><td><code>python3 tools/verify_native.py --payload car</code></td><td>前、后及合并激光扫描和点云</td></tr>
@@ -838,12 +843,13 @@ ros2 bag play &quot;$BAG&quot; --clock 50</code></pre>
 <h3 id="ros2-37">按现象处理</h3>
 <div class="scroll"><table><thead><tr><th>现象</th><th>先检查</th><th>下一步</th></tr></thead><tbody>
 <tr><td>打开窗口却没有 ROS 话题</td><td>是否只打开了静态场景、<code>--gazebo-only</code> 或 <code>--generate-only</code></td><td>单独使用 Gazebo 飞行器时给 <code>run.py</code> 加 <code>--ros</code>，镜像时只给 <code>run_isaac.py</code> 加 <code>--ros</code>。核对 <code>ROS_DOMAIN_ID</code></td></tr>
+<tr><td>手动启动后没有观测</td><td><code>python3 tools/lifecycle.py --list</code></td><td>确认选择了当前机型和后端，再上电。控制工具需使用与启动器相同的状态目录</td></tr>
 <tr><td>Gazebo 有数据，ROS 没有</td><td><code>gz topic -l</code>、<code>ros2 topic list -t</code>、<code>ros2 pkg prefix ros_gz_bridge</code></td><td>Humble 核对已安装 <code>ros-humble-ros-gzharmonic</code>。检查日志，避免重复启动全量桥</td></tr>
 <tr><td>有地图位姿但没有飞控状态</td><td><code>uxrce_dds_client status</code>、Agent、域和 <code>px4_msgs</code> 版本</td><td>按第 8 节检查 <code>/fmu/</code> 话题、命名空间与消息版本后缀，确认只有一个 Agent 占用对应端口</td></tr>
 <tr><td>RViz2 能选话题却没有画面</td><td><code>ros2 topic info -v</code> 中发布者的 QoS、消息坐标系、时间</td><td>传感器改 Best Effort，先用原始帧，再逐段排查 TF</td></tr>
 <tr><td>点云有帧但没有障碍物</td><td>空场、视场、传感器方向、量程</td><td>差速车重启到 <code>bench</code>，静止时运行 <code>python3 scripts/monitor.py --bench</code>，前向激光中心约 4 m</td></tr>
-<tr><td>车不动或一动就停</td><td>播放状态、速度话题的订阅者和发布者、里程计</td><td>只留一个连续速度源，检查超时和实际位移。阿克曼车不能原地旋转</td></tr>
-<tr><td>机器人有目标却没站稳</td><td>关节名、单位、限位、时间戳、初始高度</td><td>实测角度与目标分开检查。跌倒后重启空场，动态平衡需单独实现</td></tr>
+<tr><td>车不动或一动就停</td><td>上电及播放状态、速度话题的订阅者和发布者、里程计</td><td>只留一个连续速度源，检查超时和实际位移。阿克曼车不能原地旋转</td></tr>
+<tr><td>机器人有目标却没站稳</td><td>关节名、单位、限位、时间戳、初始高度</td><td>实测角度与目标分开检查。跌倒后用“一键复位”恢复初始姿态，动态平衡需单独实现</td></tr>
 <tr><td>PX4 等待传感器</td><td><code>gz topic -l</code> 与启动日志给出的缺失路径</td><td>核对机型、<code>GZ_PARTITION</code> 和渲染状态。大地图加载慢时可加 <code>--timeout 180</code></td></tr>
 <tr><td>Isaac 内部导入 rclpy 失败</td><td>是否混入系统 Python 或重复设置库路径</td><td>新开干净终端只做第 9 节设置。外部 ROS 命令始终用系统终端</td></tr>
 </tbody></table></div>
@@ -875,6 +881,7 @@ python3 run.py car --ros1 --world cave --site cave_spine --rviz</code></pre>
 source &quot;$HOME/qinglan_noetic_ws/devel/setup.bash&quot;
 rostopic echo -n 1 /clock
 rostopic echo -n 1 /car/map_pose
+rostopic echo -n 1 /car/odom
 rostopic echo -n 1 /car/lidar/front/scan/header</code></pre>
 <h3 id="dev-4">ROS 2 的两个终端</h3>
 <p>终端 A 使用 Harmonic。若改用 Isaac Sim，先按 <a href="#ros2">ROS 2 手册</a> 第 9 节准备独立 Isaac 终端，与系统端保持相同的 <code>ROS_DOMAIN_ID=42</code>，改为 <code>&quot;$ISAAC/python.sh&quot; run_isaac.py car --world cave --site cave_spine --ros</code>。只启动其中一端。</p>
@@ -886,13 +893,15 @@ python3 run.py car --world cave --site cave_spine</code></pre>
 export ROS_DOMAIN_ID=42
 ros2 topic echo /clock --once --qos-reliability best_effort
 ros2 topic echo /car/map_pose --once --qos-reliability best_effort
+ros2 topic echo /car/odom --once --qos-reliability best_effort
 ros2 topic echo /car/lidar/front/scan --field header --once --qos-reliability best_effort</code></pre>
 <h3 id="dev-5">什么结果算正常</h3>
 <div class="scroll"><table><thead><tr><th>对照项</th><th>预期结果</th></tr></thead><tbody>
 <tr><td><code>cave</code> 场景内初始位置</td><td>X ≈ 0 m，Y ≈ 18 m，模型放置 Z = 0.015 m。接触地面后 Z 可变</td></tr>
 <tr><td><code>/car/map_pose</code></td><td><code>header.frame_id</code> 为 <code>map</code>，X ≈ 1500 m，Y ≈ 18 m，偏航约 +90°</td></tr>
+<tr><td><code>/car/odom</code></td><td>默认上电首帧的位置与偏航均接近零。局部 X 沿起始车头方向，Y 指向起始车头左侧</td></tr>
 <tr><td>换成 <code>--world qinglan --site cave_spine</code></td><td>仍在同一个全图点。此时世界原点已改变，不能再给 <code>map_pose</code> 加 1500 m</td></tr>
-<tr><td>水平直行 1 m</td><td>地图 Y 约增 1 m，X 变化较小。里程计速度 <code>twist.twist.linear.x</code> 代表车体前向速度</td></tr>
+<tr><td>水平直行 1 m</td><td>全图 Y 约增 1 m，局部里程计 X 约增 1 m。里程计速度 <code>twist.twist.linear.x</code> 代表车体前向速度</td></tr>
 <tr><td>观测异常</td><td>先比较 <code>/clock</code>、消息头和 TF，再检查是否使用了两套发布者或同名仿真实例</td></tr>
 </tbody></table></div>
 <p><code>starter</code> 与 <code>bench</code> 是独立场地。其 <code>map</code> 仅代表当前世界，无法直接叠加城区航点。需要用距区域左下角的距离定位时，按<a href="MAP.md">分区边界</a>换算。分区的局部原点通常在中心。</p>
@@ -992,7 +1001,7 @@ python3 tools/ros_interfaces.py plane --sensors --control</code></pre>
 <li>每次回调校验时间戳、四元数、定位状态和坐标系。缓存最新有效状态。点云按其采样时刻查 TF，避免把上一时刻的位姿用于当前扫描。</li>
 <li>每 50 ms 计算一次控制量。ROS 1 的发布端使用 <code>rospy.Publisher(&quot;/car/cmd_vel&quot;, Twist, queue_size=1, latch=False)</code>。ROS 2 的发布端使用 <code>node.create_publisher(Twist, &quot;/car/cmd_vel&quot;, 1)</code>，保持可靠、非持久化。两边都从 <code>geometry_msgs.msg</code> 导入 <code>Twist</code>。</li>
 <li>每个周期新建 <code>Twist()</code>，给 <code>linear.x</code>、<code>angular.z</code> 赋值。按车体能力限制速度、曲率和变化率。参考<a href="PLANNING.md">运动模型与 C++ 接口</a>和<a href="../fleet/controller.py">自编控制器</a>。</li>
-<li>时钟回退、反馈停更、目标撤销、轨迹过期或没有可行路径时，丢弃旧轨迹，发零速并等待新状态。四车默认指令超时 0.50 s，阿克曼车还检查 0.40 s 里程计超时。实际制动距离要看反馈。</li>
+<li><a href="#lifecycle">复位、里程计归零、恢复现场</a>后清空轨迹和同步队列，等待新参考系的有效位姿。这些操作不一定伴随仿真时间回退。时钟回退、反馈停更、目标撤销、轨迹过期或没有可行路径时，丢弃旧轨迹，发零速并等待新状态。四车默认指令超时 0.50 s，阿克曼车还检查 0.40 s 里程计超时。实际制动距离要看反馈。</li>
 <li>验收至少记录时间、期望与实测速度、横向误差、航向误差和终点误差。保留唯一的控制源。内部话题 <code>/rover/drive</code> 和 <code>/车名/actuator/*</code> 由底盘控制层管理。</li>
 </ol>
 <h2 id="dev-14">6. 人形与机器狗如何接运动策略</h2>
@@ -1334,8 +1343,97 @@ python3 run.py plane --world config/motion_test.sdf --ros --dds</code></pre>
 </ol>
 <p>参数依据见 <a href="https://docs.px4.io/v1.16/en/advanced_config/parameter_reference">PX4 v1.16 参数表</a>、<a href="https://docs.px4.io/v1.16/en/modules/modules_command">PX4 参数命令</a> 和 <a href="https://docs.px4.io/v1.16/en/config_fw/position_tuning_guide_fixedwing">固定翼调试指南</a>。</p>
 </section>
+<section id="lifecycle" class="manual"><div class="crumb">06　/　上电与复位<a href="LIFECYCLE.md">Markdown 原文 ↗</a></div>
+<h1>仿真上电、复位与里程计</h1>
+<p><strong>默认启动后自动上电，无需额外点击。</strong> 想让智能体回到出生点，用“一键复位”。只想把当前位置设为新起点，用“里程计归零”。想继续上次试验，用“恢复现场”，先确认该后端支持保存。</p>
+<h2 id="lifecycle-1">1. 打开控制面板</h2>
+<p>下面以 Ubuntu 22.04、ROS 2 Humble、Gazebo Harmonic 的巡检车为例。先按 <a href="#ros2">ROS 2 手册</a>安装依赖。两个终端都进入工程根目录。终端 A 启动仿真并保持运行。</p>
+<pre data-lang="bash"><code>source /opt/ros/humble/setup.bash
+export ROS_DOMAIN_ID=42
+python3 run.py car --world starter</code></pre>
+<p>终端 B 用系统 Python 打开<a href="../tools/lifecycle.py">本地控制面板</a>。图形界面需要 Tk，Ubuntu 可安装 <code>python3-tk</code>。关闭面板不影响仿真。</p>
+<pre data-lang="bash"><code>python3 tools/lifecycle.py car --panel</code></pre>
+<p>也可以运行 <code>python3 tools/lifecycle.py --panel</code> 浏览本机会话。先核对后端、机型、地图和状态，再进行操作。面板仅操作启动器在本机创建的仿真会话。仿真上电只启用对应的仿真控制与观测通道，不自动解锁 PX4，也不触发起飞。</p>
+<h3 id="lifecycle-2">其他后端</h3>
+<div class="scroll"><table><thead><tr><th>入口</th><th>终端 A 启动示例</th><th>终端 B 面板</th></tr></thead><tbody>
+<tr><td><a href="#ros1">Classic 11</a></td><td><code>python3 run.py car --ros1 --world starter</code></td><td><code>python3 tools/lifecycle.py car --panel --backend classic</code></td></tr>
+<tr><td><a href="DUAL_SIM.md">Isaac Sim</a></td><td><code>&quot;$ISAAC/python.sh&quot; run_isaac.py car --world starter --ros</code></td><td><code>python3 tools/lifecycle.py car --panel --backend isaac</code></td></tr>
+</tbody></table></div>
+<p>Classic 使用已加载 Noetic 和本机 catkin 工作区的终端，更新插件后重新编译。Isaac Sim 使用其内置 Python 启动，系统 Python 负责面板。动态车机联合使用入口名 <code>dock</code>，面板控制本次联合场景。</p>
+<h2 id="lifecycle-3">2. 选择启动方式</h2>
+<p>临时改变启动方式时，给仿真启动命令加 <code>--power</code>。下面每次只选一条，退出当前仿真后再换另一种。最后一条需提前在相同场景中保存过有效快照。</p>
+<pre data-lang="bash"><code># 直接上电
+python3 run.py car --world starter --power auto
+
+# 等待面板点击“上电”，或在另一终端运行 python3 tools/lifecycle.py car on
+python3 run.py car --world starter --power manual
+
+# 恢复上次保存的现场并运行
+python3 run.py car --world starter --power restore</code></pre>
+<p>长期设置可编辑 <a href="../config/lifecycle.toml">config/lifecycle.toml</a>，或用 <code>--lifecycle 文件路径</code> 选择另一份配置。默认值如下。</p>
+<pre data-lang="toml"><code>[lifecycle]
+auto_power_on = true
+reset_odom_on_power = true
+restore_last_state = false</code></pre>
+<ul>
+<li><code>auto_power_on</code> 为 <code>false</code> 时，启动器等待上电。日常开发保留 <code>true</code> 即可。</li>
+<li><code>reset_odom_on_power</code> 控制普通上电时是否重新建立局部原点。设为 <code>false</code> 时，同一会话内再次上电可沿用已有里程计。第一次启动没有历史参考时仍从零开始。</li>
+<li><code>restore_last_state</code> 为 <code>true</code> 时优先恢复匹配快照，保留保存时的局部里程计。需要同时运行不支持恢复的机型时，建议单独使用配置文件或为这些机型传 <code>--power auto</code>。</li>
+<li>命令行 <code>--power</code> 优先于文件中的启动方式，只作用于本次启动。复位始终重新归零，恢复现场始终使用快照中的里程计参考。</li>
+</ul>
+<h2 id="lifecycle-4">3. 无图形界面时怎么操作</h2>
+<p>先在另一终端查询当前会话。可将表中的动作放在机型名后面。省略 <code>--backend</code> 时默认选择 <code>harmonic</code>。</p>
+<pre data-lang="bash"><code>python3 tools/lifecycle.py --list
+python3 tools/lifecycle.py car status --json
+python3 tools/lifecycle.py car pause
+python3 tools/lifecycle.py car resume</code></pre>
+<div class="scroll"><table><thead><tr><th>动作</th><th>面板按钮</th><th>结果</th></tr></thead><tbody>
+<tr><td><code>on</code></td><td>上电</td><td>从断电状态进入运行，按配置建立局部参考</td></tr>
+<tr><td><code>off</code></td><td>断电</td><td>停止本次会话的控制与观测，支持快照的机型会尝试保存现场</td></tr>
+<tr><td><code>pause</code></td><td>暂停</td><td>暂停仿真时间，保留上电状态与局部原点</td></tr>
+<tr><td><code>resume</code></td><td>继续</td><td>从暂停位置继续运行，沿用原参考系</td></tr>
+<tr><td><code>reset</code></td><td>一键复位</td><td>回到本次启动设定的出生位姿，清零运动速度，重建局部原点并上电。飞行镜像的例外见下文</td></tr>
+<tr><td><code>zero-odom</code></td><td>里程计归零</td><td>用新的有效位姿重建局部原点，保留世界位置。暂停时可能要等继续播放才收到新帧</td></tr>
+<tr><td><code>save</code></td><td>保存现场</td><td>写入本机快照，保持当前运行或暂停状态</td></tr>
+<tr><td><code>restore</code></td><td>恢复现场</td><td>读取与本次配置匹配的快照，恢复后进入运行状态</td></tr>
+</tbody></table></div>
+<p><code>status --json</code> 返回的 <code>state</code> 区分运行 <code>running</code>、暂停 <code>paused</code>、断电 <code>off</code> 和处理中 <code>busy</code>。以 <code>actions</code> 列出的当前可用操作为准。操作超时后先重查状态，避免重复复位。仿真进程结束后需重新运行启动命令。</p>
+<h2 id="lifecycle-5">4. 里程计归零与物理复位的区别</h2>
+<p>六款动态地面模型的 <code>/{机型}/odom</code> 和 <code>odom → base_link</code> 默认以上电后第一帧有效位姿为参考。局部原点处 XYZ 为零，姿态四元数按 xyzw 为 (0, 0, 0, 1)。后续直接读取 <code>pose.pose</code>，无需逐帧累加。机体系速度由 <code>twist.twist</code> 提供。模型落地、悬架运动或初始滑移可能让稍后订阅的第一条消息带有小偏移。</p>
+<p>以 <a href="../config/spawn.toml">spawn.toml</a> 中的巡检车为例。车头朝北，启动时在全图 (1500, 18) m。下表按水平无打滑直行计算，两个操作从同一停车位置分别执行。</p>
+<div class="scroll"><table><thead><tr><th>操作</th><th><code>/car/map_pose</code> 平面位置 m</th><th><code>/car/odom</code> 平面位置 m</th></tr></thead><tbody>
+<tr><td>上电</td><td>(1500, 18)</td><td>(0, 0)</td></tr>
+<tr><td>前行 2 m 后停车</td><td>(1500, 20)</td><td>(2, 0)</td></tr>
+<tr><td>在停车处点“里程计归零”</td><td>(1500, 20)</td><td>(0, 0)</td></tr>
+<tr><td>在停车处点“一键复位”</td><td>(1500, 18)</td><td>(0, 0)</td></tr>
+</tbody></table></div>
+<p>全图真值始终保留实际出生位置和朝向。若 SLAM 负责发布 <code>map → odom</code>，加 <code>--no-map-tf</code>，详见<a href="COORDINATES.md">坐标与 TF</a>。复位、重建原点或恢复前，应先停止外部控制发布。操作后清空算法中的旧轨迹和同步缓存，等待新位姿与时间戳，再下发新目标。原点改变时仿真时钟可能仍向前走。</p>
+<p>飞机使用独立的 PX4 估计。动态仿真提供的 <code>/quad/sim_local_odom</code>、<code>/plane/sim_local_odom</code> 仅用于对照仿真局部真值，ROS 2 需启用对应的 <code>--ros</code> 输出。归零不会重置 PX4 的估计器或修改实机参数。</p>
+<h2 id="lifecycle-6">5. 哪些状态可以恢复</h2>
+<div class="scroll"><table><thead><tr><th>后端</th><th>可保存和恢复的入口</th><th>可恢复内容</th></tr></thead><tbody>
+<tr><td>Harmonic</td><td>单台 <code>rover</code>、<code>car</code>、<code>sedan</code>、<code>offroad</code></td><td>停稳后的车体位姿与局部里程计，恢复时保持静止</td></tr>
+<tr><td>Classic</td><td>上述四车及单台 <code>humanoid</code>、<code>quadruped</code></td><td>场景位姿、根模型线速度与角速度、关节位置和里程计参考，不恢复关节速度</td></tr>
+<tr><td>Isaac Sim</td><td>六款地面模型及动态 <code>dock</code></td><td>刚体根位姿与速度、关节位置与速度、里程计参考</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>保存前先停车或稳定姿态。</strong> 快照仅包含表中状态，不恢复求解器历史、全局时钟、控制器积分、传感器缓存、外部算法进程或 PX4 飞行状态。仅需短时间中断时，优先使用暂停和继续。使用控制面板的暂停和继续，避免同时在仿真器窗口切换播放状态。</li>
+<li><strong>Harmonic 复位和恢复</strong>会重置本次仿真世界与仿真时钟。统一入口以本次启动的 <code>dock</code> 为整体操作对象，不单独复位车或飞机。飞行器在未启用 ROS 位姿输出时没有局部里程计可归零。</li>
+<li><strong>Classic 地面模型</strong>保存时会短暂冻结世界并清空旧控制目标。若要保留最新现场，在关闭 Gazebo 窗口前先用 <code>save</code> 或 <code>off</code> 并检查保存结果。服务器退出后无法再读取最终姿态。</li>
+<li><strong>Classic 飞行模式和动态联合场景</strong>使用独立启动流程。断电会结束本次启动的场景，再次上电时重新加载起点。手动模式在上电前可能尚未打开仿真窗口。</li>
+<li><strong>Isaac 单独启动的四旋翼和固定翼</strong>由 Gazebo 提供飞行位姿。面板控制本机镜像和观测。镜像复位只在下一帧重设局部参考。要回到物理出生点，请操作 Gazebo 会话。</li>
+<li><strong>仅展示、验码和自检</strong>不创建控制会话。使用 <code>map</code>、<code>fleet</code>、<code>dock --start check</code>、<code>--gazebo-only</code> 或 <code>--drive-test</code> 时，省略生命周期参数。单独打开 SDF、USD 或已导出的 launch 文件也不会启动这个本地控制面板的服务。</li>
+</ul>
+<p>默认会话目录为 <code>~/.qinglan/lifecycle/&lt;后端&gt;/&lt;机型&gt;</code>。可在启动器和控制工具两端传入相同的 <code>--state-dir</code>，或设置 <code>QINGLAN_STATE_DIR</code>。同一目录下，同一后端和机型只允许一个活动会话。分开目录可隔离快照，ROS 时钟、TF 和控制话题仍需独立隔离。</p>
+<p>系统用后端、入口、场景、出生位姿和模型配置摘要匹配快照。显式保存、断电或有序退出时成功保存的最新一份会替换相同条件下的旧快照。重置后退出也可能更新这份快照。若需保留多组试验结果，分别指定独立目录。强制结束进程不保证保存成功。优先看保存消息，再核对 <code>has_snapshot</code>，避免误用旧记录。</p>
+<h2 id="lifecycle-7">6. 如何验收</h2>
+<p><strong>检查生成结果。</strong> 在工程根目录离线运行以下命令。检查 <code>lifecycle.json</code> 中的启动方式、机型和复原能力，以及 <code>coordinates.json</code> 中的初始位姿。导出不会启动仿真、生成活动会话或读取历史快照。</p>
+<pre data-lang="bash"><code>python3 run.py car --world starter --power manual --generate-only sim-output/lifecycle-check</code></pre>
+<p><strong>检查上电。</strong> 动态启动时去掉 <code>--generate-only</code> 及目录。确认状态为 <code>off</code>，执行 <code>on</code> 后确认 <code>running</code>、时钟推进和局部里程计从零起算。用 <code>pause</code>、<code>resume</code> 检查局部参考不会随暂停改变。</p>
+<p><strong>检查原点。</strong> 在空场低速前行后停车。先 <code>save</code>，再 <code>zero-odom</code>，核对地图位置不变。执行 <code>reset</code> 后核对出生点、局部零点和近零速度。再执行 <code>restore</code>，确认回到保存位置并恢复保存时的局部读数。</p>
+<p><strong>检查跨次恢复。</strong> 确认静止且快照有效后用 <code>off</code> 断电，退出终端 A 的仿真。用同一场景、起点和配置重新启动并加 <code>--power restore</code>。若快照不匹配，先核对机型和目录，或改用 <code>--power auto</code> 从出生点开始。</p>
+</section>
 <section id="topics">
-<div class="crumb">06　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
+<div class="crumb">07　/　默认配置<a href="../tools/ros_interfaces.py">仿真接口清单 ↗</a></div>
 <h1>按机型查话题</h1>
 <p>方向从算法节点的角度读取。订阅仿真观测，发布控制目标。点击话题名即可复制。清单来自工程默认配置，实际连接请用下方命令确认。</p>
 <div class="filter">
@@ -1362,13 +1460,13 @@ python3 run.py plane --world config/motion_test.sdf --ros --dds</code></pre>
 </div>
 <dialog id="dialog" aria-label="搜索手册"><div class="searchBar"><input id="search" type="search" placeholder="搜索 ROS 1、ROS 2 与算法接入" aria-label="搜索关键词"><button class="button" id="dismiss">关闭</button></div><div id="matches"></div></dialog>
 <div id="notice" role="status"></div>
-<script type="application/json" id="ports">{"rover":{"name":"双轮差速车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/rover/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/rover/lidar/top/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_top"],["/rover/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/rover/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/rover/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/rover/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/rover/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/rover/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/rover/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/rover/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/rover/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"car":{"name":"四轮巡检车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/car/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/car/lidar/front/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_front"],["/car/lidar/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_front"],["/car/lidar/rear/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_rear"],["/car/lidar/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_rear"],["/car/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/car/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/car/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/car/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/car/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/car/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/car/lidar/top/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_top"],["/car/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/car/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/car/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"sedan":{"name":"轿车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/sedan/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/sedan/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/sedan/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/sedan/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/sedan/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/sedan/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/sedan/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/sedan/camera/rear/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/sedan/camera/rear/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/sedan/camera/rear/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_rear_optical"],["/sedan/camera/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_rear_optical"],["/sedan/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/sedan/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/sedan/radar/left/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_left"],["/sedan/radar/right/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_right"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/sedan/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/sedan/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"offroad":{"name":"越野车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/offroad/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/offroad/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/offroad/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/offroad/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/offroad/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/offroad/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/offroad/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/offroad/camera/rear/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/offroad/camera/rear/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/offroad/camera/rear/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_rear_optical"],["/offroad/camera/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_rear_optical"],["/offroad/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/offroad/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/offroad/radar/left/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_left"],["/offroad/radar/right/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_right"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/offroad/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/offroad/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"humanoid":{"name":"人形机器人","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/humanoid/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/humanoid/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/humanoid/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/humanoid/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/humanoid/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/humanoid/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/humanoid/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/humanoid/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/humanoid/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/humanoid/joint_targets","sensor_msgs/JointState","sensor_msgs/msg/JointState","command",""]]},"quadruped":{"name":"机器狗","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/quadruped/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/quadruped/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/quadruped/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/quadruped/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/quadruped/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/quadruped/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/quadruped/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/quadruped/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/quadruped/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/quadruped/joint_targets","sensor_msgs/JointState","sensor_msgs/msg/JointState","command",""]]},"quad":{"name":"四旋翼","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/quad/lidar/up/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor",""],["/quad/lidar/down/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor",""],["/quad/landing/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor",""],["/quad/landing/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor",""],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/quad/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/quad/landing/visible","std_msgs/Bool","std_msgs/msg/Bool","pad",""],["/quad/landing/qr","std_msgs/String","std_msgs/msg/String","pad",""],["/quad/landing/marker_id","std_msgs/Int32","std_msgs/msg/Int32","pad",""],["/quad/landing/corners","geometry_msgs/PolygonStamped","geometry_msgs/msg/PolygonStamped","pad",""],["/quad/landing/center_px","geometry_msgs/PointStamped","geometry_msgs/msg/PointStamped","pad",""],["/quad/landing/pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pad",""],["/quad/landing/pose_valid","std_msgs/Bool","std_msgs/msg/Bool","pad",""],["/fmu/out/vehicle_local_position",null,"px4_msgs/msg/VehicleLocalPosition","px4_state",""],["/fmu/out/vehicle_attitude",null,"px4_msgs/msg/VehicleAttitude","px4_state",""],["/fmu/out/vehicle_status",null,"px4_msgs/msg/VehicleStatus","px4_state",""],["/fmu/out/vehicle_odometry",null,"px4_msgs/msg/VehicleOdometry","px4_state",""],["/fmu/out/vehicle_global_position",null,"px4_msgs/msg/VehicleGlobalPosition","px4_state",""],["/fmu/out/sensor_combined",null,"px4_msgs/msg/SensorCombined","px4_state",""],["/fmu/out/vehicle_command_ack",null,"px4_msgs/msg/VehicleCommandAck","px4_state",""],["/fmu/in/offboard_control_mode",null,"px4_msgs/msg/OffboardControlMode","px4_cmd",""],["/fmu/in/trajectory_setpoint",null,"px4_msgs/msg/TrajectorySetpoint","px4_cmd",""],["/fmu/in/vehicle_command",null,"px4_msgs/msg/VehicleCommand","px4_cmd",""],["/fcu_comm/state/simple_vehicle",null,"custom_msgs/msg/SimpleVehicle","extra",""],["/mavros/state","mavros_msgs/State",null,"mavros",""],["/mavros/local_position/pose","geometry_msgs/PoseStamped",null,"mavros",""],["/mavros/imu/data","sensor_msgs/Imu",null,"mavros",""]]},"plane":{"name":"固定翼","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/plane/gimbal/yaw_cmd","std_msgs/Float64","std_msgs/msg/Float64","command",""],["/plane/gimbal/pitch_cmd","std_msgs/Float64","std_msgs/msg/Float64","command",""],["/plane/gimbal/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/plane/gimbal/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor",""],["/plane/gimbal/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor",""],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/plane/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/fmu/out/vehicle_local_position",null,"px4_msgs/msg/VehicleLocalPosition","px4_state",""],["/fmu/out/vehicle_attitude",null,"px4_msgs/msg/VehicleAttitude","px4_state",""],["/fmu/out/vehicle_status",null,"px4_msgs/msg/VehicleStatus","px4_state",""],["/fmu/out/vehicle_odometry",null,"px4_msgs/msg/VehicleOdometry","px4_state",""],["/fmu/out/vehicle_global_position",null,"px4_msgs/msg/VehicleGlobalPosition","px4_state",""],["/fmu/out/sensor_combined",null,"px4_msgs/msg/SensorCombined","px4_state",""],["/fmu/out/vehicle_command_ack",null,"px4_msgs/msg/VehicleCommandAck","px4_state",""],["/fmu/in/offboard_control_mode",null,"px4_msgs/msg/OffboardControlMode","px4_cmd",""],["/fmu/in/trajectory_setpoint",null,"px4_msgs/msg/TrajectorySetpoint","px4_cmd",""],["/fmu/in/vehicle_command",null,"px4_msgs/msg/VehicleCommand","px4_cmd",""],["/fcu_comm/state/simple_vehicle",null,"custom_msgs/msg/SimpleVehicle","extra",""],["/mavros/state","mavros_msgs/State",null,"mavros",""],["/mavros/local_position/pose","geometry_msgs/PoseStamped",null,"mavros",""],["/mavros/imu/data","sensor_msgs/Imu",null,"mavros",""]]}}</script>
+<script type="application/json" id="ports">{"rover":{"name":"双轮差速车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/rover/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/rover/lidar/top/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_top"],["/rover/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/rover/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/rover/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/rover/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/rover/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/rover/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/rover/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/rover/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/rover/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"car":{"name":"四轮巡检车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/car/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/car/lidar/front/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_front"],["/car/lidar/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_front"],["/car/lidar/rear/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_rear"],["/car/lidar/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_rear"],["/car/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/car/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/car/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/car/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/car/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/car/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/car/lidar/top/scan","sensor_msgs/LaserScan","sensor_msgs/msg/LaserScan","sensor","lidar_top"],["/car/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/car/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/car/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"sedan":{"name":"轿车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/sedan/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/sedan/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/sedan/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/sedan/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/sedan/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/sedan/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/sedan/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/sedan/camera/rear/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/sedan/camera/rear/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/sedan/camera/rear/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_rear_optical"],["/sedan/camera/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_rear_optical"],["/sedan/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/sedan/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/sedan/radar/left/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_left"],["/sedan/radar/right/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_right"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/sedan/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/sedan/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"offroad":{"name":"越野车","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/offroad/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/offroad/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/offroad/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/offroad/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/offroad/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/offroad/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/offroad/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/offroad/camera/rear/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/offroad/camera/rear/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_rear_optical"],["/offroad/camera/rear/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_rear_optical"],["/offroad/camera/rear/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_rear_optical"],["/offroad/radar/front/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_front"],["/offroad/radar/rear/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_rear"],["/offroad/radar/left/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_left"],["/offroad/radar/right/detections","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","radar_right"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/offroad/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/offroad/cmd_vel","geometry_msgs/Twist","geometry_msgs/msg/Twist","command",""]]},"humanoid":{"name":"人形机器人","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/humanoid/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/humanoid/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/humanoid/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/humanoid/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/humanoid/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/humanoid/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/humanoid/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/humanoid/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/humanoid/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/humanoid/joint_targets","sensor_msgs/JointState","sensor_msgs/msg/JointState","command",""]]},"quadruped":{"name":"机器狗","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/quadruped/odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/quadruped/imu","sensor_msgs/Imu","sensor_msgs/msg/Imu","sensor","base_link"],["/quadruped/lidar/top/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","lidar_top"],["/quadruped/camera/front/depth_image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/quadruped/camera/front/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor","camera_front_optical"],["/quadruped/camera/front/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor","camera_front_optical"],["/quadruped/camera/front/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor","camera_front_optical"],["/tf_static","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","static_tf",""],["/quadruped/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/quadruped/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/quadruped/joint_targets","sensor_msgs/JointState","sensor_msgs/msg/JointState","command",""]]},"quad":{"name":"四旋翼","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/quad/lidar/up/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor",""],["/quad/lidar/down/points","sensor_msgs/PointCloud2","sensor_msgs/msg/PointCloud2","sensor",""],["/quad/landing/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor",""],["/quad/landing/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor",""],["/quad/sim_local_odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","ql_quad/sim_odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/quad/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/quad/landing/visible","std_msgs/Bool","std_msgs/msg/Bool","pad",""],["/quad/landing/qr","std_msgs/String","std_msgs/msg/String","pad",""],["/quad/landing/marker_id","std_msgs/Int32","std_msgs/msg/Int32","pad",""],["/quad/landing/corners","geometry_msgs/PolygonStamped","geometry_msgs/msg/PolygonStamped","pad",""],["/quad/landing/center_px","geometry_msgs/PointStamped","geometry_msgs/msg/PointStamped","pad",""],["/quad/landing/pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pad",""],["/quad/landing/pose_valid","std_msgs/Bool","std_msgs/msg/Bool","pad",""],["/fmu/out/vehicle_local_position",null,"px4_msgs/msg/VehicleLocalPosition","px4_state",""],["/fmu/out/vehicle_attitude",null,"px4_msgs/msg/VehicleAttitude","px4_state",""],["/fmu/out/vehicle_status",null,"px4_msgs/msg/VehicleStatus","px4_state",""],["/fmu/out/vehicle_odometry",null,"px4_msgs/msg/VehicleOdometry","px4_state",""],["/fmu/out/vehicle_global_position",null,"px4_msgs/msg/VehicleGlobalPosition","px4_state",""],["/fmu/out/sensor_combined",null,"px4_msgs/msg/SensorCombined","px4_state",""],["/fmu/out/vehicle_command_ack",null,"px4_msgs/msg/VehicleCommandAck","px4_state",""],["/fmu/in/offboard_control_mode",null,"px4_msgs/msg/OffboardControlMode","px4_cmd",""],["/fmu/in/trajectory_setpoint",null,"px4_msgs/msg/TrajectorySetpoint","px4_cmd",""],["/fmu/in/vehicle_command",null,"px4_msgs/msg/VehicleCommand","px4_cmd",""],["/fcu_comm/state/simple_vehicle",null,"custom_msgs/msg/SimpleVehicle","extra",""],["/mavros/state","mavros_msgs/State",null,"mavros",""],["/mavros/local_position/pose","geometry_msgs/PoseStamped",null,"mavros",""],["/mavros/imu/data","sensor_msgs/Imu",null,"mavros",""]]},"plane":{"name":"固定翼","rows":[["/clock","rosgraph_msgs/Clock","rosgraph_msgs/msg/Clock","clock",""],["/plane/gimbal/yaw_cmd","std_msgs/Float64","std_msgs/msg/Float64","command",""],["/plane/gimbal/pitch_cmd","std_msgs/Float64","std_msgs/msg/Float64","command",""],["/plane/gimbal/joint_states","sensor_msgs/JointState","sensor_msgs/msg/JointState","joint",""],["/plane/gimbal/image","sensor_msgs/Image","sensor_msgs/msg/Image","sensor",""],["/plane/gimbal/camera_info","sensor_msgs/CameraInfo","sensor_msgs/msg/CameraInfo","sensor",""],["/plane/sim_local_odom","nav_msgs/Odometry","nav_msgs/msg/Odometry","odom","ql_plane/sim_odom"],["/tf","tf2_msgs/TFMessage","tf2_msgs/msg/TFMessage","tf",""],["/plane/map_pose","geometry_msgs/PoseStamped","geometry_msgs/msg/PoseStamped","pose","map"],["/fmu/out/vehicle_local_position",null,"px4_msgs/msg/VehicleLocalPosition","px4_state",""],["/fmu/out/vehicle_attitude",null,"px4_msgs/msg/VehicleAttitude","px4_state",""],["/fmu/out/vehicle_status",null,"px4_msgs/msg/VehicleStatus","px4_state",""],["/fmu/out/vehicle_odometry",null,"px4_msgs/msg/VehicleOdometry","px4_state",""],["/fmu/out/vehicle_global_position",null,"px4_msgs/msg/VehicleGlobalPosition","px4_state",""],["/fmu/out/sensor_combined",null,"px4_msgs/msg/SensorCombined","px4_state",""],["/fmu/out/vehicle_command_ack",null,"px4_msgs/msg/VehicleCommandAck","px4_state",""],["/fmu/in/offboard_control_mode",null,"px4_msgs/msg/OffboardControlMode","px4_cmd",""],["/fmu/in/trajectory_setpoint",null,"px4_msgs/msg/TrajectorySetpoint","px4_cmd",""],["/fmu/in/vehicle_command",null,"px4_msgs/msg/VehicleCommand","px4_cmd",""],["/fcu_comm/state/simple_vehicle",null,"custom_msgs/msg/SimpleVehicle","extra",""],["/mavros/state","mavros_msgs/State",null,"mavros",""],["/mavros/local_position/pose","geometry_msgs/PoseStamped",null,"mavros",""],["/mavros/imu/data","sensor_msgs/Imu",null,"mavros",""]]}}</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const ports=JSON.parse($('ports').textContent);
-const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',motion:'运动约束',topics:'话题查询'};
+const titles={home:'使用路线',ros1:'ROS 1',ros2:'ROS 2',dev:'算法接入',px4:'PX4 共用节点',setup:'PX4 安装',mavros:'ROS 1 MAVROS',motion:'运动约束',lifecycle:'上电与复位',topics:'话题查询'};
 function el(tag,txt,cls){
  const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;
 }
@@ -1421,7 +1519,7 @@ function describe(path,group){
  if(group==='extra')return '外部状态 · 需已有发布节点';
  if(group==='pad')return '可选 · 降落板识别';
  const name=path.split('/').pop();
- const map={clock:'仿真时钟',tf:'动态变换',tf_static:'静态外参',map_pose:'地图位姿真值',odom:'里程计',imu:'惯性测量',cmd_vel:'车速与横摆角速度',joint_states:'关节反馈',joint_targets:'关节位置目标',pitch_cmd:'云台俯仰角',yaw_cmd:'云台偏航角',image:'相机图像',depth_image:'相机深度图',camera_info:'相机内参',scan:'激光扫描',detections:'毫米波检测',points:path.includes('/camera/')?'相机深度点云':'激光点云'};
+ const map={clock:'仿真时钟',tf:'动态变换',tf_static:'静态外参',map_pose:'地图位姿真值',odom:'局部里程计',sim_local_odom:'仿真局部真值 · 仅对照',imu:'惯性测量',cmd_vel:'车速与横摆角速度',joint_states:'关节反馈',joint_targets:'关节位置目标',pitch_cmd:'云台俯仰角',yaw_cmd:'云台偏航角',image:'相机图像',depth_image:'相机深度图',camera_info:'相机内参',scan:'激光扫描',detections:'毫米波检测',points:path.includes('/camera/')?'相机深度点云':'激光点云'};
  return map[name]||name;
 }
 for(const [key,info] of Object.entries(ports))$('kind').add(new Option(info.name+' · '+key,key));

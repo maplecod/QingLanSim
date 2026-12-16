@@ -59,7 +59,7 @@ python3 tools/planner_demo.py rover --observe-only
 python3 tools/planner_demo.py rover --distance 2.0
 ```
 
-第一条只观察 `/clock` 和 `/rover/map_pose`。附加 `--source odom` 可切换为原始里程计。第二条以启动时的车辆朝向为参考，尝试直行 2 m 并停车。默认速度 0.35 m/s，20 Hz 发送指令。该示例仅演示闭环，**没有避障能力**，不应直接在山洞、桥边或障碍密集处使用。
+第一条只观察 `/clock` 和 `/rover/map_pose`。附加 `--source odom` 可切换为局部里程计。第二条以启动时的车辆朝向为参考，尝试直行 2 m 并停车。默认速度 0.35 m/s，20 Hz 发送指令。该示例仅演示闭环，**没有避障能力**，不应直接在山洞、桥边或障碍密集处使用。
 
 只想排查底盘时，先退出示例及键盘程序，再手动发送低速测试指令。按 Ctrl+C 结束连续发布后运行第二条发零速。
 
@@ -146,7 +146,8 @@ cmd_pub_ = this->create_publisher<geometry_msgs::msg::Twist>(
 
 ### 3.3 坐标与感知差异
 
-- 世界坐标为 ENU，车体为 FLU，光学坐标为右、下、前。动态 TF 为 `odom → base_link`，车辆传感器相对车体的外参经 `/tf_static` 发布。差速车的 Gazebo 轮式里程计和 Isaac Sim 起始位姿相对里程计都可能与全图有偏移。Isaac Sim 四轮车将世界位姿写入 `odom`，Gazebo 四轮车由仿真位姿推算里程计。启动后结合初始位姿核对，避免给已使用世界坐标的位姿再次叠加出生点。
+- 世界坐标为 ENU，车体为 FLU，光学坐标为右、下、前。动态 TF 为 `odom → base_link`，车辆传感器相对车体的外参经 `/tf_static` 发布。六款地面模型的 `odom` 默认以上电首帧建立局部参考，`pose` 已是相对该原点的位姿，避免逐帧相加。Harmonic 差速车通过车轮运动估计位移，其余地面模型的刚体位姿来自仿真器。
+- [上电、里程计归零、复位和恢复现场](LIFECYCLE.md)可能改变起点。切换前停止下发旧目标，切换后清除跟踪器的历史与同步缓存，收到新状态后再规划。只要局部坐标就订阅 `odom`，全图航点需先由定位模块提供坐标变换。
 - 动态车辆自动按同一时刻的位姿计算 `T_map_odom = T_map_base × inverse(T_odom_base)`。直接使用 `map_pose` 时无需再次叠加出生坐标。若要让外部定位节点提供这个 TF，请加 `--no-map-tf` 并从定位节点读取规划位姿。洞口车头朝北时，沿车头直行 2 m，全图 Y 从 18 增至约 20，起点系里程计的 X 增加约 2。
 - 四轮车默认激光扫描面高 0.510 m，矮台阶和坑沿可能漏检。结合深度点云判断地面可通行性，避免用合并扫描空格判定整段通畅。原始双雷达与合并算法见 [scan_merge.py](../fleet/scan_merge.py)。自定义多线雷达以 `/points` 为主，单线 `/scan` 可能不可用。
 - 两端话题接口一致，测量和接触误差可能不同。Gazebo 使用 GPU 扫描与渲染，Isaac Sim 默认使用 PhysX 射线和 Replicator 相机。毫米波是检测级近似。Isaac Sim 的 `--no-sensors` 会跳过车载感知与相关外参，`--rtx` 可另加对照点云。

@@ -38,6 +38,7 @@ source /opt/ros/noetic/setup.bash
 source "$HOME/qinglan_noetic_ws/devel/setup.bash"
 rostopic echo -n 1 /clock
 rostopic echo -n 1 /car/map_pose
+rostopic echo -n 1 /car/odom
 rostopic echo -n 1 /car/lidar/front/scan/header
 ```
 
@@ -58,6 +59,7 @@ source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID=42
 ros2 topic echo /clock --once --qos-reliability best_effort
 ros2 topic echo /car/map_pose --once --qos-reliability best_effort
+ros2 topic echo /car/odom --once --qos-reliability best_effort
 ros2 topic echo /car/lidar/front/scan --field header --once --qos-reliability best_effort
 ```
 
@@ -67,8 +69,9 @@ ros2 topic echo /car/lidar/front/scan --field header --once --qos-reliability be
 |---|---|
 | `cave` 场景内初始位置 | X ≈ 0 m，Y ≈ 18 m，模型放置 Z = 0.015 m。接触地面后 Z 可变 |
 | `/car/map_pose` | `header.frame_id` 为 `map`，X ≈ 1500 m，Y ≈ 18 m，偏航约 +90° |
+| `/car/odom` | 默认上电首帧的位置与偏航均接近零。局部 X 沿起始车头方向，Y 指向起始车头左侧 |
 | 换成 `--world qinglan --site cave_spine` | 仍在同一个全图点。此时世界原点已改变，不能再给 `map_pose` 加 1500 m |
-| 水平直行 1 m | 地图 Y 约增 1 m，X 变化较小。里程计速度 `twist.twist.linear.x` 代表车体前向速度 |
+| 水平直行 1 m | 全图 Y 约增 1 m，局部里程计 X 约增 1 m。里程计速度 `twist.twist.linear.x` 代表车体前向速度 |
 | 观测异常 | 先比较 `/clock`、消息头和 TF，再检查是否使用了两套发布者或同名仿真实例 |
 
 `starter` 与 `bench` 是独立场地。其 `map` 仅代表当前世界，无法直接叠加城区航点。需要用距区域左下角的距离定位时，按[分区边界](MAP.md)换算。分区的局部原点通常在中心。
@@ -195,7 +198,7 @@ python3 tools/ros_interfaces.py plane --sensors --control
 1. 每次回调校验时间戳、四元数、定位状态和坐标系。缓存最新有效状态。点云按其采样时刻查 TF，避免把上一时刻的位姿用于当前扫描。
 2. 每 50 ms 计算一次控制量。ROS 1 的发布端使用 `rospy.Publisher("/car/cmd_vel", Twist, queue_size=1, latch=False)`。ROS 2 的发布端使用 `node.create_publisher(Twist, "/car/cmd_vel", 1)`，保持可靠、非持久化。两边都从 `geometry_msgs.msg` 导入 `Twist`。
 3. 每个周期新建 `Twist()`，给 `linear.x`、`angular.z` 赋值。按车体能力限制速度、曲率和变化率。参考[运动模型与 C++ 接口](PLANNING.md)和[自编控制器](../fleet/controller.py)。
-4. 时钟回退、反馈停更、目标撤销、轨迹过期或没有可行路径时，丢弃旧轨迹，发零速并等待新状态。四车默认指令超时 0.50 s，阿克曼车还检查 0.40 s 里程计超时。实际制动距离要看反馈。
+4. [复位、里程计归零、恢复现场](LIFECYCLE.md)后清空轨迹和同步队列，等待新参考系的有效位姿。这些操作不一定伴随仿真时间回退。时钟回退、反馈停更、目标撤销、轨迹过期或没有可行路径时，丢弃旧轨迹，发零速并等待新状态。四车默认指令超时 0.50 s，阿克曼车还检查 0.40 s 里程计超时。实际制动距离要看反馈。
 5. 验收至少记录时间、期望与实测速度、横向误差、航向误差和终点误差。保留唯一的控制源。内部话题 `/rover/drive` 和 `/车名/actuator/*` 由底盘控制层管理。
 
 ## 6. 人形与机器狗如何接运动策略

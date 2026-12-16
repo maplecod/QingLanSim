@@ -431,6 +431,16 @@ class Sensors:
             self.pubs[d.topic+'/scan'].publish(scan)
             scans[d.name] = scan
 
+    def reset_history(self):
+        """位置跳变后重新采样，避免把复位位移当作 IMU 加速度或雷达相对速度。"""
+        self.tf_gate = Gate(self.tf_gate.hz)
+        for d, _, sensor, gate in self.heads:
+            gate.last, gate.slot = -1., -1
+            if d.kind == 'imu':
+                sensor.samples.clear()
+            elif d.kind == 'mmwave':
+                self.radars[d.path] = self.radar.RadarModel(d.spec)
+
     def tick(self, sim_seconds):
         import numpy as np
         from pxr import UsdGeom

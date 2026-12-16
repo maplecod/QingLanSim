@@ -89,7 +89,7 @@ python3 run.py car --world qinglan --spawn-map 1500 18 0.015 90
 "$ISAAC/python.sh" run_isaac.py car --world cave --spawn-map 1500 18 0.015 90 --ros
 ```
 
-启用 ROS 2 后，八款模型统一通过 `/{机型}/map_pose` 提供 `geometry_msgs/msg/PoseStamped`。上例可用 `ros2 topic echo /car/map_pose --once --qos-reliability best_effort` 核对位置。分区已换算至全图的位姿可直接与全图航点比较，避免重复叠加中心坐标。原始里程计的原点和全图原点可能不同。独立世界会从局部原点重新计算地理参考，跨图迁移经纬度任务时需核对地理基准。
+启用 ROS 2 后，八款模型统一通过 `/{机型}/map_pose` 提供 `geometry_msgs/msg/PoseStamped`。上例可用 `ros2 topic echo /car/map_pose --once --qos-reliability best_effort` 核对位置。分区已换算至全图的位姿可直接与全图航点比较，避免重复叠加中心坐标。六款地面模型的 `odom` 默认以上电首帧为零点，使用局部位姿时要与地图坐标区分。独立世界会从局部原点重新计算地理参考，跨图迁移经纬度任务时需核对地理基准。
 
 ### 2.3 场景与局部示例
 

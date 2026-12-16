@@ -10,7 +10,9 @@
 
 ## 1　选择入口
 
-两个后端都读取同一份 [起点配置](../config/spawn.toml)，使用 `--spawn-file config/spawn.toml` 选择当前机型的分区和全图位姿。也可用 `--world cave --spawn-map 1500 18 0.015 90`。动态模式的 ROS 2 接口统一为 `/{机型}/map_pose`，与原始里程计并存，详见 [全图坐标与 TF](COORDINATES.md)。
+两个后端都读取同一份 [起点配置](../config/spawn.toml)，使用 `--spawn-file config/spawn.toml` 选择当前机型的分区和全图位姿。也可用 `--world cave --spawn-map 1500 18 0.015 90`。动态模式的 ROS 2 接口统一为 `/{机型}/map_pose`，与地面模型的局部里程计 `/{机型}/odom` 并存，详见 [全图坐标与 TF](COORDINATES.md)。
+
+**默认自动上电**，无需单独操作。手动模式在启动命令上加 `--power manual`。另开系统终端运行 `python3 tools/lifecycle.py --panel`，在本机选择会话。飞行镜像有 Gazebo 和 Isaac 两个会话，前者负责物理仿真及 SITL，后者只影响本地镜像和感知。镜像复位不移动 Gazebo 飞行器。详见[各后端支持的操作](LIFECYCLE.md)。
 
 | 使用目的 | 入口 | 运行条件 |
 |---|---|---|
@@ -134,7 +136,7 @@ python3 tools/keyboard.py car --speed 0.6 --radius 3
 |---|---|---|
 | 双轮车 | DiffDrive 差速插件及 ROS 2 速度限幅、超时停车 | PhysX 左右轮独立速度驱动，复用轮距、半径、车速与超时参数 |
 | 四轮车 | 原生车辆关节插件 | USD Physics 关节、真实惯量和接触，PhysX 执行转角与轮速。控制器共用 `fleet/controller.py` |
-| 巡检车里程计 | OdometryPublisher | 根据后轴坐标系相邻仿真帧的位姿计算车体速度，发布 `/car/odom` 和 TF |
+| 巡检车里程计 | 从 OdometryPublisher 输出计算上电相对位姿，保留机体系速度 | 相对首帧后轴位姿，速度由相邻仿真帧计算 |
 | ROS 2 时钟 | 单独运行时由 `ros_gz_bridge` 传入 `/clock` | 地面场景使用 PhysX 仿真时间，飞行镜像使用 Gazebo 姿态帧时间。镜像时由 Isaac 单独发布 `/clock` |
 | 激光雷达 | GPU LiDAR | 默认使用 PhysX 碰撞射线，自身碰撞会遮挡。两端采用同一套角度、量程和外参，ROS 端合并方法相同 |
 | 毫米波雷达 | GPU 射线和检测级近似 | 默认使用 PhysX 射线和相同的回波分箱、噪声及帧间速度近似 |

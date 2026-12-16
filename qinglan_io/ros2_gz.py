@@ -42,3 +42,23 @@ def ground_interfaces(ports):
 def bridge_yaml(table):
     return "".join(("  " if i else "- ") + key + ": " + json.dumps(v, ensure_ascii=False) + "\n"
                    for b in table for i, (key, v) in enumerate(b.items()))
+
+
+def local_odometry_bridge(path, sources, extra):
+    """仅重排 bridge_yaml 生成的本次扁平表，保留 Gazebo 端口和其他控制／感知通道。"""
+    rows = []
+    for line in path.read_text(encoding="utf8").splitlines():
+        if line.startswith("- "):
+            rows.append({})
+        key, value = line[2:].split(": ", 1)
+        rows[-1][key] = json.loads(value)
+    for kind, source in sources.items():
+        # 桥内只移除底盘的 odom → base_link。关节和传感器 TF 仍由各自节点维护。
+        rows = [row for row in rows if not (row["ros_topic_name"] == "/tf"
+                and row["gz_topic_name"] == f"/{kind}/tf")]
+        odom, = (row for row in rows if row["ros_topic_name"] == f"/{kind}/odom")
+        odom["ros_topic_name"] = source
+    rows.extend(extra)
+    if len({row["ros_topic_name"] for row in rows}) != len(rows):
+        raise ValueError("里程计与已配置的 ROS 桥接话题重复")
+    path.write_text(bridge_yaml(rows), encoding="utf8")

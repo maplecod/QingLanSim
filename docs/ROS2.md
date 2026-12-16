@@ -119,7 +119,9 @@ ros2 launch qinglan_rover sim.launch.py world:=bench
 python3 run.py rover --world starter
 ```
 
-保持终端运行。窗口中应出现差速车，场景处于播放状态。`starter` 适合验证运动，周围可能没有可见目标。需要有已知距离的挡板时换用 `bench` 并保持静止。
+保持终端运行。默认自动上电，窗口中应出现差速车，场景处于播放状态。`starter` 适合验证运动，周围可能没有可见目标。需要有已知距离的挡板时换用 `bench` 并保持静止。
+
+可在另一终端用 `python3 tools/lifecycle.py rover --panel` 打开[本地控制面板](LIFECYCLE.md)。选择手动启动时，在终端 A 的命令末尾加 `--power manual`，再用面板上电或运行 `python3 tools/lifecycle.py rover on`。Isaac Sim 的面板与控制命令追加 `--backend isaac`。
 
 ### 终端 B 只读检查
 
@@ -145,7 +147,7 @@ ros2 topic echo /rover/map_pose --once
 ros2 topic echo /rover/odom --once --qos-reliability best_effort
 ```
 
-[示例程序](../tools/planner_demo.py)沿起步朝向行驶约 2 m 后发零速。默认朝东时应看到 `map_pose` 的 X 增加约 2 m，停车后 `odom.twist.twist.linear.x` 接近 0。用 `--source odom` 可切换到原始里程计反馈。脚本以车的初始朝向为参考，起步朝北时增加的是全图 Y。
+[示例程序](../tools/planner_demo.py)沿起步朝向行驶约 2 m 后发零速。默认朝东时应看到 `map_pose` 的 X 增加约 2 m，停车后 `odom.twist.twist.linear.x` 接近 0。用 `--source odom` 可切换到局部里程计反馈。脚本以车的初始朝向为参考，起步朝北时增加的是全图 Y。
 
 ## 4. 切换机型、地图与起点
 
@@ -180,7 +182,7 @@ python3 run.py quadruped --world course --site steps_05
 - `--spawn` 取所加载场景的局部坐标。`--spawn-map` 取全图 ENU，未给 `--world` 时加载全图。顺序均为 X、Y、Z、偏航角，前三项为米，末项为度，0° 朝东、90° 朝北。Z 填模型原点的绝对高度，换到坡面要另计地面高程。人形原点在骨盆，机器狗原点在躯干。
 - `--spawn-file` 从文件读取世界和位姿，不能再传 `--world`。`--site` 选择[试验段](../terrain/sites.json)首点和朝向，不执行路线。四种定位方式互斥。`bench` 与 `starter` 没有全图配准，使用局部起点。
 - 洞口例子中 `/car/map_pose` 的 XY 应在 (1500, 18) 附近。`cave` 分区中心为 (1500, 0)，局部 XY 为 (0, 18)。读取全图位姿后不要再次叠加中心。见 [12 分区起点表](MAP.md) 和 [TF 换算](COORDINATES.md)。
-- 地面模型默认广播 `map → odom → base_link`。差速车里程计以起步为参考，其他地面模型保留场景坐标。要让 SLAM 或定位器接管 `map → odom`，启动时追加 `--no-map-tf`，仿真真值 `map_pose` 仍可用于评估。`map` 坐标系不会自动产生 `/map` 占据栅格。
+- 地面模型默认广播 `map → odom → base_link`。六款地面模型的 `odom` 默认以上电首帧的位置和姿态为参考。要让 SLAM 或定位器接管 `map → odom`，启动时追加 `--no-map-tf`，仿真真值 `map_pose` 仍可用于评估。`map` 坐标系不会自动产生 `/map` 占据栅格。
 
 ## 5. 订阅传感器，配置 RViz2 和 QoS
 
@@ -192,7 +194,8 @@ python3 run.py quadruped --world course --site steps_05
 |---|---|---|
 | `/clock` | `rosgraph_msgs/msg/Clock` | 跟随场景的节点设 `use_sim_time:=true`。使用 PX4 DDS 的算法按第 8 节选时钟 |
 | `/K/map_pose` | `geometry_msgs/msg/PoseStamped` | 八款模型的仿真真值，独立场地使用本地参考 |
-| `/K/odom` | `nav_msgs/msg/Odometry` | 六款地面模型的里程计和机体速度 |
+| `/K/odom` | `nav_msgs/msg/Odometry` | 六款地面模型的局部里程计和机体速度 |
+| `/K/sim_local_odom` | `nav_msgs/msg/Odometry` | 动态四旋翼和固定翼启用 `--ros` 后的局部仿真真值 |
 | `/K/imu` | `sensor_msgs/msg/Imu` | 轿车、越野车、人形和机器狗的基座 IMU |
 | `/rover/lidar/top/scan` | `sensor_msgs/msg/LaserScan` | 差速车顶置单线雷达，同前缀还有 `points` |
 | `/car/lidar/D/scan` | `sensor_msgs/msg/LaserScan` | 巡检车 `front` 和 `rear` 为原始扫描，默认 `top` 是合并结果 |
@@ -353,7 +356,7 @@ python3 run.py plane --world airport --ros --dds
 | `--ros` | Gazebo 载荷、`/clock`、`/tf`、`/quad/map_pose` 或 `/plane/map_pose`，以及固定翼云台桥接 | `ros2 topic info -v /clock` 及下方载荷命令 |
 | `--dds` | 本次 SITL 的 Micro XRCE-DDS Agent，默认 UDP 8888。已有外部 Agent 时省略 | `ros2 topic list -t \| grep /fmu/`，再运行共用接口检查 |
 
-**飞行控制由 PX4 执行。** 飞机没有默认的 `cmd_vel` 速度入口或 `odom` 里程计输出。`map_pose` 是地图系仿真真值。算法需要飞控估计时读取 PX4 局部位置、姿态与状态，注意 NED / FRD 和 ENU / FLU 的区别。另开同域系统终端，加载相同的 PX4 消息环境，按机型执行一条只读检查。
+**飞行控制由 PX4 执行。** 飞机不使用地面机型的 `cmd_vel` 或 `odom` 接口。`map_pose` 是地图系仿真真值，`sim_local_odom` 提供相对起点的真值对照。算法需要飞控估计时读取 PX4 局部位置、姿态与状态，注意 NED / FRD 和 ENU / FLU 的区别。另开同域系统终端，加载相同的 PX4 消息环境，按机型执行一条只读检查。
 
 ```bash
 python3 tools/px4_io.py sim quad
@@ -523,8 +526,8 @@ ros2 bag play "$BAG" --clock 50
 | 目标 | 命令 | 要看什么 |
 |---|---|---|
 | 离线检查工程 | `python3 workspace.py check` | 使用 Python 3.11+ 和 NumPy，在临时目录重建、比对并运行测试。Humble 的系统 Python 3.10 可直接运行场景 |
-| 只看一份配置的装配结果 | `python3 run.py sedan --world starter --generate-only sim-output/sedan_gz` | 检查 `sim.sdf`、`bridge.yaml`、`devices.json` 与 `coordinates.json` |
-| 离线检查同起点的 USD | `python3 run_isaac.py sedan --world starter --generate-only sim-output/sedan_usd` | 比对 `scene.usda` 和 `coordinates.json`，保留引用路径 |
+| 只看一份配置的装配结果 | `python3 run.py sedan --world starter --generate-only sim-output/sedan_gz` | 检查 `sim.sdf`、`bridge.yaml`、`devices.json`、`coordinates.json` 和 `lifecycle.json` |
+| 离线检查同起点的 USD | `python3 run_isaac.py sedan --world starter --generate-only sim-output/sedan_usd` | 比对 `scene.usda`、`coordinates.json` 和 `lifecycle.json`，保留引用路径 |
 | 用 Harmonic 检查 SDF | `python3 tools/verify_native.py` | 调用 `gz sdf -k` 解析模型与演示场景，不启动仿真 |
 | 单独验收差速车 | `python3 tools/verify_rover.py` | 自动启动独立标定场，静止检查传感器后退出 |
 | 检查正在运行的默认巡检车 | `python3 tools/verify_native.py --payload car` | 前、后及合并激光扫描和点云 |
@@ -537,12 +540,13 @@ ros2 bag play "$BAG" --clock 50
 | 现象 | 先检查 | 下一步 |
 |---|---|---|
 | 打开窗口却没有 ROS 话题 | 是否只打开了静态场景、`--gazebo-only` 或 `--generate-only` | 单独使用 Gazebo 飞行器时给 `run.py` 加 `--ros`，镜像时只给 `run_isaac.py` 加 `--ros`。核对 `ROS_DOMAIN_ID` |
+| 手动启动后没有观测 | `python3 tools/lifecycle.py --list` | 确认选择了当前机型和后端，再上电。控制工具需使用与启动器相同的状态目录 |
 | Gazebo 有数据，ROS 没有 | `gz topic -l`、`ros2 topic list -t`、`ros2 pkg prefix ros_gz_bridge` | Humble 核对已安装 `ros-humble-ros-gzharmonic`。检查日志，避免重复启动全量桥 |
 | 有地图位姿但没有飞控状态 | `uxrce_dds_client status`、Agent、域和 `px4_msgs` 版本 | 按第 8 节检查 `/fmu/` 话题、命名空间与消息版本后缀，确认只有一个 Agent 占用对应端口 |
 | RViz2 能选话题却没有画面 | `ros2 topic info -v` 中发布者的 QoS、消息坐标系、时间 | 传感器改 Best Effort，先用原始帧，再逐段排查 TF |
 | 点云有帧但没有障碍物 | 空场、视场、传感器方向、量程 | 差速车重启到 `bench`，静止时运行 `python3 scripts/monitor.py --bench`，前向激光中心约 4 m |
-| 车不动或一动就停 | 播放状态、速度话题的订阅者和发布者、里程计 | 只留一个连续速度源，检查超时和实际位移。阿克曼车不能原地旋转 |
-| 机器人有目标却没站稳 | 关节名、单位、限位、时间戳、初始高度 | 实测角度与目标分开检查。跌倒后重启空场，动态平衡需单独实现 |
+| 车不动或一动就停 | 上电及播放状态、速度话题的订阅者和发布者、里程计 | 只留一个连续速度源，检查超时和实际位移。阿克曼车不能原地旋转 |
+| 机器人有目标却没站稳 | 关节名、单位、限位、时间戳、初始高度 | 实测角度与目标分开检查。跌倒后用“一键复位”恢复初始姿态，动态平衡需单独实现 |
 | PX4 等待传感器 | `gz topic -l` 与启动日志给出的缺失路径 | 核对机型、`GZ_PARTITION` 和渲染状态。大地图加载慢时可加 `--timeout 180` |
 | Isaac 内部导入 rclpy 失败 | 是否混入系统 Python 或重复设置库路径 | 新开干净终端只做第 9 节设置。外部 ROS 命令始终用系统终端 |
 

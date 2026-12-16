@@ -1,0 +1,5 @@
+# run.py / run_isaac.py 动态仿真共用。--power auto|manual|restore 只覆盖本次启动。
+[lifecycle]
+auto_power_on = true          # 默认启动即运行，无需点按钮。不会解锁或起飞
+reset_odom_on_power = true     # 每次上电首帧归零，关掉后在同一会话内延续里程计
+restore_last_state = false     # 为支持的机型读取本机匹配快照，恢复时保留快照的里程计

@@ -38,7 +38,7 @@ source /opt/ros/noetic/setup.bash
 sudo apt update
 sudo apt install build-essential cmake gazebo11 libgazebo11-dev \
     ros-noetic-catkin ros-noetic-gazebo-ros-pkgs ros-noetic-gazebo-plugins \
-    ros-noetic-gazebo-dev ros-noetic-tf2-ros ros-noetic-rviz \
+    ros-noetic-gazebo-dev ros-noetic-gazebo-msgs ros-noetic-std-srvs ros-noetic-tf2-ros ros-noetic-rviz \
     python3-numpy python3-opencv python3-pip
 /usr/bin/python3 -m pip install --user 'tomli==2.0.1'
 ```
@@ -82,6 +82,8 @@ source "$HOME/qinglan_noetic_ws/devel/setup.bash"
 ## 2. 启动动态模型，读传感器并试车
 
 ### 第一次启动
+
+[生命周期控制](LIFECYCLE.md)默认自动上电。需要先加载算法时，可运行 `python3 run.py car --ros1 --world starter --power manual`，再从另一终端运行 `python3 tools/lifecycle.py car --panel --backend classic` 或 `python3 tools/lifecycle.py car on --backend classic`。ROS Master 使用本机地址。升级后先按第 1 节重新编译并加载插件。
 
 **终端 A**　选一个独立空场。roslaunch 会在本机需要时启动 ROS Master。先只开一个实例，确保 `/clock` 唯一。
 
@@ -168,7 +170,7 @@ python3 tools/keyboard.py car --ros1 --speed 0.5 --radius 3
 | 人形 | `python3 run.py humanoid --ros1 --world starter --rviz` | `python3 tools/posture.py humanoid wave --ros1` |
 | 机器狗 | `python3 run.py quadruped --ros1 --world starter --rviz` | `python3 tools/posture.py quadruped crouch --ros1` |
 
-建议先执行对应的只读检查，如 `python3 -m ros1.check humanoid --timeout 60`。两款机器人都支持 `stand` 回零及 `crouch` 下蹲目标。`wave` 是人形举手的目标姿态。关节伺服只控制角度，当前未集成自主步态和平衡控制器。失稳后请重启场景，关节回零不能保证起身。两款飞机的启动和验收见第 5 节。
+建议先执行对应的只读检查，如 `python3 -m ros1.check humanoid --timeout 60`。两款机器人都支持 `stand` 回零及 `crouch` 下蹲目标。`wave` 是人形举手的目标姿态。关节伺服只控制角度，当前未集成自主步态和平衡控制器。失稳后可用“一键复位”恢复初始姿态，关节回零不能保证起身。两款飞机的启动和验收见第 5 节。
 
 ## 3. 地图、起点与传感器
 
@@ -192,7 +194,7 @@ python3 tools/keyboard.py car --ros1 --speed 0.5 --radius 3
 - `--headless` 只关闭 gzclient 图形界面，不能与 `--rviz` 同用。相机仍需要可用的 OpenGL 渲染环境。第一次建议用桌面环境和小地图。`fleet` 是静态展示，不启动控制器。
 - 使用外部定位节点提供 `map → odom` 时加 `--no-map-tf`。`map_pose` 仍提供仿真真值。地面模型共用 `odom/base_link`，不支持同时启动两个同名 TF 树。
 
-在第一个 `lab` 示例中，终端 B 对比以下两条。静止时 `map_pose` 的平面位置应接近 `(-280, 78)`，`odom` 应接近 `(20, 78)`。若改用相同位置的差速车，原始里程计在出生处接近零。向规划器输入 `map_pose` 时不要再叠加出生位置或区域中心。Z 可能因落地接触而变化。
+在第一个 `lab` 示例中，终端 B 对比以下两条。静止时 `map_pose` 的平面位置应接近 `(-280, 78)`，场景内的放置位置为 `(20, 78)`，六款地面模型的 `odom` 默认在上电时归零。向规划器输入 `map_pose` 时不要再叠加出生位置或区域中心。Z 可能因落地接触而变化。
 
 ```bash
 rostopic echo -n 1 /car/map_pose
@@ -241,7 +243,8 @@ rostopic echo -n 1 /rover/camera/front/camera_info
 |---|---|---|
 | 订阅仿真时间 | `/clock` | `rosgraph_msgs/Clock`，启动文件设置 `/use_sim_time=true` |
 | 订阅全图真值 | 八款模型的 `/{机型}/map_pose` | `geometry_msgs/PoseStamped`，`frame_id=map`，ENU |
-| 订阅地面反馈 | 六款地面模型的 `/{机型}/odom` | `nav_msgs/Odometry`，车体系速度。双轮车以出生位姿归零，其余地面模型保持场景坐标 |
+| 订阅地面反馈 | 六款地面模型的 `/{机型}/odom` | `nav_msgs/Odometry`，车体系速度。默认以上电首帧的位置与姿态为参考 |
+| 订阅飞行器局部真值 | `/quad/sim_local_odom`、`/plane/sim_local_odom` | `nav_msgs/Odometry`，仿真对照用，MAVROS 的飞控估计另行读取 |
 | 持续发布车速 | `/{rover,car,sedan,offroad}/cmd_vel` | `geometry_msgs/Twist`，`linear.x` 用 m/s，`angular.z` 用 rad/s。推荐 20 Hz |
 | 关节反馈与目标 | `/{humanoid,quadruped}/joint_states`、`joint_targets` | `sensor_msgs/JointState`，按名称配对，单位 rad |
 | 轿车、越野车、人形和机器狗 | `/{机型}/imu`、`/{机型}/lidar/top/points` | `sensor_msgs/Imu`、`sensor_msgs/PointCloud2`，默认多线激光无单层 scan |
@@ -451,6 +454,8 @@ roslaunch output/noetic_rover/classic.launch
 python3 -m unittest discover -s tests -p 'test_classic*.py'
 ```
 
+直接运行导出的 `classic.launch` 使用常规 roslaunch 流程。需要上电、复位和现场恢复操作时，请用 `run.py --ros1` 统一入口。动态导出的 `lifecycle.json` 记录启动计划。
+
 导出目录包含 `sim.world`、`classic.launch`、`coordinates.json`，动态地面模型另有 `devices.json`，单机和联合模式还生成 `sensors.rviz`。`--generate-only` 不启动 ROS 或 Gazebo。单独的 `gz sdf -k` 需要本机安装 Classic 命令行工具。跨电脑移动工程后请在新路径重新生成。正常启动使用临时目录，关闭后自动清理。全库重建工具 `workspace.py` 需要 Python 3.11+，Noetic 日常运行无需重建全库。
 
 未构建 PX4 时，飞行器可加 `--no-px4` 导出载荷，或用 `dock --start check` 导出静态验码场景。导出启用飞控的模型时仍会检查本地 PX4 构建产物。离线单元测试使用简化的 PX4 模型与包查询替身，无需编译 PX4。具体范围见 [MAVROS 离线检查](PX4_MAVROS.md)。
@@ -463,7 +468,7 @@ python3 -m unittest discover -s tests -p 'test_classic*.py'
 | 缺少插件或场景有模型但无话题 | `ls "$HOME/qinglan_noetic_ws/devel/lib"/libqinglan_*.so` 应列出 drive 和 ray。检查 gzserver 的插件报错。请从 roslaunch 启动，确保 ROS API 插件已加载 |
 | 报 `tomllib`、`tomli` 或 `rospy` 缺失 | 用 `/usr/bin/python3` 检查依赖。默认 Python 3.8 需要 tomli，先加载 Noetic 环境 |
 | 相机没有图像 | 先看 `rostopic hz /rover/camera/front/image`，再检查 OGRE、显示服务与 GPU。CPU 雷达有数据不能证明相机正常 |
-| 车辆不走 | 检查 `/clock`、`/rover/cmd_vel` 或 `/car/cmd_vel` 的发布者和订阅者。阿克曼车辆另检查对应的 `odom`。`fleet` 和 `dock --start check` 禁用车控 |
+| 车辆不走 | 先运行 `python3 tools/lifecycle.py car status --backend classic` 确认上电且正在运行，`car` 换成实际入口名。检查 `/clock`、`/rover/cmd_vel` 或 `/car/cmd_vel` 的发布者和订阅者。阿克曼车辆另检查对应的 `odom`。`fleet` 和 `dock --start check` 禁用车控 |
 | 慢或传感器超时 | 换 `starter` 或 `bench` 场景，关闭不需要的 RViz 图层或传感器，再调整 `ros1.check --timeout` |
 | RViz 没有图像或地图 | 地面图像默认关闭。确认 Displays 勾选正确话题及 Fixed Frame 存在。`map` 是坐标系名，启动器不会自动发布 `/map` 栅格 |
 | 报缺少关节 TF 或姿态不变 | 确认加载的是新编译插件，`/humanoid/joint_states` 时间戳在递增，名称和角度在 `--list` 范围内，检查是否暂停或已跌倒 |

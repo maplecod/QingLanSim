@@ -131,5 +131,8 @@ def aircraft(kind):
         raise ValueError("未知飞行器")
     direct(prefix + "/image", IMAGE)
     direct(prefix + "/camera_info", INFO)
+    # 单独标明仿真对照数据。三端从场景位姿派生，不桥接到 PX4 或重写其原生估计。
+    ports.append(Channel(f"/{kind}/sim_local_odom", "nav_msgs/Odometry", "odom",
+                         f"ql_{kind}/sim_odom"))
     ports.extend([Channel("/tf", TF, "tf"), map_pose(kind)])
     return unique(ports)

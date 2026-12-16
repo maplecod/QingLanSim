@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.10)
 project(qinglan_classic)
-find_package(catkin REQUIRED COMPONENTS roscpp rospy geometry_msgs nav_msgs sensor_msgs std_msgs tf2_ros)
+find_package(catkin REQUIRED COMPONENTS roscpp rospy geometry_msgs gazebo_msgs nav_msgs sensor_msgs std_msgs std_srvs tf2_ros)
 find_package(gazebo REQUIRED)
 catkin_package(LIBRARIES qinglan_drive qinglan_ray
-  CATKIN_DEPENDS roscpp rospy geometry_msgs nav_msgs sensor_msgs std_msgs tf2_ros)
+  CATKIN_DEPENDS roscpp rospy geometry_msgs gazebo_msgs nav_msgs sensor_msgs std_msgs std_srvs tf2_ros)
 link_directories(${GAZEBO_LIBRARY_DIRS})
 function(classic_plugin target source)
   add_library(${target} SHARED src/${source})

@@ -35,7 +35,7 @@ class Rig:
             "builtin_interfaces.msg": NS(Time=NS),
             "std_msgs.msg": NS(Float64=NS),
             "sensor_msgs.msg": NS(JointState=lambda: NS(header=NS())),
-            "nav_msgs.msg": NS(Odometry=lambda: NS(pose=NS(pose=NS(position=NS())),
+            "nav_msgs.msg": NS(Odometry=lambda: NS(header=NS(), pose=NS(pose=NS(position=NS(), orientation=NS())),
                                 twist=NS(twist=NS(linear=NS(),angular=NS())))),
             "tf2_msgs.msg": NS(TFMessage=NS),
             "geometry_msgs.msg": NS(Twist=NS, TransformStamped=lambda: NS(
@@ -140,7 +140,9 @@ class IsaacGround(TestCase):
                 self.assertTrue(all(f.header.stamp==state.header.stamp for f in frames))
                 vehicle, stamp, world, odom = maps.publish_world.call_args.args
                 self.assertEqual((vehicle,stamp),(kind,state.header.stamp))
-                self.assertEqual(world,odom)
+                self.assertEqual(odom[:3],(0.,0.,0.))
+                for actual, expected in zip(odom[3:],(0.,0.,0.,1.)):
+                    self.assertAlmostEqual(actual,expected)
                 self.assertEqual(world[:3],(2.,4.,.8))
                 self.assertEqual(rig.outputs[f"/{kind}/odom"][-1].header.stamp,stamp)
                 driver.tick(0.)

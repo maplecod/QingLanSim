@@ -20,7 +20,7 @@ from tools.ros_interfaces import ports_for
 DOCS = ROOT / "docs"
 SOURCES = {"ROS1.md": "ros1", "ROS2.md": "ros2", "ROS_DEVELOPMENT.md": "dev",
            "PX4_IO.md": "px4", "PX4_SETUP.md": "setup", "PX4_MAVROS.md": "mavros",
-           "MOTION.md": "motion"}
+           "MOTION.md": "motion", "LIFECYCLE.md": "lifecycle"}
 LABELS = {"rover": "双轮差速车", "car": "四轮巡检车", "sedan": "轿车", "offroad": "越野车",
           "humanoid": "人形机器人", "quadruped": "机器狗", "quad": "四旋翼", "plane": "固定翼"}
 TOKEN = re.compile(r"`([^`]+)`|(!?)\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*")

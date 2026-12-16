@@ -111,7 +111,7 @@ rostopic pub -1 /humanoid/joint_targets sensor_msgs/JointState '{name: [neck_yaw
 | 订阅话题 | 消息 | 说明 |
 |---|---|---|
 | `/K/map_pose` | `geometry_msgs/PoseStamped` | 机体原点的仿真真值，ENU，米。独立空场只作本场参考 |
-| `/K/odom` | `nav_msgs/Odometry` | 场景坐标下的里程计及机体速度，保留出生偏移 |
+| `/K/odom` | `nav_msgs/Odometry` | 默认相对上电首帧的位姿，附机体系速度 |
 | `/K/imu` | `sensor_msgs/Imu` | 基座惯性数据。Gazebo 请求 100 Hz，Isaac 按物理步长差分估算，实际频率受仿真限制 |
 | `/K/lidar/top/points` | `sensor_msgs/PointCloud2` | 两车 32 线、720 列、100 m。两机器人 16 线、360 列、35 m。默认 10 Hz |
 | `/K/camera/front/image`、`depth_image` | `sensor_msgs/Image` | 前视 RGB-D，640 × 480。两车还有 `/K/camera/rear/` |
@@ -153,6 +153,8 @@ export ISAAC="$HOME/isaacsim"
 "$ISAAC/python.sh" run_isaac.py sedan --world starter --ros
 "$ISAAC/python.sh" run_isaac.py quadruped --world starter --ros
 ```
+
+地面模型的局部位姿默认从零开始。用[生命周期面板](LIFECYCLE.md)可单独归零里程计，或用“一键复位”回到出生点。姿态工具的 `stand` 仅发送关节目标。
 
 ROS 2 使用键盘和姿态工具时去掉 `--ros1`。不同模型仍使用同名 `odom`、`base_link` 等 TF，建议每次启动一台动态模型，每个仿真域只保留一个时钟源。直接打开 [SDF 目录](../models/) 或 [USD 场景](../isaac/stages/)可检查几何和关节。要收发 ROS 话题请用对应启动器。
 

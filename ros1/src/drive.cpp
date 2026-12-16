@@ -13,6 +13,8 @@
 #include <gazebo/gazebo.hh>
 #include <gazebo/common/Events.hh>
 #include <gazebo/physics/physics.hh>
+#include <gazebo_msgs/GetModelState.h>
+#include <gazebo_msgs/SetModelState.h>
 #include <geometry_msgs/Twist.h>
 #include <nav_msgs/Odometry.h>
 #include <ros/callback_queue.h>
@@ -20,6 +22,7 @@
 #include <ros/spinner.h>
 #include <sensor_msgs/JointState.h>
 #include <std_msgs/Float64.h>
+#include <std_srvs/SetBool.h>
 
 namespace gazebo {
 class QinglanDrive final : public ModelPlugin {
@@ -121,7 +124,19 @@ class QinglanDrive final : public ModelPlugin {
     node_.reset(new ros::NodeHandle());
     node_->setCallbackQueue(&queue_);
     truth_ = node_->advertise<nav_msgs::Odometry>("/" + kind_ + "/sim_odom", 3);
-    if (wheeled_ || legs_) odom_ = node_->advertise<nav_msgs::Odometry>("/" + kind_ + "/odom", 3);
+    // 飞行器的局部真值另用话题，不冒充飞控估计或接入飞控输入。
+    const bool ground = wheeled_ || legs_;
+    odom_ = node_->advertise<nav_msgs::Odometry>("/" + kind_ +
+            (ground ? "/odom" : "/sim_local_odom"), 3);
+    if (sdf->HasElement("session_path")) {
+      const auto path = sdf->Get<std::string>("session_path") + "/" + kind_;
+      get_origin_ = node_->advertiseService(path + "/get_origin", &QinglanDrive::GetOrigin, this);
+      set_origin_ = node_->advertiseService(path + "/set_origin", &QinglanDrive::SetOrigin, this);
+      if (sdf->HasElement("managed_power")) {
+        powered_ = false;
+        power_ = node_->advertiseService(path + "/power", &QinglanDrive::Power, this);
+      }
+    }
     if (kind_ == "plane")
       states_ = node_->advertise<sensor_msgs::JointState>("/plane/gimbal/joint_states", 3);
     if (legs_) {
@@ -138,6 +153,7 @@ class QinglanDrive final : public ModelPlugin {
         boost::function<void(const std_msgs::Float64::ConstPtr &)> receive =
             [this, i](const std_msgs::Float64::ConstPtr &msg) {
               std::lock_guard<std::mutex> lock(mutex_);
+              if (paused_ || !powered_) return;
               if (!std::isfinite(msg->data)) {
                 if (wheeled_) ClearLocked();
                 return;
@@ -151,13 +167,17 @@ class QinglanDrive final : public ModelPlugin {
     }
 
     // 独立回调队列持续消费消息。暂停和恢复均清空车辆指令，避免恢复时执行旧速度。
-    if (wheeled_) {
-      pause_ = event::Events::ConnectPause([this](bool) {
+    if (!subscriptions_.empty()) {
+      paused_ = world_->IsPaused();
+      pause_ = event::Events::ConnectPause([this](bool paused) {
         std::lock_guard<std::mutex> lock(mutex_);
-        ClearLocked();
+        paused_ = paused;
+        if (wheeled_) ClearLocked();
+        // 恢复时足式关节和云台在当前角度保持，不执行暂停期间的旧目标。
+        if (!paused && (legs_ || kind_ == "plane")) hold_ = true;
       });
     }
-    if (!subscriptions_.empty()) {
+    if (!subscriptions_.empty() || sdf->HasElement("session_path")) {
       spinner_.reset(new ros::AsyncSpinner(1, &queue_));
       spinner_->start();
     }
@@ -171,9 +191,55 @@ class QinglanDrive final : public ModelPlugin {
     std::lock_guard<std::mutex> lock(mutex_);
     ClearLocked();
     reset_ = true;
+    origin_valid_ = false;
   }
 
  private:
+  bool Power(std_srvs::SetBool::Request &req, std_srvs::SetBool::Response &res) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    powered_ = req.data;
+    ClearLocked();
+    hold_ = legs_;
+    res.success = true;
+    return true;
+  }
+
+  // 只有受本次启动器管理的世界注册这些服务。它们只交换里程计参考系，
+  // 绝不通过 set_origin 移动车体。首次物理采样前返回 pending。
+  bool GetOrigin(gazebo_msgs::GetModelState::Request &, gazebo_msgs::GetModelState::Response &res) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (origin_valid_) {
+      nav_msgs::Odometry msg;
+      SetPose(msg, origin_);
+      res.pose = msg.pose.pose;
+    }
+    res.success = true;
+    res.status_message = origin_valid_ ? "ready" : "pending";
+    return true;
+  }
+
+  bool SetOrigin(gazebo_msgs::SetModelState::Request &req, gazebo_msgs::SetModelState::Response &res) {
+    const auto &state = req.model_state;
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (state.reference_frame.empty()) {
+      origin_valid_ = false;
+    } else {
+      const auto &p = state.pose.position;
+      const auto &q = state.pose.orientation;
+      const double n = q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z;
+      if (state.reference_frame != "world" || !std::isfinite(p.x) || !std::isfinite(p.y) ||
+          !std::isfinite(p.z) || !std::isfinite(n) || std::abs(n - 1.) > 1e-5) {
+        res.success = false;
+        res.status_message = "invalid odometry origin";
+        return true;
+      }
+      origin_ = Pose(ignition::math::Vector3d(p.x,p.y,p.z), ignition::math::Quaterniond(q.w,q.x,q.y,q.z));
+      origin_valid_ = true;
+    }
+    res.success = true;
+    return true;
+  }
+
   void ClearLocked() {
     std::fill(targets_.begin(), targets_.end(), 0.0);
     std::fill(received_.begin(), received_.end(), Clock::time_point{});
@@ -200,11 +266,13 @@ class QinglanDrive final : public ModelPlugin {
       ids.push_back(id);
     }
     std::lock_guard<std::mutex> lock(mutex_);
+    if (paused_ || !powered_) return;
     for (size_t j = 0; j < ids.size(); ++j) targets_[ids[j]] = msg->position[j];
   }
 
   void Drive(const geometry_msgs::Twist::ConstPtr &msg) {
     std::lock_guard<std::mutex> lock(mutex_);
+    if (paused_ || !powered_) return;
     const double v = msg->linear.x;
     const double half = msg->angular.z * track_ / 2.0;
     // SDF 中两根轮轴均沿 +Y，正偏航时右轮更快。
@@ -225,9 +293,15 @@ class QinglanDrive final : public ModelPlugin {
     bool reset;
     {
       std::lock_guard<std::mutex> lock(mutex_);
-      reset = reset_ || Nanos(info.simTime) < last_ns_;
+      const bool rewind = Nanos(info.simTime) < last_ns_;
+      if (!reset_ && rewind) origin_valid_ = false;
+      reset = reset_ || rewind;
       reset_ = false;
       if (reset && last_ns_ >= 0) ClearLocked();
+      if (hold_) {
+        for (size_t i = 0; i < joints_.size(); ++i) targets_[i] = joints_[i]->Position(0);
+        hold_ = false;
+      }
       goal_ = targets_;
       if (wheeled_) {
         const auto now = Clock::now();
@@ -241,10 +315,7 @@ class QinglanDrive final : public ModelPlugin {
         }
       }
     }
-    if (reset) {
-      origin_ = base_->WorldPose();
-      last_ns_ = -1;
-    }
+    if (reset) last_ns_ = -1;
     for (size_t i = 0; i < joints_.size(); ++i) {
       const auto &joint = joints_[i];
       const bool servo = legs_ || kind_ == "plane" || ((road_ || kind_ == "car") && i < 2);
@@ -279,6 +350,10 @@ class QinglanDrive final : public ModelPlugin {
   }
 
   void AfterStep() {
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (!powered_) return;
+    }
     const auto sim = world_->SimTime();
     const int64_t ns = Nanos(sim);
     if (last_ns_ >= 0 && ns >= last_ns_ && ns - last_ns_ < 20000000LL) return;
@@ -299,13 +374,18 @@ class QinglanDrive final : public ModelPlugin {
     msg.twist.twist.angular.y = w.Y();
     msg.twist.twist.angular.z = w.Z();
     truth_.publish(msg);
-    if (wheeled_ || legs_) {
-      // 差速车相对初始刚体位姿归零，包含初始航向。四轮车沿用场景坐标。
-      if (kind_ == "rover") SetPose(msg, origin_.Inverse() * pose);
-      msg.header.frame_id = "odom";
-      msg.child_frame_id = "base_link";
-      odom_.publish(msg);
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (!origin_valid_) {
+        origin_ = pose;
+        origin_valid_ = true;
+      }
+      SetPose(msg, origin_.Inverse() * pose);
     }
+    const bool ground = wheeled_ || legs_;
+    msg.header.frame_id = ground ? "odom" : "ql_" + kind_ + "/sim_odom";
+    msg.child_frame_id = ground ? "base_link" : base_frame_;
+    odom_.publish(msg);
     if (kind_ == "plane" || legs_) {
       sensor_msgs::JointState state;
       state.header.stamp = msg.header.stamp;
@@ -326,7 +406,7 @@ class QinglanDrive final : public ModelPlugin {
   Pose origin_;
   int64_t last_ns_ = -1;
   bool wheeled_ = false, road_ = false, legs_ = false;
-  bool reset_ = true;
+  bool reset_ = true, origin_valid_ = false, paused_ = false, hold_ = false, powered_ = true;
   double track_ = 0.478, radius_ = 0.110, timeout_ = 0.5;
   std::mutex mutex_;
   std::vector<double> targets_, goal_, lower_, upper_, speeds_, efforts_;
@@ -336,6 +416,7 @@ class QinglanDrive final : public ModelPlugin {
   std::unique_ptr<ros::AsyncSpinner> spinner_;
   std::vector<ros::Subscriber> subscriptions_;
   ros::Publisher truth_, odom_, states_;
+  ros::ServiceServer get_origin_, set_origin_, power_;
   event::ConnectionPtr begin_, end_, pause_;
 };
 

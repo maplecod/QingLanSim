@@ -38,7 +38,8 @@ def inspect(port, msg):
         pose = msg.pose if port.group == "pose" else msg.pose.pose
         p = pose_values(pose.position, pose.orientation)
         if port.group == "odom":
-            require(msg.child_frame_id == "base_link", "里程计子帧应为 base_link")
+            child = port.frame.rsplit("/", 1)[0] + "/base_link" if "/" in port.frame else "base_link"
+            require(msg.child_frame_id == child, f"里程计子帧应为 {child}")
             v = msg.twist.twist
             require(math.isfinite(v.linear.x) and math.isfinite(v.angular.z), "里程计速度无效")
             return p, v.linear.x, v.angular.z

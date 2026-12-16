@@ -160,7 +160,8 @@ class AgentTest(unittest.TestCase):
              patch("run.subprocess.Popen", return_value=proc) as spawn, patch("run.stop") as stop, \
              patch("run.os", wraps=os) as platform, redirect_stdout(io.StringIO()):
             platform.name, platform.environ, platform.pathsep = "posix", os.environ, ":"
-            self.assertEqual(run.main(["plane", "--ros", "--dds"]), 0)
+            with tempfile.TemporaryDirectory() as state_dir:
+                self.assertEqual(run.main(["plane", "--ros", "--dds", "--state-dir", state_dir]), 0)
             self.assertEqual(sitl.call_args.args[:2], ("px4", "plane"))
             self.assertEqual(spawn.call_args_list[-2].args[0], agent)
             self.assertEqual(spawn.call_args_list[-1].args[0], ["px4"])

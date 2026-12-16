@@ -36,6 +36,10 @@ class MapPublisher:
             transform=map_to_odom(in_map(self.origin,world_pose),odom_pose)
             self.tf.publish(self.TF(transforms=[self.transform(stamp,'map','odom',transform)]))
 
+    def publish_body(self, stamp, odom_pose):
+        # 不广播 map 对齐时，里程计与机体之间的变换仍由本地控制和感知使用。
+        self.tf.publish(self.TF(transforms=[self.transform(stamp, 'odom', 'base_link', odom_pose)]))
+
     def publish_world(self,kind,stamp,world_pose,odom_pose=None):
         pose=checked_pose(world_pose)
         msg=self.Pose()
@@ -46,6 +50,10 @@ class MapPublisher:
         if kind in ('quad','plane'):
             # 保留传感器原有 world 根。只在统一接口中发布一次飞行器动态变换。
             frames=[self.transform(stamp,'world','ql_'+kind+'/base_link',pose)]
+            if odom_pose is not None:
+                # 仅作仿真对照。base_link 保持唯一父节点，不改变 PX4 估计器。
+                frames.append(self.transform(stamp, 'world', f'ql_{kind}/sim_odom',
+                                             map_to_odom(pose, odom_pose)))
             if self.broadcast_tf:
                 frames.insert(0,self.transform(stamp,'map','world',(*self.origin,*IDENTITY)))
             self.tf.publish(self.TF(transforms=frames))

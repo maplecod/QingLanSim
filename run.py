@@ -15,6 +15,7 @@ from xml.etree import ElementTree as ET
 
 from fleet.assemble import ROOT, NAME, VEHICLES, AUTOSTART, REF, SHOWCASE, build_world, scene_file, DEFAULT_SCENE, quad_pose_on_car
 from fleet.profiles import NEW, LEGS
+from qinglan_frames import lifecycle
 from qinglan_frames.catalog import add_arguments, resolve_arguments, scene_key, to_local, write_manifest, regions
 from qinglan_frames.gazebo import prepare as prepare_frames
 
@@ -159,13 +160,16 @@ def launch(args, folder):
         print(f'{label}  ·  {world}  ·  [x, y, z, yaw°] = {pose}\n{sim}', flush=True)
     if dock:
         print(f'ql_quad  ·  {mode}  ·  [x, y, z, yaw°] = {quad_pose_on_car(pose,mode,distance)}', flush=True)
+    members = []
+    if kind not in ('map', 'fleet'):
+        members.append(('car' if dock else kind, pose))
+        if dock:
+            members.append(('quad', quad_pose_on_car(pose, mode, distance)))
+    lifecycle.export(args, 'harmonic', scene, members, folder)
     if args.generate_only or use_ros:
         if kind in ('map','fleet'):
             write_manifest(folder,scene,SHOWCASE if kind=='fleet' else (),fixed=True,broadcast_tf=False)
         else:
-            members=[('car' if dock else kind,pose)]
-            if dock:
-                members.append(('quad',quad_pose_on_car(pose,mode,distance)))
             data=prepare_frames(folder,scene,members,fixed=fixed,rover_name=label,
                                 broadcast_tf=not getattr(args,'no_map_tf',False))
             for member,record in data['agents'].items():
@@ -210,39 +214,94 @@ def launch(args, folder):
         children.append((label, p, not console))
         return p
 
-    try:
-        flags = ['-s', '--headless-rendering'] if args.headless else []
-        gz = start('Gazebo', ['gz', 'sim', '-r', '-v', '3', *flags, str(sim)])
-        if use_ros:
-            start('ROS 2 / Gazebo', bridge)
+    joint_hold = folder / 'suspend_joint_targets'
+
+    def start_controller():
         if rover:
             start('差速车控制与感知', [sys.executable, '-m', 'qinglan_rover.node', str(folder / 'devices.json')])
-        if drive:
-            for module in ('joint_node' if kind in LEGS else 'drive_node', 'perception'):
-                start(module, [sys.executable, '-m', 'fleet.' + module,
-                               kind if module == 'joint_node' else str(folder / 'devices.json')])
+        elif drive:
+            legs = kind in LEGS
+            module = 'joint_node' if legs else 'drive_node'
+            settings = dict(env, QL_JOINT_HOLD=str(joint_hold)) if legs else env
+            start(module, [sys.executable, '-m', 'fleet.' + module,
+                           kind if legs else str(folder / 'devices.json')], settings=settings)
+
+    def suspend_controller():
+        # 暂停时移除速度订阅，继续后必须接收新命令。关节保持当前位置目标。
+        if kind in LEGS:
+            joint_hold.touch()
+            return
+        pending = [child for child in children if child[0] in ('差速车控制与感知', 'drive_node')]
+        stop(pending)
+        for child in pending:
+            children.remove(child)
+
+    def wake_controller():
+        if kind in LEGS:
+            joint_hold.unlink(missing_ok=True)
+        else:
+            start_controller()
+
+    def start_devices(state, reset_odom):
+        joint_hold.unlink(missing_ok=True)
         if use_ros:
-            start('地图坐标', [sys.executable, '-m', 'qinglan_frames.gazebo', str(folder/'coordinates.json')])
+            start('ROS 2 / Gazebo', bridge)
+        start_controller()
+        if drive:
+            start('perception', [sys.executable, '-m', 'fleet.perception', str(folder / 'devices.json')])
+        if use_ros:
+            settings = dict(env, QL_ODOM_STATE=str(state), QL_RESET_ODOM='1' if reset_odom else '0')
+            start('地图坐标', [sys.executable, '-m', 'qinglan_frames.gazebo', str(folder/'coordinates.json')],
+                  settings=settings)
         if qr:
             start('QR', [sys.executable, str(ROOT / 'tools/read_pad.py')])
-        if need_px4:
-            wait_sensors(gz, env, NAME[aircraft], world, args.timeout)
-            if agent:
-                print(f'启动 PX4 DDS Agent，UDP {agent[-1]}，ROS_DOMAIN_ID={env.get("ROS_DOMAIN_ID", "0")}', flush=True)
-                start('MicroXRCEAgent', agent)
-            print('已发现 IMU、气压计和卫星定位话题，正在启动 PX4。默认保持未解锁。', flush=True)
-            start('PX4', sitl, cwd=sitl_dir,
-                  settings=px4_env(env, aircraft, world), console=True)
-        while True:
-            for label, proc, _ in children:
-                code = proc.poll()
-                if code is not None:
-                    if code or label not in ('Gazebo', 'PX4'):
-                        raise RuntimeError(f'{label} 提前停止，退出码 {code}。请查看上方日志。')
-                    return 0
-            time.sleep(.25)
-    finally:
-        stop(children)
+
+    def start_flight():
+        wait_sensors(gz, env, NAME[aircraft], world, args.timeout)
+        if agent:
+            print(f'启动 PX4 DDS Agent，UDP {agent[-1]}，ROS_DOMAIN_ID={env.get("ROS_DOMAIN_ID", "0")}', flush=True)
+            start('MicroXRCEAgent', agent)
+        print('已发现 IMU、气压计和卫星定位话题，正在启动 PX4。默认保持未解锁。', flush=True)
+        start('PX4', sitl, cwd=sitl_dir, settings=px4_env(env, aircraft, world), console=True)
+
+    def shutdown_devices():
+        # 进程列表首项是当前世界，开关设备不重载地图。
+        stop(children[1:])
+        del children[1:]
+
+    from qinglan_frames.harmonic import World
+    from qinglan_frames.harmonic_runtime import HarmonicRuntime
+    with lifecycle.Session(args, 'harmonic', scene, members) as session:
+        flags = ['-s', '--headless-rendering'] if args.headless else []
+        auto = not session.config or session.config.mode == 'auto'
+        if auto:
+            flags.insert(0, '-r')
+        controlled = rover or drive
+        try:
+            gz = start('Gazebo', ['gz', 'sim', *flags, '-v', '3', str(sim)])
+            if session.config:
+                adapter = HarmonicRuntime(
+                    World(world, env, timeout=args.timeout), kind, label, folder,
+                    start_devices, shutdown_devices, running=auto, odometry=use_ros,
+                    suspend=suspend_controller if controlled else None,
+                    wake=wake_controller if controlled else None,
+                    flight=start_flight if need_px4 else None)
+                session.start(adapter)
+            else:
+                start_devices(folder/'odometry.json', True)
+                if need_px4:
+                    start_flight()
+            while True:
+                for name, proc, _ in children:
+                    code = proc.poll()
+                    if code is not None:
+                        if code or name not in ('Gazebo', 'PX4'):
+                            raise RuntimeError(f'{name} 提前停止，退出码 {code}。请查看上方日志。')
+                        return 0
+                session.poll()
+                time.sleep(.08)
+        finally:
+            stop(children)
 
 
 def main(argv=None):
@@ -271,6 +330,7 @@ def main(argv=None):
     ap.add_argument('--gazebo-only', action='store_true', help='仅检查模型，跳过 PX4 或车辆 ROS 2 节点')
     ap.add_argument('--generate-only', type=Path, metavar='DIR', help='只导出当前配置，仿真世界使用本机资源路径')
     add_arguments(ap)
+    lifecycle.add_arguments(ap)
     args = ap.parse_args(argv)
     if args.list:
         print('载具与默认地图')
@@ -319,6 +379,7 @@ def main(argv=None):
         ap.error('--gazebo-only 仅启动仿真，若需要 ROS 2 或板面识别请去掉此选项')
     if args.timeout < 1:
         ap.error('--timeout 必须为正数')
+    lifecycle.configure(ap, args)
     selected = launch
     if args.ros1:
         from ros1.classic import launch as selected

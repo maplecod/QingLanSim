@@ -131,7 +131,7 @@ python3 tools/keyboard.py --speed 0.8 --radius 3
 ```bash
 ros2 topic pub -r 10 /car/cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.8}, angular: {z: 0.0}}'
 # Ctrl+C 停止连续发布，控制器会在指令超时后归零
-ros2 topic echo /car/odom --once
+ros2 topic echo /car/odom --once --qos-reliability best_effort
 ros2 topic hz /car/lidar/front/scan
 ros2 topic hz /car/lidar/rear/scan
 ros2 topic hz /car/lidar/top/scan      # ROS 2 合并结果
@@ -179,7 +179,7 @@ gz sim -r worlds/demo_plane.sdf
 | 阶段 | 实现与接口 |
 |---|---|
 | 速度指令 | [drive_node.py](../fleet/drive_node.py) 订阅 `/car/cmd_vel`，读取 Twist 的 `linear.x` 和 `angular.z` |
-| 速度反馈 | Gazebo OdometryPublisher 以目标 50 Hz 发布 `/car/odom`，提供车体系纵向速度和横摆角速度。数据由仿真位姿估计，未模拟编码器漂移 |
+| 速度反馈 | Harmonic 以目标 50 Hz 从 OdometryPublisher 数据计算局部 `/car/odom`，提供车体系纵向速度和横摆角速度。数据由仿真位姿估计，未模拟编码器漂移 |
 | 自编算法 | [controller.py](../fleet/controller.py) 根据加减速限制、前馈、车速 PI、横摆误差比例修正和转角速率限制计算四路目标 |
 | 关节执行 | ROS 2 Float64 经 ros_gz_bridge 转为 Gazebo Double，转向使用 JointPositionController，后轮使用 JointController。两类插件只负责执行关节目标 |
 | 超时保护 | 默认速度命令间隔达到 0.50 s 或里程计中断达到 0.40 s 后，清除积分并发零目标。超时依赖控制进程和桥接仍可运行 |
@@ -199,7 +199,7 @@ gz sim -r worlds/demo_plane.sdf
 
 ## 3　传感器数量、位置与话题
 
-编辑 [config/car.toml](../config/car.toml) 后重新启动。复制或删去 `[[sensors]]` 段即可增减数量，也可以写 `enabled = false` 暂停单个设备。每个设备需要独立的 `name` 和 `topic`，安装坐标 `xyz` 用米，`rpy_deg` 用度。相对车体的正俯仰向下，正偏航向左。传感器外观、测量、静态 TF 和桥接配置一起更新。调整位置后需检查车体遮挡。传感器计入原车体的等效质量。两角的激光雷达外壳已加入碰撞几何。
+`/car/odom` 默认在上电时建立零起点，`/car/map_pose` 仍保留全图位置。局部原点可在[仿真控制面板](LIFECYCLE.md)单独重设。编辑 [config/car.toml](../config/car.toml) 后重新启动。复制或删去 `[[sensors]]` 段即可增减数量，也可以写 `enabled = false` 暂停单个设备。每个设备需要独立的 `name` 和 `topic`，安装坐标 `xyz` 用米，`rpy_deg` 用度。相对车体的正俯仰向下，正偏航向左。传感器外观、测量、静态 TF 和桥接配置一起更新。调整位置后需检查车体遮挡。传感器计入原车体的等效质量。两角的激光雷达外壳已加入碰撞几何。
 
 | 默认设备 | 数量与频率 | ROS 2 输出 |
 |---|---|---|

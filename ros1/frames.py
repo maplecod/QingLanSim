@@ -1,4 +1,4 @@
-"""ROS 1 的全图位姿、里程计对齐与载荷 TF。不改变模型原始 odom。"""
+"""ROS 1 的场景真值与上电里程计对齐。只在同一时间戳计算 map → odom。"""
 import json
 import math
 from pathlib import Path

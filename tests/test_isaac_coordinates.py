@@ -78,7 +78,7 @@ class TestIsaacCoordinates(unittest.TestCase):
 
     def test_driver_world_and_odom_use_same_sample(self):
         def odometry():
-            return NS(pose=NS(pose=NS(position=NS())),
+            return NS(header=NS(), pose=NS(pose=NS(position=NS(), orientation=NS())),
                       twist=NS(twist=NS(linear=NS(),angular=NS())))
 
         q=(0.,0.,math.sqrt(.5),math.sqrt(.5))
@@ -111,7 +111,10 @@ class TestIsaacCoordinates(unittest.TestCase):
             self.assertIs(raw.header.stamp,stamp)
             p,r=raw.pose.pose.position,raw.pose.pose.orientation
             self.assertEqual((p.x,p.y,p.z,r.x,r.y,r.z,r.w),odom)
-            np.testing.assert_allclose(odom,(1.,0.,0.,0.,0.,0.,1.) if rover else world,atol=1e-8)
+            np.testing.assert_allclose(odom,(1.,0.,0.,0.,0.,0.,1.),atol=1e-8)
+            first = target.publish_world.call_args_list[0].args
+            self.assertEqual(first[2],(0.,18.,.015,*q))
+            np.testing.assert_allclose(first[3],(0.,0.,0.,0.,0.,0.,1.),atol=1e-8)
 
     def test_sensor_tf_only_extrinsics(self):
         sensor=NS(model='ql_quad',frame='test_lidar',kind='lidar')

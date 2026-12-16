@@ -32,7 +32,7 @@ def message(port, probe, seconds, position=0., speed=0.):
     elif port.group in ("pose", "odom"):
         pose = NS(position=vec(position), orientation=q)
         msg.pose = pose if port.group == "pose" else NS(pose=pose)
-        msg.child_frame_id = "base_link"
+        msg.child_frame_id = f"ql_{probe.kind}/base_link" if probe.kind in ("quad", "plane") else "base_link"
         msg.twist = NS(twist=NS(linear=vec(speed), angular=vec()))
     elif port.message == "sensor_msgs/CameraInfo":
         msg.width, msg.height = 2, 1
