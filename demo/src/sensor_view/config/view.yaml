@@ -1,0 +1,34 @@
+# 每一行是一路传感器接口。引号里的话题会在启动时订阅。
+# 留空 "" 表示这一路先不订阅。知道话题后只改这一行，然后重新启动节点。
+# 彩色图和深度图按相同顺序成对：第 1 行对第 1 行，第 2 行对第 2 行。
+sensor_view:
+  ros__parameters:
+    image_topic: ""
+    depth_topic: ""
+    image_topics:
+      - "/rover/camera/front/image"   # 前视彩色
+      - ""                            # 后视彩色，当前差速车没有
+    depth_topics:
+      - "/rover/camera/front/depth_image"  # 前视深度
+      - ""                                 # 后视深度
+    scan_topics:
+      - "/rover/lidar/top/scan"       # 顶置单线激光
+      - ""                            # 第二路单线激光
+    cloud_topics:
+      - "/rover/lidar/top/points"          # 顶置激光点云
+      - "/rover/camera/front/points"       # 前视相机点云，有订阅者才开始计算
+      - "/rover/radar/front/detections"    # 前向毫米波检测
+      - "/rover/radar/rear/detections"     # 后向毫米波检测
+      - "/rover/radar/front/raw"           # 前向毫米波原始点
+      - "/rover/radar/rear/raw"            # 后向毫米波原始点
+      - ""                                 # 预留点云
+    reliability: best_effort
+    stale_sec: 1.0
+    bev_range_m: 30.0
+    max_points: 8000
+    depth_scale: 0.0
+    depth_clip_m: 10.0
+    # 参考坐标系。map 时场景留在原地，车和点云在场上移动。改成 base_link 后视角跟着车走。
+    fixed_frame: map
+    # 仿真里发布 /clock 时为 true。接到不发布仿真时钟的实物后改为 false。
+    use_sim_time: true

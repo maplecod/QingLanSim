@@ -1,0 +1,32 @@
+# 局部占据栅格。改完后重新启动节点。
+# 订阅的是激光 LaserScan。每一行一路，留空 "" 表示不订阅。
+# 默认是差速车顶置单线激光。巡检车改为前后两部原始扫描：
+#   - "/car/lidar/front/scan"
+#   - "/car/lidar/rear/scan"
+# 不要填合并后的 /car/lidar/top/scan，它的空箱不是空闲。
+local_map:
+  ros__parameters:
+    scan_topics:
+      - "/rover/lidar/top/scan"
+      - ""
+    map_frame: map
+    base_frame: base_link
+    map_topic: /local_map
+    # 车体周围的窗口，单位米。分辨率与实验场离线栅格一致。
+    resolution: 0.1
+    width_m: 20.0
+    height_m: 20.0
+    # 只在水平面膨胀，单位米。0 表示不膨胀。
+    inflation_radius: 0.5
+    # 0 表示使用激光消息自带的量程。需要缩短可视距离时再填正数。
+    min_range: 0.0
+    max_range: 0.0
+    # 一束命中把末端格子推向占据，射线经过的格子推向空闲。
+    hit_probability: 0.75
+    miss_probability: 0.35
+    occupied_probability: 0.65
+    free_probability: 0.35
+    odds_clip: 4.0
+    publish_rate: 5.0
+    # 仿真发布 /clock 时为 true。实物驱动不提供仿真时钟时改为 false。
+    use_sim_time: true

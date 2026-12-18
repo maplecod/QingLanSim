@@ -1,0 +1,46 @@
+# 目标位姿与跟踪参数。改完后重新启动。
+# 目标用 geometry_msgs/PoseStamped，坐标系必须是 map_frame。
+# position.x、position.y 是米。orientation 是航向四元数，全零表示不要求最终朝向。
+# RViz2 的 2D Goal Pose 会按这个话题发布。取消目标发布到 goal_topic 加 _cancel 的空消息。
+planner:
+  ros__parameters:
+    map_topic: /local_map
+    pose_topic: /rover/map_pose
+    goal_topic: /goal_pose
+    cmd_topic: /rover/cmd_vel
+    plan_topic: /plan
+    trajectory_topic: /local_trajectory
+    map_frame: map
+    # 代价大于等于该值的格子不通行。局部地图里 100 是障碍，80 以上是贴着障碍的膨胀。
+    block_cost: 80
+    speed: 5.0
+    # 轨迹加减速，单位 m/s²。加速与底盘一致，减速低于底盘 2.5。
+    acceleration: 1.5
+    deceleration: 2.0
+    max_yaw: 1.0
+    # 0 表示差速车可以先原地转向。巡检车等阿克曼车填最小转弯半径，例如 1.38。
+    min_radius: 0.0
+    lookahead: 0.8
+    # 参考线平滑。贴合原路径、减小转角、迭代次数、曲率弦长（米）。
+    smooth_path_weight: 0.4
+    smooth_turn_weight: 0.3
+    smooth_iterations: 40
+    smooth_chord: 1.0
+    # 航向跳变超过该弧度才插入原地转。
+    cusp_angle: 1.57
+    # 跟踪增益。只消除偏差，不改参考速度。
+    track_yaw_gain: 1.2
+    track_lat_gain: 0.8
+    # 横向和航向偏差大时，按这个增益连续降低参考速度。
+    track_slow_gain: 0.8
+    xy_tolerance: 0.20
+    yaw_tolerance: 0.15
+    pose_timeout: 0.5
+    map_timeout: 1.0
+    control_rate: 20.0
+    replan_period: 0.5
+    # 全局方法只出几何路径：astar 栅格搜索，rrt 采样搜索。
+    global_method: astar
+    # 局部方法只输出轨迹：pursuit，dwa，teb，hybrid_astar。失败就停车，不换方法。
+    local_method: hybrid_astar
+    use_sim_time: true
